@@ -1,0 +1,602 @@
+[
+  {
+    "id": "neutral",
+    "emoji": "😐",
+    "meaning": "Feels neutral; no strong reaction",
+    "group": "Neutral & disengaged"
+  },
+  {
+    "id": "happy",
+    "emoji": "😀",
+    "meaning": "Feels happy about the news",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "enthusiastic",
+    "emoji": "😃",
+    "meaning": "Feels eager and enthusiastic",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "delighted",
+    "emoji": "😄",
+    "meaning": "Feels delighted",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "excited",
+    "emoji": "😁",
+    "meaning": "Can barely contain their excitement",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "very_amused",
+    "emoji": "😆",
+    "meaning": "Finds it extremely funny",
+    "group": "Playfulness & mischief"
+  },
+  {
+    "id": "relieved_close_call",
+    "emoji": "😅",
+    "meaning": "Feels relieved after a close call",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "laughing",
+    "emoji": "😂",
+    "meaning": "Finds it laugh-out-loud funny",
+    "group": "Playfulness & mischief"
+  },
+  {
+    "id": "absurdly_amused",
+    "emoji": "🤣",
+    "meaning": "Finds it absurdly hilarious",
+    "group": "Playfulness & mischief"
+  },
+  {
+    "id": "mildly_pleased",
+    "emoji": "🙂",
+    "meaning": "Feels mildly pleased",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "ironic_frustration",
+    "emoji": "🙃",
+    "meaning": "Finds the situation ironically frustrating",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "playful_opportunity",
+    "emoji": "😉",
+    "meaning": "Sees a playful opportunity",
+    "group": "Playfulness & mischief"
+  },
+  {
+    "id": "appreciative",
+    "emoji": "😊",
+    "meaning": "Feels warmly appreciative",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "moral_approval",
+    "emoji": "😇",
+    "meaning": "Feels pleased that someone did the right thing",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "touched",
+    "emoji": "🥰",
+    "meaning": "Feels loved or emotionally touched",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "loves_idea",
+    "emoji": "😍",
+    "meaning": "Absolutely loves the idea",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "dazzled",
+    "emoji": "🤩",
+    "meaning": "Feels dazzled or deeply impressed",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "celebrating",
+    "emoji": "🥳",
+    "meaning": "Wants to celebrate",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "confident_calm",
+    "emoji": "😎",
+    "meaning": "Feels confident and unbothered",
+    "group": "Resolve & action"
+  },
+  {
+    "id": "intellectually_excited",
+    "emoji": "🤓",
+    "meaning": "Finds it intellectually exciting",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "examining",
+    "emoji": "🧐",
+    "meaning": "Wants to examine the details",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "considering",
+    "emoji": "🤔",
+    "meaning": "Is considering what it means",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "skeptical",
+    "emoji": "🤨",
+    "meaning": "Questions whether the claim is credible",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "confused",
+    "emoji": "😕",
+    "meaning": "Feels confused",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "worried",
+    "emoji": "😟",
+    "meaning": "Feels worried",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "mildly_disappointed",
+    "emoji": "🙁",
+    "meaning": "Feels mildly disappointed",
+    "group": "Sadness & hurt"
+  },
+  {
+    "id": "deeply_disappointed",
+    "emoji": "☹️",
+    "meaning": "Feels deeply disappointed",
+    "group": "Sadness & hurt"
+  },
+  {
+    "id": "surprised",
+    "emoji": "😮",
+    "meaning": "Feels surprised",
+    "group": "Surprise & disbelief"
+  },
+  {
+    "id": "taken_aback",
+    "emoji": "😯",
+    "meaning": "Is quietly taken aback",
+    "group": "Surprise & disbelief"
+  },
+  {
+    "id": "astonished",
+    "emoji": "😲",
+    "meaning": "Finds it astonishing",
+    "group": "Surprise & disbelief"
+  },
+  {
+    "id": "embarrassed",
+    "emoji": "😳",
+    "meaning": "Feels embarrassed or exposed",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "vulnerable",
+    "emoji": "🥺",
+    "meaning": "Feels vulnerable and hopes for kindness",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "moved_to_tears",
+    "emoji": "🥹",
+    "meaning": "Feels moved to tears",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "sad",
+    "emoji": "😢",
+    "meaning": "Feels sad",
+    "group": "Sadness & hurt"
+  },
+  {
+    "id": "grieving",
+    "emoji": "😭",
+    "meaning": "Feels overwhelmed by sorrow",
+    "group": "Sadness & hurt"
+  },
+  {
+    "id": "defiant",
+    "emoji": "😤",
+    "meaning": "Feels frustrated and determined to push back",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "angry",
+    "emoji": "😠",
+    "meaning": "Feels angry",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "furious",
+    "emoji": "😡",
+    "meaning": "Feels furious",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "outraged",
+    "emoji": "🤬",
+    "meaning": "Finds it outrageously unacceptable",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "horrified",
+    "emoji": "😱",
+    "meaning": "Feels horrified",
+    "group": "Surprise & disbelief"
+  },
+  {
+    "id": "afraid",
+    "emoji": "😨",
+    "meaning": "Feels afraid",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "anxious",
+    "emoji": "😰",
+    "meaning": "Feels anxious about what might happen",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "upset_relieved",
+    "emoji": "😥",
+    "meaning": "Feels upset but somewhat relieved",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "stressed",
+    "emoji": "😓",
+    "meaning": "Feels stressed and burdened",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "apprehensive_peek",
+    "emoji": "🫣",
+    "meaning": "Wants to look but fears what they will see",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "shocked_silent",
+    "emoji": "🫢",
+    "meaning": "Is shocked into silence",
+    "group": "Surprise & disbelief"
+  },
+  {
+    "id": "hiding_amusement",
+    "emoji": "🤭",
+    "meaning": "Finds it amusing but tries to hide it",
+    "group": "Playfulness & mischief"
+  },
+  {
+    "id": "duty",
+    "emoji": "🫡",
+    "meaning": "Feels a duty to step up",
+    "group": "Resolve & action"
+  },
+  {
+    "id": "discretion",
+    "emoji": "🤫",
+    "meaning": "Thinks this should be kept quiet",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "suspects_lie",
+    "emoji": "🤥",
+    "meaning": "Suspects someone is lying",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "speechless",
+    "emoji": "😶",
+    "meaning": "Has no words",
+    "group": "Surprise & disbelief"
+  },
+  {
+    "id": "invisible",
+    "emoji": "🫥",
+    "meaning": "Feels overlooked or invisible",
+    "group": "Sadness & hurt"
+  },
+  {
+    "id": "foggy",
+    "emoji": "😶‍🌫️",
+    "meaning": "Feels mentally foggy or disconnected",
+    "group": "Neutral & disengaged"
+  },
+  {
+    "id": "impatient",
+    "emoji": "😑",
+    "meaning": "Has run out of patience",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "unimpressed_annoyed",
+    "emoji": "😒",
+    "meaning": "Feels unimpressed and annoyed",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "eye_roll",
+    "emoji": "🙄",
+    "meaning": "Finds it tiresome or predictable",
+    "group": "Neutral & disengaged"
+  },
+  {
+    "id": "vindicated",
+    "emoji": "😏",
+    "meaning": "Feels smugly vindicated",
+    "group": "Playfulness & mischief"
+  },
+  {
+    "id": "awkward",
+    "emoji": "😬",
+    "meaning": "Anticipates an awkward or unpleasant outcome",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "overwhelmed",
+    "emoji": "🫠",
+    "meaning": "Feels overwhelmed and barely holding together",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "withholding",
+    "emoji": "🤐",
+    "meaning": "Has an opinion but will not share it",
+    "group": "Neutral & disengaged"
+  },
+  {
+    "id": "discouraged",
+    "emoji": "😔",
+    "meaning": "Feels quietly discouraged",
+    "group": "Sadness & hurt"
+  },
+  {
+    "id": "let_down",
+    "emoji": "😞",
+    "meaning": "Feels let down",
+    "group": "Sadness & hurt"
+  },
+  {
+    "id": "distressed",
+    "emoji": "😖",
+    "meaning": "Finds it difficult to bear",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "struggling",
+    "emoji": "😣",
+    "meaning": "Is struggling to cope",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "exhausted",
+    "emoji": "😩",
+    "meaning": "Feels exhausted by yet another problem",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "at_limit",
+    "emoji": "😫",
+    "meaning": "Feels pushed beyond their limit",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "bored",
+    "emoji": "🥱",
+    "meaning": "Finds it boring or uninteresting",
+    "group": "Neutral & disengaged"
+  },
+  {
+    "id": "disengaged",
+    "emoji": "😴",
+    "meaning": "Feels too disengaged to care",
+    "group": "Neutral & disengaged"
+  },
+  {
+    "id": "craving",
+    "emoji": "🤤",
+    "meaning": "Finds something irresistibly appealing",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "anticipating_enjoyment",
+    "emoji": "😋",
+    "meaning": "Looks forward to enjoying it",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "lighthearted",
+    "emoji": "😛",
+    "meaning": "Takes it playfully rather than seriously",
+    "group": "Playfulness & mischief"
+  },
+  {
+    "id": "mischievous",
+    "emoji": "😜",
+    "meaning": "Feels mischievous and playful",
+    "group": "Playfulness & mischief"
+  },
+  {
+    "id": "embracing_absurdity",
+    "emoji": "🤪",
+    "meaning": "Embraces the ridiculousness",
+    "group": "Playfulness & mischief"
+  },
+  {
+    "id": "irreverent",
+    "emoji": "😝",
+    "meaning": "Responds with teasing irreverence",
+    "group": "Playfulness & mischief"
+  },
+  {
+    "id": "money_opportunity",
+    "emoji": "🤑",
+    "meaning": "Sees a chance to make money",
+    "group": "Resolve & action"
+  },
+  {
+    "id": "supportive",
+    "emoji": "🤗",
+    "meaning": "Wants to offer warmth and support",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "seeking_help",
+    "emoji": "🤲",
+    "meaning": "Hopes to receive help or generosity",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "grateful_hopeful",
+    "emoji": "🙏",
+    "meaning": "Feels grateful or hopeful",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "applauding",
+    "emoji": "👏",
+    "meaning": "Approves and applauds",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "triumphant",
+    "emoji": "🙌",
+    "meaning": "Feels triumphant",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "approving",
+    "emoji": "👍",
+    "meaning": "Thinks this is a good development",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "disapproving",
+    "emoji": "👎",
+    "meaning": "Thinks this is a bad development",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "cooperative",
+    "emoji": "🤝",
+    "meaning": "Welcomes cooperation or agreement",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "motivated",
+    "emoji": "💪",
+    "meaning": "Feels motivated to tackle the challenge",
+    "group": "Resolve & action"
+  },
+  {
+    "id": "hopeful",
+    "emoji": "🤞",
+    "meaning": "Hopes things turn out well",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "unsure",
+    "emoji": "🤷",
+    "meaning": "Does not know or has no firm opinion",
+    "group": "Neutral & disengaged"
+  },
+  {
+    "id": "facepalm",
+    "emoji": "🤦",
+    "meaning": "Thinks someone made an obvious mistake",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "heartbroken",
+    "emoji": "💔",
+    "meaning": "Feels heartbroken",
+    "group": "Sadness & hurt"
+  },
+  {
+    "id": "healing",
+    "emoji": "❤️‍🩹",
+    "meaning": "Feels cautiously hopeful after being hurt",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "caring",
+    "emoji": "❤️",
+    "meaning": "Feels deep affection or care",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "fired_up",
+    "emoji": "🔥",
+    "meaning": "Feels fired up and intensely enthusiastic",
+    "group": "Resolve & action"
+  },
+  {
+    "id": "watching",
+    "emoji": "👀",
+    "meaning": "Is intrigued and watching closely",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "enjoying_drama",
+    "emoji": "🍿",
+    "meaning": "Wants to watch the drama unfold",
+    "group": "Playfulness & mischief"
+  },
+  {
+    "id": "warning",
+    "emoji": "🚩",
+    "meaning": "Sees a serious warning sign",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "growth_potential",
+    "emoji": "🚀",
+    "meaning": "Sees exciting potential for rapid progress",
+    "group": "Resolve & action"
+  },
+  {
+    "id": "balancing",
+    "emoji": "⚖️",
+    "meaning": "Sees competing interests that need balancing",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "waiting",
+    "emoji": "⏳",
+    "meaning": "Wants to wait before judging",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "stop",
+    "emoji": "🛑",
+    "meaning": "Thinks this needs to stop",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "idea",
+    "emoji": "💡",
+    "meaning": "Sees a useful idea or possibility",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "peace",
+    "emoji": "🕊️",
+    "meaning": "Hopes for peace and reconciliation",
+    "group": "Warmth & support"
+  }
+]

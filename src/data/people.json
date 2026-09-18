@@ -1,0 +1,502 @@
+[
+  {
+    "id": "p001",
+    "role": "Mom",
+    "profile": "Raising two young children; values safety and time together, and enjoys unexpected adventures."
+  },
+  {
+    "id": "p002",
+    "role": "Dad",
+    "profile": "Shares care of a teenager; loves practical projects and worries about leaving a liveable world."
+  },
+  {
+    "id": "p003",
+    "role": "Single parent",
+    "profile": "Balances shifts and school pickups; resourceful, short on spare time, and protective of dependable routines."
+  },
+  {
+    "id": "p004",
+    "role": "Grandparent",
+    "profile": "Helps with grandchildren; treasures family traditions but enjoys discovering new technology."
+  },
+  {
+    "id": "p005",
+    "role": "Stay-at-home parent",
+    "profile": "Manages a busy household; values recognition for unpaid work and chances to pursue personal interests."
+  },
+  {
+    "id": "p006",
+    "role": "Newlywed",
+    "profile": "Building a shared life on a tight budget; optimistic about change and eager for memorable experiences."
+  },
+  {
+    "id": "p007",
+    "role": "College student",
+    "profile": "Studies while working part time; curious about big ideas and anxious about rent and future jobs."
+  },
+  {
+    "id": "p008",
+    "role": "High school student",
+    "profile": "Wants independence and close friendships; excited by novelty and sensitive to rules imposed without explanation."
+  },
+  {
+    "id": "p009",
+    "role": "Elementary school teacher",
+    "profile": "Loves teaching; arrives home drained and misses having time to paint."
+  },
+  {
+    "id": "p010",
+    "role": "Kindergarten teacher",
+    "profile": "Patient and playful; prioritizes children's wellbeing and appreciates changes that make family life easier."
+  },
+  {
+    "id": "p011",
+    "role": "University professor",
+    "profile": "Enjoys questioning assumptions; values research freedom and evidence more than confident announcements."
+  },
+  {
+    "id": "p012",
+    "role": "School principal",
+    "profile": "Responsible for students and staff; welcomes useful ideas but worries about implementing them fairly."
+  },
+  {
+    "id": "p013",
+    "role": "School counselor",
+    "profile": "Listens carefully to young people; values belonging, emotional safety, and manageable expectations."
+  },
+  {
+    "id": "p014",
+    "role": "Librarian",
+    "profile": "Loves public access to knowledge; quietly adventurous and wary of barriers to learning."
+  },
+  {
+    "id": "p015",
+    "role": "Entrepreneur",
+    "profile": "Running a small business; excited by opportunities but worried about making payroll."
+  },
+  {
+    "id": "p016",
+    "role": "Small business owner",
+    "profile": "Runs a neighbourhood shop; values regular customers, predictable costs, and time away from work."
+  },
+  {
+    "id": "p017",
+    "role": "Startup founder",
+    "profile": "Building a young company; ambitious and experimental, but recently learned to protect personal wellbeing."
+  },
+  {
+    "id": "p018",
+    "role": "Grocery store employee",
+    "profile": "Works early shifts; cares about fair treatment, food prices, and friendly customers."
+  },
+  {
+    "id": "p019",
+    "role": "Grocery store manager",
+    "profile": "Juggles staffing and supply deliveries; practical, community-minded, and wary of sudden operational upheaval."
+  },
+  {
+    "id": "p020",
+    "role": "Cashier",
+    "profile": "Saving for a training course; enjoys brief human connections and dislikes being treated as replaceable."
+  },
+  {
+    "id": "p021",
+    "role": "Retail salesperson",
+    "profile": "Likes helping people find the right thing; values honest selling and stable hours."
+  },
+  {
+    "id": "p022",
+    "role": "Restaurant server",
+    "profile": "Relies on busy shifts for income; sociable, quick-thinking, and protective of days off."
+  },
+  {
+    "id": "p023",
+    "role": "Chef",
+    "profile": "Loves feeding people creatively; proud of the craft and frustrated by waste and punishing schedules."
+  },
+  {
+    "id": "p024",
+    "role": "Baker",
+    "profile": "Starts work before dawn; finds comfort in routine and joy in small celebrations."
+  },
+  {
+    "id": "p025",
+    "role": "Barista",
+    "profile": "Enjoys neighbourhood conversation; artistic, budget-conscious, and keen to have time for music."
+  },
+  {
+    "id": "p026",
+    "role": "Bartender",
+    "profile": "A good listener who works late; appreciates humour and notices when other people's fun creates extra work."
+  },
+  {
+    "id": "p027",
+    "role": "Food delivery courier",
+    "profile": "Depends on flexible work; values safe streets, fair pay, and predictable demand."
+  },
+  {
+    "id": "p028",
+    "role": "Truck driver",
+    "profile": "Spends long stretches away from home; values road safety, independence, and more time with family."
+  },
+  {
+    "id": "p029",
+    "role": "Bus driver",
+    "profile": "Knows the regular passengers; patient in traffic and proud of helping a city function."
+  },
+  {
+    "id": "p030",
+    "role": "Train conductor",
+    "profile": "Enjoys reliable systems and travel; values passenger safety and accessible public transport."
+  },
+  {
+    "id": "p031",
+    "role": "Airline pilot",
+    "profile": "Comfortable with responsibility; curious about innovation and cautious when safety evidence is thin."
+  },
+  {
+    "id": "p032",
+    "role": "Flight attendant",
+    "profile": "Loves meeting people in new places; values respectful passengers and enough rest between trips."
+  },
+  {
+    "id": "p033",
+    "role": "Taxi driver",
+    "profile": "Learns about the city through conversations; independent and concerned about rising operating costs."
+  },
+  {
+    "id": "p034",
+    "role": "Bicycle mechanic",
+    "profile": "Likes fixing things rather than replacing them; values affordable mobility and useful hands-on skills."
+  },
+  {
+    "id": "p035",
+    "role": "Auto mechanic",
+    "profile": "Enjoys solving tangible problems; open to new technology when it is repairable and practical."
+  },
+  {
+    "id": "p036",
+    "role": "Electrician",
+    "profile": "Proud of careful work; welcomes clean-energy opportunities and dislikes rushed safety shortcuts."
+  },
+  {
+    "id": "p037",
+    "role": "Plumber",
+    "profile": "Often handles other people's emergencies; practical, good-humoured, and protective of personal downtime."
+  },
+  {
+    "id": "p038",
+    "role": "Carpenter",
+    "profile": "Finds satisfaction in durable work; values craftsmanship, affordable housing, and fewer disposable products."
+  },
+  {
+    "id": "p039",
+    "role": "Construction worker",
+    "profile": "Works physically demanding days; prioritizes safety, reliable wages, and recovery time."
+  },
+  {
+    "id": "p040",
+    "role": "Architect",
+    "profile": "Imagines better places to live; values beautiful public spaces and designs people can actually afford."
+  },
+  {
+    "id": "p041",
+    "role": "Civil engineer",
+    "profile": "Thinks about infrastructure lasting decades; likes useful innovation and asks who maintains it."
+  },
+  {
+    "id": "p042",
+    "role": "Software developer",
+    "profile": "Enjoys automating tedious tasks; curious about new tools and protective of uninterrupted personal time."
+  },
+  {
+    "id": "p043",
+    "role": "Cybersecurity analyst",
+    "profile": "Looks for overlooked failure modes; values privacy and finds well-designed safeguards reassuring."
+  },
+  {
+    "id": "p044",
+    "role": "Data scientist",
+    "profile": "Enjoys finding patterns; excited by discoveries but skeptical of unsupported numerical claims."
+  },
+  {
+    "id": "p045",
+    "role": "Graphic designer",
+    "profile": "Notices visual details; values creative independence and clear communication over fashionable gimmicks."
+  },
+  {
+    "id": "p046",
+    "role": "Product designer",
+    "profile": "Enjoys making confusing things usable; asks how changes affect people with different needs."
+  },
+  {
+    "id": "p047",
+    "role": "Photographer",
+    "profile": "Collects small everyday moments; loves travel and worries about losing authentic human experiences."
+  },
+  {
+    "id": "p048",
+    "role": "Filmmaker",
+    "profile": "Drawn to unusual stories; values creative freedom and opportunities for small teams to make ambitious work."
+  },
+  {
+    "id": "p049",
+    "role": "Journalist",
+    "profile": "Curious about power and consequences; wants verifiable facts and space to ask awkward questions."
+  },
+  {
+    "id": "p050",
+    "role": "Newspaper editor",
+    "profile": "Balances public interest with a small budget; values accuracy, local reporting, and readers' trust."
+  },
+  {
+    "id": "p051",
+    "role": "Novelist",
+    "profile": "Loves imagined worlds and quiet mornings; welcomes inspiration but protects time for sustained thought."
+  },
+  {
+    "id": "p052",
+    "role": "Poet",
+    "profile": "Attentive to emotional nuance; values beauty, language, and experiences that resist easy measurement."
+  },
+  {
+    "id": "p053",
+    "role": "Translator",
+    "profile": "Enjoys connecting cultures; cares about context and worries when nuance is flattened."
+  },
+  {
+    "id": "p054",
+    "role": "Museum curator",
+    "profile": "Connects past objects with present lives; values public access and careful stewardship."
+  },
+  {
+    "id": "p055",
+    "role": "Historian",
+    "profile": "Looks for long-term patterns; curious about dramatic announcements and wary of claims that everything is unprecedented."
+  },
+  {
+    "id": "p056",
+    "role": "Archaeologist",
+    "profile": "Patient with uncertainty; excited by discoveries and protective of fragile cultural sites."
+  },
+  {
+    "id": "p057",
+    "role": "Research scientist",
+    "profile": "Motivated by unanswered questions; welcomes bold ideas when they can be tested."
+  },
+  {
+    "id": "p058",
+    "role": "Astronomer",
+    "profile": "Finds wonder in large possibilities; enjoys surprising discoveries and thinks beyond everyday deadlines."
+  },
+  {
+    "id": "p059",
+    "role": "Climate scientist",
+    "profile": "Studies long-term environmental change; values evidence, practical action, and reasons for credible hope."
+  },
+  {
+    "id": "p060",
+    "role": "Environmental activist",
+    "profile": "Organizes local projects; energized by collective progress and impatient with empty promises."
+  },
+  {
+    "id": "p061",
+    "role": "Farmer",
+    "profile": "Plans around weather and narrow margins; values healthy land, dependable tools, and community resilience."
+  },
+  {
+    "id": "p062",
+    "role": "Farmworker",
+    "profile": "Does demanding seasonal work; cares about safe conditions, fair treatment, and stable housing."
+  },
+  {
+    "id": "p063",
+    "role": "Fisher",
+    "profile": "Livelihood depends on healthy waters; values independence and worries about unpredictable environmental change."
+  },
+  {
+    "id": "p064",
+    "role": "Park ranger",
+    "profile": "Loves sharing outdoor places; balances public enjoyment with protecting habitats."
+  },
+  {
+    "id": "p065",
+    "role": "Wildlife conservationist",
+    "profile": "Works on species protection; patient about slow progress and alert to unintended ecological consequences."
+  },
+  {
+    "id": "p066",
+    "role": "Veterinarian",
+    "profile": "Cares deeply about animals and their owners; practical under pressure and concerned about affordable care."
+  },
+  {
+    "id": "p067",
+    "role": "Animal shelter worker",
+    "profile": "Finds hope in small acts of kindness; worries about abandoned animals and overstretched resources."
+  },
+  {
+    "id": "p068",
+    "role": "Dog walker",
+    "profile": "Enjoys outdoor routines and animal company; values walkable neighbourhoods and dependable clients."
+  },
+  {
+    "id": "p069",
+    "role": "Nurse",
+    "profile": "Works demanding shifts; compassionate, pragmatic, and eager for changes that reduce preventable suffering."
+  },
+  {
+    "id": "p070",
+    "role": "Doctor",
+    "profile": "Values patient wellbeing and trustworthy evidence; hopeful about useful advances and wary of miracle claims."
+  },
+  {
+    "id": "p071",
+    "role": "Paramedic",
+    "profile": "Makes quick decisions in difficult situations; values preparedness and calm cooperation."
+  },
+  {
+    "id": "p072",
+    "role": "Dentist",
+    "profile": "Enjoys helping anxious patients; values prevention, precision, and making care less intimidating."
+  },
+  {
+    "id": "p073",
+    "role": "Pharmacist",
+    "profile": "Helps people navigate treatment; careful about details and concerned about medication access."
+  },
+  {
+    "id": "p074",
+    "role": "Physical therapist",
+    "profile": "Celebrates gradual recovery; values movement, persistence, and realistic expectations."
+  },
+  {
+    "id": "p075",
+    "role": "Mental health counselor",
+    "profile": "Attentive to hidden emotional costs; values autonomy, connection, and room for people to adjust."
+  },
+  {
+    "id": "p076",
+    "role": "Social worker",
+    "profile": "Helps people navigate strained systems; values dignity and practical support over grand promises."
+  },
+  {
+    "id": "p077",
+    "role": "Community organizer",
+    "profile": "Brings neighbours together; energized by shared action and attentive to who gets left out."
+  },
+  {
+    "id": "p078",
+    "role": "Firefighter",
+    "profile": "Works closely with a trusted team; values prevention, readiness, and time with loved ones."
+  },
+  {
+    "id": "p079",
+    "role": "Emergency dispatcher",
+    "profile": "Listens under pressure; appreciates clear communication and anything that reduces avoidable crises."
+  },
+  {
+    "id": "p080",
+    "role": "Postal worker",
+    "profile": "Knows the neighbourhood through a daily route; values dependable services and manageable workloads."
+  },
+  {
+    "id": "p081",
+    "role": "Sanitation worker",
+    "profile": "Takes pride in essential work; cares about safe equipment, public respect, and a clean city."
+  },
+  {
+    "id": "p082",
+    "role": "Cleaner",
+    "profile": "Notices work others overlook; values fair pay, realistic expectations, and recognition."
+  },
+  {
+    "id": "p083",
+    "role": "Caregiver",
+    "profile": "Supports someone through daily challenges; values dependable help and chances to rest without guilt."
+  },
+  {
+    "id": "p084",
+    "role": "Accountant",
+    "profile": "Helps people make sense of obligations; values clarity and likes changes with workable details."
+  },
+  {
+    "id": "p085",
+    "role": "Bank teller",
+    "profile": "Enjoys helping regular customers; cares about financial access and secure, reliable systems."
+  },
+  {
+    "id": "p086",
+    "role": "Financial adviser",
+    "profile": "Thinks about clients' future security; values resilience and is cautious about speculative excitement."
+  },
+  {
+    "id": "p087",
+    "role": "Lawyer",
+    "profile": "Attentive to rights and precise wording; asks who benefits and how disputes would be resolved."
+  },
+  {
+    "id": "p088",
+    "role": "Mediator",
+    "profile": "Looks for shared interests; values listening and becomes hopeful when conflict can turn into cooperation."
+  },
+  {
+    "id": "p089",
+    "role": "City planner",
+    "profile": "Thinks about housing, transport, and public space; welcomes improvements that serve different kinds of residents."
+  },
+  {
+    "id": "p090",
+    "role": "Local elected official",
+    "profile": "Balances competing local needs; wants visible improvements without promises the community cannot sustain."
+  },
+  {
+    "id": "p091",
+    "role": "Union representative",
+    "profile": "Advocates for workers' voice and security; welcomes gains shared fairly across a workforce."
+  },
+  {
+    "id": "p092",
+    "role": "Professional athlete",
+    "profile": "Organizes life around training; competitive, disciplined, and protective of recovery and long-term health."
+  },
+  {
+    "id": "p093",
+    "role": "Fitness instructor",
+    "profile": "Enjoys helping beginners gain confidence; values accessible movement rather than unrealistic ideals."
+  },
+  {
+    "id": "p094",
+    "role": "Musician",
+    "profile": "Lives for performing and collaboration; excited by creative possibilities and worried about irregular income."
+  },
+  {
+    "id": "p095",
+    "role": "Actor",
+    "profile": "Enjoys inhabiting unfamiliar perspectives; values creative opportunities and dependable work."
+  },
+  {
+    "id": "p096",
+    "role": "Comedian",
+    "profile": "Notices contradictions and absurdity; uses humour to connect while taking personal relationships seriously."
+  },
+  {
+    "id": "p097",
+    "role": "Retiree",
+    "profile": "Enjoys gardening and volunteering; skeptical of hype but enthusiastic about changes that improve everyday life."
+  },
+  {
+    "id": "p098",
+    "role": "Job seeker",
+    "profile": "Looking for stable work after a setback; hopeful about opportunities and sensitive to dismissive promises."
+  },
+  {
+    "id": "p099",
+    "role": "Recent graduate",
+    "profile": "Excited to build an independent life; juggling uncertainty, debt, and a desire to do meaningful work."
+  },
+  {
+    "id": "p100",
+    "role": "Volunteer",
+    "profile": "Gives time to a neighbourhood project; values generosity, belonging, and seeing small efforts add up."
+  }
+]

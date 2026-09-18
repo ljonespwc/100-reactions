@@ -1,0 +1,69 @@
+# 100 Reactions
+
+Tell 100 fictional people what just happened. Watch their reactions change.
+
+A local Next.js/React app using TypeSafe's Jev for 100 independent choices from a 100-emoji palette. No accounts or database. People, personalities, emoji meanings, and display groups are static JSON.
+
+## Current scope
+
+Milestone 1 implements the crowd: event entry, example prompts, all 100 labelled people, complete-crowd reveal, personality/reaction previews on hover or focus, and loading/error/retry states. Jev is called from a server route, using five batches of 20 questions with up to three in flight.
+
+The individual browsing card, reaction grouping, and Spotlight are subsequent milestones, as requested when scaffolding. All four remain in the full product plan.
+
+- [Canonical product spec](docs/SPEC.md)
+- [Implementation checklist](CHECKLIST.md)
+- [Validation evidence](docs/VALIDATION.md)
+
+## Run locally
+
+Use Node 22.13+ on the 22.x line, or Node 24+. The repository includes `.nvmrc` for Node 22.
+
+```sh
+nvm use
+npm ci
+cp .env.example .env.local
+# Set TYPESAFE_API_KEY in .env.local using your password manager.
+npm run dev -- --port 3100
+```
+
+If `.env.local` already exists, keep it; do not overwrite it with the empty template. Open http://127.0.0.1:3100. The development server binds to loopback only.
+
+The Jev credential is stored in 1Password's CODEX vault, in the `Jev (TypeSafe) API Key` item. On the original development machine it has already been placed in an ignored `.env.local` with owner-only file permissions. Never put the key in a `NEXT_PUBLIC_` variable, a fixture, a screenshot, or Git. A fresh clone needs its own local environment setup.
+
+## Check the first feature
+
+```sh
+npm run check               # lint, types, unit/integration tests; no paid calls
+npx playwright install chromium
+npm run test:e2e            # desktop/mobile browser tests; API responses intercepted
+npm run build              # production compilation
+```
+
+The browser tests reuse a running server on port 3100 or start one there. Every browser-test request to `/api/react` is intercepted, so the suite does not spend Jev credits.
+
+A separate, explicit live smoke test makes one complete-crowd evaluation:
+
+```sh
+npm run test:live
+npm run test:live -- 'Animals can now talk, but only for five minutes a day.'
+```
+
+This command uses the real key, incurs API usage, reports time and provider input-token usage, and saves its latest result in ignored `work/live-jev-result.json`. It is not included in `check` or the browser suite. Its cost estimate uses the September 18, 2026 listed input rate of $0.042 per million tokens and is not an invoice.
+
+## Files
+
+- `src/data/people.json`: 100 stable roles and fictional profiles.
+- `src/data/reactions.json`: 100 semantic IDs, emoji sequences, meanings, and groups.
+- `src/components/crowd.tsx`: the first interactive view.
+- `src/lib/crowd.ts`: shared data and input/result validation.
+- `src/lib/jev.ts`: request construction, validation, bounded concurrency/retry/deadline.
+- `src/app/api/react/route.ts`: server-only credential use and complete result response.
+- `tests/`: provider-contract tests with mocked transport and desktop/mobile browser tests.
+
+Each character's instructions include their own profile. Every question has all 100 criteria. The submitted event is shared state. We use Jev's selected Choice directly; no extra sampling, forced disagreement, generated dialogue, or accumulated event memory.
+
+## Deployment boundary
+
+GitHub backs up this private repository. No Vercel project, linked deployment, production environment, or Supabase resource has been created. Public deployment is a later step: add the server credential to Vercel, set a request/spend limit for the public endpoint, and verify the full flow there before publishing.
+
+The current application is deliberately local. The API has validation and a same-origin browser check; those are not a public authentication or abuse-control system.

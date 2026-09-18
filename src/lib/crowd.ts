@@ -1,0 +1,48 @@
+import peopleData from "@/data/people.json";
+import reactionData from "@/data/reactions.json";
+
+export type Person = { id: string; role: string; profile: string };
+export type Reaction = { id: string; emoji: string; meaning: string; group: string };
+export type PersonReaction = { personId: string; reactionId: string };
+export type CrowdResult = { requestId: string; event: string; reactions: PersonReaction[] };
+export const people: Person[] = peopleData;
+export const reactions: Reaction[] = reactionData;
+export const reactionById = new Map(reactions.map((reaction) => [reaction.id, reaction]));
+export const MAX_EVENT_LENGTH = 1_000;
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function parseSubmission(value: unknown): { requestId: string; event: string } {
+  if (!isRecord(value) || typeof value.event !== "string" ||
+      typeof value.requestId !== "string" || !/^[a-zA-Z0-9-]{1,80}$/.test(value.requestId)) {
+    throw new Error("Please send an event and a valid request ID.");
+  }
+  const event = value.event.trim();
+  if (!event || Array.from(event).length > MAX_EVENT_LENGTH) {
+    throw new Error("Please write an event between 1 and 1,000 characters.");
+  }
+  return { requestId: value.requestId, event };
+}
+
+export function parseCrowdResult(value: unknown, requestId: string, event: string): CrowdResult {
+  if (!isRecord(value) || value.requestId !== requestId || value.event !== event ||
+      !Array.isArray(value.reactions) || value.reactions.length !== people.length) {
+    throw new Error("The crowd returned an incomplete response. Please try again.");
+  }
+  const entries = new Map<string, string>();
+  for (const entry of value.reactions) {
+    if (!isRecord(entry) || typeof entry.personId !== "string" ||
+        typeof entry.reactionId !== "string" || !reactionById.has(entry.reactionId) ||
+        entries.has(entry.personId)) {
+      throw new Error("The crowd returned an invalid response. Please try again.");
+    }
+    entries.set(entry.personId, entry.reactionId);
+  }
+  return { requestId, event, reactions: people.map((person) => {
+    const reactionId = entries.get(person.id);
+    if (!reactionId) throw new Error("The crowd returned an incomplete response. Please try again.");
+    return { personId: person.id, reactionId };
+  }) };
+}
