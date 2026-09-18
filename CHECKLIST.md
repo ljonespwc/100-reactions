@@ -17,7 +17,7 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Automated data/transport tests and mocked desktop/mobile browser tests.
 - [x] Real key authentication and full-crowd live smoke test.
 - [x] Final rendered browser inspection and production build.
-- [ ] Initial private GitHub repository and pushed source.
+- [x] Initial private GitHub repository and pushed source.
 - [ ] Lance's hands-on review of the local page.
 
 ## M2 — Meet the people

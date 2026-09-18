@@ -64,6 +64,6 @@ Each character's instructions include their own profile. Every question has all 
 
 ## Deployment boundary
 
-GitHub backs up this private repository. No Vercel project, linked deployment, production environment, or Supabase resource has been created. Public deployment is a later step: add the server credential to Vercel, set a request/spend limit for the public endpoint, and verify the full flow there before publishing.
+[GitHub](https://github.com/ljonespwc/100-reactions) backs up this private repository. No Vercel project, linked deployment, production environment, or Supabase resource has been created. Public deployment is a later step: add the server credential to Vercel, set a request/spend limit for the public endpoint, and verify the full flow there before publishing.
 
 The current application is deliberately local. The API has validation and a same-origin browser check; those are not a public authentication or abuse-control system.
