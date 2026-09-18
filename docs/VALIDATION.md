@@ -93,3 +93,7 @@ At Lance's request, the local development app now copies browser history on load
 The real Codex in-app browser showed four saved crowds and a successful Desktop backup confirmation. The resulting 68,745-byte JSON validated as four complete crowds (400 reactions). A separate isolated browser loaded that actual file as history and reopened each crowd; every person/reaction label matched the saved record, with zero Jev calls. The real browser's local storage was not changed by the recovery rehearsal. The backup remains outside Git and is not included in commits.
 
 Checks passed: lint, types, 17 unit/integration tests, 20 mocked desktop/mobile browser tests, and production build. New checks cover concurrent/empty/duplicate updates, corrupt-file preservation, endpoint restrictions, initial history backup, new-run backup, and backup failure without losing the crowd or browser save. Automated file tests use temporary directories, and automated UI tests intercept backup calls so fixtures never enter the user's Desktop file.
+
+### History placement and labels
+
+At Lance's request, History moved from the masthead to the right of the crowd heading, replacing the dot and perspective count. It has a stronger green treatment and no arrow. Saved entries now say “See It,” also without an arrow. The real local browser was visually inspected and all four saved entries showed the new label; opening and closing the modal worked. Lint, types, 17 unit/integration tests, 20 mocked browser tests, and production build passed.

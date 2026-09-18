@@ -119,9 +119,7 @@ export default function Crowd() {
   return (
     <main>
       <header className="masthead"><Link href="/" className="wordmark"><span aria-hidden="true">✳</span> 100 reactions</Link>
-        <div className="masthead-actions"><span className="edition">A little experiment in perspective</span>
-          <button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History <span aria-hidden="true">↗</span></button>
-        </div>
+        <span className="edition">A little experiment in perspective</span>
       </header>
       <dialog ref={historyDialog} className="history-dialog" aria-labelledby="history-title" aria-describedby="history-description">
         <div className="history-heading"><div><p className="eyebrow">PREVIOUS PERSPECTIVES</p><h2 id="history-title">Your past crowds</h2></div>
@@ -134,7 +132,7 @@ export default function Crowd() {
             <button type="button" className="history-entry" onClick={() => restore(entry)} aria-label={`Reopen: ${entry.event}`}>
               <time dateTime={entry.savedAt}>{new Date(entry.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>
               <span className="history-event">{entry.event}</span>
-              <span className="history-preview"><span aria-hidden="true">{entry.reactions.slice(0, 6).map((r) => reactionById.get(r.reactionId)!.emoji).join(" ")}</span><span>100 reactions <span aria-hidden="true">↗</span></span></span>
+              <span className="history-preview"><span aria-hidden="true">{entry.reactions.slice(0, 6).map((r) => reactionById.get(r.reactionId)!.emoji).join(" ")}</span><span>See It</span></span>
             </button>
           </li>)}</ol>}
         <p className="history-footnote">History stays on this device. Clearing this site’s browser data removes it.</p>
@@ -160,7 +158,7 @@ export default function Crowd() {
       </section>
 
       <section className="crowd-section" aria-labelledby="crowd-title">
-        <div className="crowd-heading"><div><p className="eyebrow">THE CROWD</p><h2 id="crowd-title">100 people. All ears.</h2></div><span className="crowd-count"><span aria-hidden="true" className="dot" />100 perspectives</span></div>
+        <div className="crowd-heading"><div><p className="eyebrow">THE CROWD</p><h2 id="crowd-title">100 people. All ears.</h2></div><button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button></div>
         <div className="status" role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored. No new run." : result ? "100 reactions ready. Hover or focus a person to see their perspective." : "Everyone’s waiting for your first event."}</div>
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
         {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. This crowd is still available on the page.</p>}

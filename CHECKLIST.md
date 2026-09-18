@@ -24,7 +24,7 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 
 ## M1.1 — Browser history (requested before the other views)
 
-- [x] Header History button and compact modal list, with event text, date, and reaction preview.
+- [x] History button above the grid and compact modal list, with event text, date, and reaction preview.
 - [x] Persist successful complete runs locally; retain repeated events as separate entries.
 - [x] Restore exact saved crowds after refresh without a Jev call.
 - [x] Keyboard/close/focus behaviour and mobile layout.

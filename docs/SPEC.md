@@ -207,7 +207,7 @@ Show a brief invitation near the crowd, such as “Tap someone to meet them or a
 
 ### Browser history (added before the remaining views)
 
-- A History button in the page header opens a compact modal list; it does not add a sidebar or change the grid layout.
+- A prominent, arrow-free History button above the right side of the grid opens a compact modal list, replacing the perspective count. Saved entries use “See It” as their action label. It does not add a sidebar or change the grid layout.
 - Save each successful, fully validated run with its event, all 100 person/reaction pairs, request ID, and saved timestamp. Repeated events remain separate runs.
 - Use versioned local storage, newest first, without a server database or account. History is scoped to the browser profile and site origin; clearing site data removes it.
 - Clicking a saved event restores its exact crowd and composer text immediately, without animation, another model call, or another saved copy. Mark the displayed result as coming from history.
