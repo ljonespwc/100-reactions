@@ -48,8 +48,16 @@ h2 { font-size: 24px; letter-spacing: -.8px; font-weight: 500; margin: 0; }
 .person-context p { margin: 7px 0 0; color: #d2d8c9; }
 .person:hover .person-context, .person:focus .person-context { display: block; }
 .is-pending .emoji { opacity: .55; }
-.revealed { animation: arrive 220ms ease-out; }
-@keyframes arrive { from { transform: scale(.85); opacity: .5; } to { transform: scale(1); opacity: 1; } }
+.emoji { position: relative; --reveal-delay: var(--delay-10); }
+.emoji-current { display: block; }
+.revealed::before { content: attr(data-previous); position: absolute; inset: 0; animation: ripple-out 280ms ease-in var(--reveal-delay) both; }
+.revealed .emoji-current { animation: ripple-in 280ms ease-out var(--reveal-delay) both; }
+@keyframes ripple-out { 0% { transform: scale(1); opacity: 1; } 32%, 100% { transform: scale(.35); opacity: 0; } }
+@keyframes ripple-in { 0%, 30% { transform: scale(.35); opacity: 0; } 65% { transform: scale(1.13); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@media (max-width: 1000px) { .emoji { --reveal-delay: var(--delay-8); } }
+@media (max-width: 760px) { .emoji { --reveal-delay: var(--delay-5); } }
+@media (max-width: 540px) { .emoji { --reveal-delay: var(--delay-3); } }
+@media (prefers-reduced-motion: reduce) { .revealed::before { display: none; } }
 .event-result { background: #edf1df; padding: 16px 20px; margin-bottom: 20px; border-radius: 10px; }
 .event-result span { font-size: 9px; letter-spacing: 1.3px; color: #657247; font-weight: 700; }
 .event-result p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }

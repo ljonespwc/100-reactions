@@ -65,3 +65,11 @@ At Lance's request to try it on the page, the local app was switched to the test
 ### Original format restored after review
 
 Lance found some changed reactions less appealing and requested the original format again, with the experiment preserved for future comparisons. The original repeated definitions are now the default. Setting `JEV_SHARED_GLOSSARY=true` enables the preserved glossary variant; the local environment was checked to select the original format. Both payload variants are covered by tests. Checks passed: lint, types, 12 unit/integration tests, 6 mocked browser tests, and production build. No additional paid evaluations were made. Changes remain local, uncommitted and unpushed.
+
+### Ripple reveal — September 18, 2026
+
+The original-format/default and optional glossary work above was subsequently committed and pushed as `141ec2b`. Lance confirmed the restored reactions and requested a visual ripple before the next feature.
+
+The reveal now uses a responsive diagonal delay of up to 220 ms and a 280 ms shrink/switch/bounce animation. It starts only after a complete validated result. The previous faces remain visible until their turn in the wave; labels and tiles do not animate. Reduced motion hides the previous faces and shows the new result immediately. Failed requests do not initiate a reveal, and unchanged reactions still participate on a successful new submission.
+
+Validation: lint, types, 12 unit/integration tests, 10 mocked desktop/mobile browser tests, and production build passed. Browser checks cover repeated submissions, previous faces while waiting, directional delay, the 500 ms limit, final scale, and reduced motion. Desktop and mobile screenshots at 150 ms were inspected to confirm the wave and stable tile layout. No paid API calls or public deployment were made for this change.

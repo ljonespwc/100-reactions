@@ -13,6 +13,7 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Server-only Jev credential, independent questions, complete palette.
 - [x] Bounded batching, response validation, retries, and deadline.
 - [x] Atomic full-crowd reveal; retain prior results on failure.
+- [x] Half-second diagonal ripple reveal, with stationary labels and an immediate reduced-motion alternative.
 - [x] Retry the failed event without replacing an edited draft.
 - [x] Automated data/transport tests and mocked desktop/mobile browser tests.
 - [x] Real key authentication and full-crowd live smoke test.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { MAX_EVENT_LENGTH, isRecord, parseCrowdResult, people, reactionById, type CrowdResult } from "@/lib/crowd";
 
@@ -13,12 +13,14 @@ const examples = [
 export default function Crowd() {
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<CrowdResult | null>(null);
+  const [previousResult, setPreviousResult] = useState<CrowdResult | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [failure, setFailure] = useState<{ event: string; message: string } | null>(null);
   const inFlight = useRef(false);
   const textArea = useRef<HTMLTextAreaElement>(null);
   const count = Array.from(draft.trim()).length;
   const selected = new Map(result?.reactions.map((entry) => [entry.personId, entry.reactionId]));
+  const previous = new Map(previousResult?.reactions.map((entry) => [entry.personId, entry.reactionId]));
 
   async function submit(event: string) {
     event = event.trim();
@@ -35,7 +37,9 @@ export default function Crowd() {
       const data: unknown = await response.json();
       if (!response.ok) throw new Error(isRecord(data) && typeof data.error === "string"
         ? data.error : "The crowd couldn't finish reacting. Please try again.");
-      setResult(parseCrowdResult(data, requestId, event));
+      const nextResult = parseCrowdResult(data, requestId, event);
+      setPreviousResult(result);
+      setResult(nextResult);
     } catch (error) {
       setFailure({ event, message: error instanceof Error && error.name === "Error"
         ? error.message : "The crowd couldn't finish reacting. Please try again." });
@@ -73,12 +77,20 @@ export default function Crowd() {
         {failure && <div className="error" role="alert"><div><strong>{failure.message}</strong><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event)}>Try this event again</button></div>}
         {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : "REACTING TO"}</span><p>“{result.event}”</p></div>}
         <div className={`crowd-grid ${pending ? "is-pending" : ""}`} aria-busy={!!pending}>
-          {people.map((person) => {
+          {people.map((person, index) => {
             const reaction = reactionById.get(selected.get(person.id) ?? "neutral")!;
             const meaning = result ? reaction.meaning : "Awaiting an event";
+            // Match the CSS column counts; keep the wave under 500 ms at every width.
+            const rippleStyle = Object.fromEntries([10, 8, 5, 3].map((columns) => [
+              `--delay-${columns}`,
+              `${220 * (Math.floor(index / columns) + index % columns) / (Math.floor((people.length - 1) / columns) + columns - 1)}ms`,
+            ])) as CSSProperties;
             return <article className="person" tabIndex={0} key={person.id} data-person-id={person.id}
               aria-label={`${person.role}: ${meaning}`} aria-describedby={`profile-${person.id}`}>
-              <span key={`${result?.requestId ?? "initial"}-${person.id}`} className={`emoji ${result ? "revealed" : ""}`} aria-hidden="true">{reaction.emoji}</span>
+              <span key={`${result?.requestId ?? "initial"}-${person.id}`} className={`emoji ${result ? "revealed" : ""}`}
+                style={rippleStyle} data-previous={reactionById.get(previous.get(person.id) ?? "neutral")!.emoji} aria-hidden="true">
+                <span className="emoji-current">{reaction.emoji}</span>
+              </span>
               <h3>{person.role}</h3>
               <div className="person-context" id={`profile-${person.id}`}><strong>{meaning}</strong><p>{person.profile}</p></div>
             </article>;
