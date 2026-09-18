@@ -30,7 +30,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 
     const motion = await page.evaluate(() => {
       const animations = document.querySelector(".crowd-grid")!.getAnimations({ subtree: true });
-      animations.forEach((animation) => { animation.pause(); animation.currentTime = 150; });
+      animations.forEach((animation) => { animation.pause(); animation.currentTime = 300; });
       return {
         count: animations.length,
         ends: animations.map((animation) => Number(animation.effect!.getComputedTiming().endTime)),
@@ -47,7 +47,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       expect(motion.lastOpacity).toBe("1");
     } else {
       expect(motion.count).toBe(200);
-      expect(Math.max(...motion.ends)).toBeLessThanOrEqual(500);
+      expect(Math.max(...motion.ends)).toBeLessThanOrEqual(1000);
       expect(motion.delays[0]).toBe(0);
       expect(motion.delays[1]).toBeGreaterThan(motion.delays[0]);
       expect(motion.delays[99]).toBeGreaterThan(motion.delays[1]);

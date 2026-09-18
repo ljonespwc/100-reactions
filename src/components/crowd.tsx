@@ -80,10 +80,10 @@ export default function Crowd() {
           {people.map((person, index) => {
             const reaction = reactionById.get(selected.get(person.id) ?? "neutral")!;
             const meaning = result ? reaction.meaning : "Awaiting an event";
-            // Match the CSS column counts; keep the wave under 500 ms at every width.
+            // Match the CSS column counts; keep the wave within 1,000 ms at every width.
             const rippleStyle = Object.fromEntries([10, 8, 5, 3].map((columns) => [
               `--delay-${columns}`,
-              `${220 * (Math.floor(index / columns) + index % columns) / (Math.floor((people.length - 1) / columns) + columns - 1)}ms`,
+              `${440 * (Math.floor(index / columns) + index % columns) / (Math.floor((people.length - 1) / columns) + columns - 1)}ms`,
             ])) as CSSProperties;
             return <article className="person" tabIndex={0} key={person.id} data-person-id={person.id}
               aria-label={`${person.role}: ${meaning}`} aria-describedby={`profile-${person.id}`}>

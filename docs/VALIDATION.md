@@ -73,3 +73,7 @@ The original-format/default and optional glossary work above was subsequently co
 The reveal now uses a responsive diagonal delay of up to 220 ms and a 280 ms shrink/switch/bounce animation. It starts only after a complete validated result. The previous faces remain visible until their turn in the wave; labels and tiles do not animate. Reduced motion hides the previous faces and shows the new result immediately. Failed requests do not initiate a reveal, and unchanged reactions still participate on a successful new submission.
 
 Validation: lint, types, 12 unit/integration tests, 10 mocked desktop/mobile browser tests, and production build passed. Browser checks cover repeated submissions, previous faces while waiting, directional delay, the 500 ms limit, final scale, and reduced motion. Desktop and mobile screenshots at 150 ms were inspected to confirm the wave and stable tile layout. No paid API calls or public deployment were made for this change.
+
+### Slower ripple after hands-on review
+
+At Lance's request, both the stagger and each face's animation were doubled: up to 440 ms delay plus 560 ms motion, for a one-second reveal. Reduced-motion behaviour stays immediate. The existing browser checks now sample at 300 ms and enforce the one-second limit. Lint, types, 12 unit/integration tests, 10 mocked browser tests, and production build passed. No paid API calls were needed.

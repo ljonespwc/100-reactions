@@ -103,7 +103,7 @@ Selecting an example fills the textbox. It does not silently spend an API call; 
 ### Reveal
 
 - Keep the character locations fixed while emojis change.
-- A diagonal ripple travels from top-left to bottom-right. Each old emoji shrinks and fades as its replacement scales in with a small bounce; labels and tiles remain stationary. The stagger adapts to the current column count, and the entire reveal takes at most 500 ms.
+- A diagonal ripple travels from top-left to bottom-right. Each old emoji shrinks and fades as its replacement scales in with a small bounce; labels and tiles remain stationary. The stagger adapts to the current column count, and the entire reveal takes at most 1,000 ms.
 - The reveal starts only after the full validated result is ready. Animation must not simulate model progress or add a long artificial delay.
 - Respect reduced-motion preferences and show the final state immediately when motion is reduced.
 

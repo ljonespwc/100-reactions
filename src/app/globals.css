@@ -50,8 +50,8 @@ h2 { font-size: 24px; letter-spacing: -.8px; font-weight: 500; margin: 0; }
 .is-pending .emoji { opacity: .55; }
 .emoji { position: relative; --reveal-delay: var(--delay-10); }
 .emoji-current { display: block; }
-.revealed::before { content: attr(data-previous); position: absolute; inset: 0; animation: ripple-out 280ms ease-in var(--reveal-delay) both; }
-.revealed .emoji-current { animation: ripple-in 280ms ease-out var(--reveal-delay) both; }
+.revealed::before { content: attr(data-previous); position: absolute; inset: 0; animation: ripple-out 560ms ease-in var(--reveal-delay) both; }
+.revealed .emoji-current { animation: ripple-in 560ms ease-out var(--reveal-delay) both; }
 @keyframes ripple-out { 0% { transform: scale(1); opacity: 1; } 32%, 100% { transform: scale(.35); opacity: 0; } }
 @keyframes ripple-in { 0%, 30% { transform: scale(.35); opacity: 0; } 65% { transform: scale(1.13); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 @media (max-width: 1000px) { .emoji { --reveal-delay: var(--delay-8); } }
