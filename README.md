@@ -8,7 +8,7 @@ A local Next.js/React app using TypeSafe's Jev for 100 independent choices from 
 
 Milestone 1 implements the crowd: event entry, example prompts, all 100 labelled people, complete-crowd reveal, personality/reaction previews on hover or focus, and loading/error/retry states. Jev is called from a server route, using five batches of 20 questions with up to three in flight.
 
-The individual browsing card, reaction grouping, and Spotlight are subsequent milestones, as requested when scaffolding. All four remain in the full product plan.
+The individual browsing card, reaction grouping, and Spotlight are subsequent milestones, as requested when scaffolding. A final sharing milestone exports the event and full crowd as an image to save or share. These remain planned work; the current implementation is milestone 1.
 
 - [Canonical product spec](docs/SPEC.md)
 - [Implementation checklist](CHECKLIST.md)

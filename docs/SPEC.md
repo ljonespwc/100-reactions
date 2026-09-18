@@ -1,8 +1,8 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 1.0\
+Version: 1.1\
 Date: September 18, 2026\
-Status: Canonical specification for implementation; application not yet built.\
+Status: Canonical product specification; milestone 1 implemented locally. See CHECKLIST.md for current progress.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
 Model: **Jev**, from TypeSafe AI.
 
@@ -29,6 +29,7 @@ This file consolidates the product direction agreed in the originating conversat
 - Every character independently chooses one reaction from the same 100-option palette.
 - Every emoji has an explicit, concise meaning supplied to Jev and available to the visitor.
 - All four experiences ship: **Crowd**, **Meet the people**, **Group reactions**, and **Spotlight**.
+- After the four core experiences, add **Share this reaction**: an image containing the submitted event and the full crowd's reactions, ready to save or share.
 - Responses should feel fast. Actual end-to-end performance must be measured with the full roster and palette.
 - Jev supplies decisions. Ordinary application code handles state, presentation, grouping, navigation, and persistence of favourites.
 
@@ -47,7 +48,7 @@ The following are concrete implementation defaults, rather than additional produ
 
 ### Work outside this specification
 
-Accounts, databases, generated dialogue, character creation tools, news fetching, social publishing, shareable result URLs, historical analytics, monetization, and persistent narrative memory are not needed for this product. A later request can add them deliberately.
+Accounts, databases, generated dialogue, character creation tools, news fetching, automatic social publishing, hosted shareable result URLs, historical analytics, monetization, and persistent narrative memory are not needed for this product. Visitor-initiated image export and sharing are in scope as the final feature milestone; they do not require storing results on a server.
 
 Writing this document does not authorize building, deploying, purchasing access, or making paid model calls.
 
@@ -530,7 +531,58 @@ Jev's documented weaknesses include adversarial input, distracting context, and 
 
 ### Implementation order
 
-First validate the full cast/palette request and batch behaviour; then implement the crowd and composer, the individual card, grouped layout, and Spotlight; then verify the complete interaction on desktop and mobile. All four experiences are required for completion. This sequence is not permission to omit the later views.
+First validate the full cast/palette request and batch behaviour; then implement the crowd and composer, the individual card, grouped layout, and Spotlight. Add image sharing as milestone 5, after those four experiences, then verify the complete interaction on desktop and mobile. All four experiences and the final sharing feature are part of the full product scope. Implement them in the stages requested by Lance; this specification is not an instruction to build every remaining milestone immediately.
+
+## 15. Final feature milestone: share this reaction
+
+### Intent
+
+Let a visitor share the interesting result they just created: their event together with the 100 people's reactions. The output should feel like a clean screenshot of the reaction page, ready to send to a friend or post themselves.
+
+Place this after the four core experiences in the implementation checklist. This addition specifies future work; it does not implement sharing now.
+
+### Visitor flow
+
+1. Complete a crowd reaction.
+2. Select **Share this reaction** near the displayed event.
+3. Preview the image that will be exported.
+4. Choose **Save image** to download a PNG, or **Share image** to open the device's native share sheet when sharing image files is supported.
+5. The visitor chooses the destination and completes the share. Cancelling returns to the current result without changing it.
+
+Saving the PNG is the reliable baseline. Show the native-share action only after detecting file-sharing support; offer download if sharing is unavailable or fails. Do not automatically post to a social account.
+
+### Image contents and layout
+
+- The complete submitted event, wrapped without truncation.
+- All 100 evaluated reactions, each with its role label, exactly once.
+- A small **100 Reactions** title and the note “A fictional crowd, imagined with AI. Not a poll.”
+- The current crowd ordering: canonical people order, or the grouped layout with its group labels and counts when Group reactions is selected.
+- An export layout sized for readable text and emojis rather than a literal capture of the browser viewport. Include off-screen people; never crop the export to the visible portion of a phone screen.
+- Adapt image height to longer events and grouped layouts. Verify the full 1,000-character event limit without clipping.
+- Exclude the textbox, buttons, hover cards, loading/error messages, browser chrome, and duplicate Spotlight tiles. Spotlight characters still appear once in the full crowd.
+
+The first sharing milestone exports the event and full crowd only. Separate single-person or Spotlight-only exports are not required.
+
+### Data and rendering rules
+
+- Export the existing completed `CrowdResult` and static person/palette data. Make no new Jev calls and do not regenerate reactions for the image.
+- Capture the completed result and selected ordering when opening the preview. Keep that snapshot unchanged throughout preview/export, even if a later event completes.
+- Use the completed result's event, never unsent text from the composer.
+- Offer sharing only for a completed result and disable it while a new submission is pending. After a failed submission, any share action belongs explicitly to the still-visible previous result.
+- Render the image in the browser without server-side storage, accounts, a database, uploaded screenshots, or a hosted result URL.
+- Choose the smallest suitable rendering approach during implementation. Verify emoji sequences, font readiness, and downloadable image output on desktop and mobile before choosing a dependency.
+- Keep controls keyboard accessible and announce preparation, success, or failure. A cancelled native share is not an error.
+
+### Acceptance
+
+- The exported PNG opens and visibly includes the full event plus exactly 100 correct role/reaction pairs.
+- Both crowd orderings export correctly, including group counts where applicable.
+- Export works after scrolling, on narrow screens, and for long event text; no off-screen characters are missing.
+- Export matches the preview even if the draft changes or another result arrives.
+- No extra Jev request occurs, and no result is uploaded as part of generating or downloading the image.
+- Native file sharing works where supported; unsupported browsers retain the working download path.
+- Cancellation and export failure preserve the current crowd and allow retry.
+- Visually inspect exported files, not only the on-page preview.
 
 ## Appendix A — Canonical starting cast
 
@@ -757,4 +809,4 @@ Provider details were checked against the following official pages on September 
 - **S5 — [Confidence](https://docs.typesafe.ai/confidence):** confidence is derived from the answer distribution.
 - **S6 — [Introducing System One Models & Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev):** vendor latency claims and game demos.
 
-No authenticated Jev calls, token-usage measurements, latency benchmarks, or user-interface implementation were performed while preparing this specification. API access and performance with this exact workload remain to be verified during implementation.
+The original version 1.0 was prepared from documentation without live API tests. Milestone 1 has since been implemented and smoke-tested locally; see [validation evidence](VALIDATION.md) for the observed results and their limits. Image sharing in version 1.1 is specified only and has not been implemented or tested.

@@ -41,6 +41,16 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [ ] Versioned local-storage IDs with in-memory fallback.
 - [ ] Targeted tests and rendered UI acceptance.
 
+## M5 — Share this reaction (after the four core experiences)
+
+- [ ] Preview and download a PNG with the complete submitted event and all 100 labelled reactions.
+- [ ] Export the current people/grouped ordering with readable text, including off-screen characters.
+- [ ] Freeze the completed result for export; exclude controls and duplicate Spotlight tiles.
+- [ ] Native image-file sharing where supported, with a download fallback.
+- [ ] No extra Jev calls, accounts, result uploads, or database.
+- [ ] Test long events, mobile export, cancellation, failures, and changed drafts/results.
+- [ ] Visually inspect the exported image files on desktop and mobile.
+
 ## Later — Public deployment (separate request)
 
 - [ ] Confirm Vercel project and deployment scope.
