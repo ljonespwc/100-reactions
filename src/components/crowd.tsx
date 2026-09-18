@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { MAX_EVENT_LENGTH, isRecord, parseCrowdResult, people, reactionById, type CrowdResult } from "@/lib/crowd";
 import { HISTORY_KEY, mergeHistory, parseHistory, persistHistory, type SavedCrowd } from "@/lib/history";
@@ -11,6 +11,18 @@ const examples = [
   { label: "Animals can talk", event: "Animals can now talk, but only for five minutes a day." },
 ];
 
+async function saveDesktopBackup(entries: SavedCrowd[]): Promise<"saved" | "failed"> {
+  try {
+    const response = await fetch("/api/history-backup", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ version: 1, entries }), signal: AbortSignal.timeout(10_000),
+    });
+    return response.ok ? "saved" : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
 export default function Crowd() {
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<CrowdResult | null>(null);
@@ -20,12 +32,30 @@ export default function Crowd() {
   const [history, setHistory] = useState<SavedCrowd[]>([]);
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
+  const [desktopBackup, setDesktopBackup] = useState<"idle" | "saved" | "failed">("idle");
   const historyDialog = useRef<HTMLDialogElement>(null);
   const inFlight = useRef(false);
   const textArea = useRef<HTMLTextAreaElement>(null);
   const count = Array.from(draft.trim()).length;
   const selected = new Map(result?.reactions.map((entry) => [entry.personId, entry.reactionId]));
   const previous = new Map(previousResult?.reactions.map((entry) => [entry.personId, entry.reactionId]));
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+    let active = true;
+    async function backUpExistingHistory() {
+      try {
+        const entries = parseHistory(localStorage.getItem(HISTORY_KEY));
+        if (!entries.length) return;
+        const outcome = await saveDesktopBackup(entries);
+        if (active) setDesktopBackup(outcome);
+      } catch {
+        if (active) setDesktopBackup("failed");
+      }
+    }
+    void backUpExistingHistory();
+    return () => { active = false; };
+  }, []);
 
   function openHistory() {
     try {
@@ -66,11 +96,16 @@ export default function Crowd() {
       setRestored(false);
       const sessionHistory = mergeHistory([{ ...nextResult, savedAt: new Date().toISOString() }], history);
       setHistory(sessionHistory);
+      let backupEntries = sessionHistory;
       try {
-        setHistory(persistHistory(localStorage, sessionHistory));
+        backupEntries = persistHistory(localStorage, sessionHistory);
+        setHistory(backupEntries);
         setHistoryNotice(null);
       } catch {
         setHistoryNotice("This crowd is available for this visit, but couldn't be saved in this browser. Previously saved crowds have been kept.");
+      }
+      if (process.env.NODE_ENV === "development") {
+        void saveDesktopBackup(backupEntries).then(setDesktopBackup);
       }
     } catch (error) {
       setFailure({ event, message: error instanceof Error && error.name === "Error"
@@ -103,6 +138,8 @@ export default function Crowd() {
             </button>
           </li>)}</ol>}
         <p className="history-footnote">History stays on this device. Clearing this site’s browser data removes it.</p>
+        {desktopBackup === "saved" && <p className="history-footnote">Desktop backup updated: <strong>100-reactions-history.json</strong></p>}
+        {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. Existing backup files have been kept.</p>}
       </dialog>
       <section className="intro" aria-labelledby="page-title">
         <p className="eyebrow">ONE EVENT. A HUNDRED PERSPECTIVES.</p>
@@ -126,6 +163,7 @@ export default function Crowd() {
         <div className="crowd-heading"><div><p className="eyebrow">THE CROWD</p><h2 id="crowd-title">100 people. All ears.</h2></div><span className="crowd-count"><span aria-hidden="true" className="dot" />100 perspectives</span></div>
         <div className="status" role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored. No new run." : result ? "100 reactions ready. Hover or focus a person to see their perspective." : "Everyone’s waiting for your first event."}</div>
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
+        {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. This crowd is still available on the page.</p>}
         {pending && <p className="pending-event">Reacting to: “{pending}”</p>}
         {failure && <div className="error" role="alert"><div><strong>{failure.message}</strong><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event)}>Try this event again</button></div>}
         {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : restored ? "FROM HISTORY" : "REACTING TO"}</span><p>“{result.event}”</p></div>}

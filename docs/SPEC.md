@@ -1,6 +1,6 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 1.2\
+Version: 1.3\
 Date: September 18, 2026\
 Status: Canonical product specification; milestone 1 implemented locally. See CHECKLIST.md for current progress.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
@@ -214,6 +214,7 @@ Show a brief invitation near the crowd, such as “Tap someone to meet them or a
 - Keep failed and incomplete runs out of saved history. Validate stored data before rendering it. A storage error must leave the current crowd available for the visit and explain that it could not be saved; do not discard existing saved data to make space.
 - The History dialog supports keyboard navigation, Escape, a visible close control, and focus return. Opening is disabled during an active evaluation to avoid confusing a saved crowd with incoming results.
 - Previous runs made before this feature existed cannot be recovered from browser storage. Accounts, payments, cross-device sync, and automatic repeat-event caching remain outside this implementation.
+- During local development, automatically merge saved history into `~/Desktop/100-reactions-history.json` on page load and after every successful crowd. Preserve prior file entries even when the browser history is empty or smaller. Include the roster and palette alongside full results and timestamps. Validate existing file contents, serialize updates, and replace the file atomically; on failure, keep the old file and show a notice. The local same-origin backup endpoint must be disabled in production. The JSON must remain usable to reconstruct browser history; an import UI is not part of this addition.
 
 ### A character
 

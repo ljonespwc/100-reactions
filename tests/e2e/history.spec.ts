@@ -3,6 +3,7 @@ import people from "../../src/data/people.json";
 import { HISTORY_KEY } from "../../src/lib/history";
 
 test.beforeEach(async ({ page }) => {
+  await page.route("**/api/history-backup", (route) => route.fulfill({ json: { saved: 0 } }));
   await page.route("**/api/react", (route) => route.fulfill({ status: 503, json: { error: "Test response not configured." } }));
 });
 

@@ -12,6 +12,10 @@ The individual browsing card, reaction grouping, and Spotlight are subsequent mi
 
 Browser history is now available from **History** in the header. Each completed run saves its event and exact 100 reactions in this browser, newest first; selecting an entry restores it without another Jev call. Repeating an event creates a separate saved run. History survives refreshes but is specific to this browser profile and site address (including the port), and clearing site data removes it. Runs from before this feature was added were not saved. If browser storage is blocked or full, the current crowd remains available for this visit and the page explains the save failure. No account or database is involved.
 
+During local development, saved browser history is also backed up on page load and after each completed run to `~/Desktop/100-reactions-history.json`. The readable JSON contains full results, timestamps, roster, and palette. Each update merges with the existing file, so clearing browser data does not delete the backup's older crowds. Writes replace the file atomically; unreadable backups are left intact and failures are shown on the page. History displays a confirmation when the Desktop backup succeeds. This feature requires the local development server on this Mac; the write endpoint is disabled in production.
+
+To recover browser history later, the backup's version-1 document can be validated with `parseHistory`, merged with any current entries, and written to the browser's `100-reactions:history:v1` local-storage key. There is no import button yet; Codex can perform that recovery from the file. The personal backup is outside the repository and is never pushed to GitHub.
+
 - [Canonical product spec](docs/SPEC.md)
 - [Implementation checklist](CHECKLIST.md)
 - [Validation evidence](docs/VALIDATION.md)

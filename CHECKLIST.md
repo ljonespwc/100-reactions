@@ -29,6 +29,8 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Restore exact saved crowds after refresh without a Jev call.
 - [x] Keyboard/close/focus behaviour and mobile layout.
 - [x] Validate stored data; preserve current results and previous saves on storage failure.
+- [x] Automatically merge browser history into a readable Desktop JSON backup during local testing; retain older runs if browser data is cleared.
+- [x] Verify the Desktop file and test restoring its exact saved crowds without Jev calls.
 - [ ] Lance's hands-on review of History.
 
 ## M2 — Meet the people
