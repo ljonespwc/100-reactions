@@ -1,6 +1,6 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 1.1\
+Version: 1.2\
 Date: September 18, 2026\
 Status: Canonical product specification; milestone 1 implemented locally. See CHECKLIST.md for current progress.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
@@ -30,6 +30,7 @@ This file consolidates the product direction agreed in the originating conversat
 - Every emoji has an explicit, concise meaning supplied to Jev and available to the visitor.
 - All four experiences ship: **Crowd**, **Meet the people**, **Group reactions**, and **Spotlight**.
 - After the four core experiences, add **Share this reaction**: an image containing the submitted event and the full crowd's reactions, ready to save or share.
+- Before the remaining views, add **History**: browser-local saved events and their exact completed crowds, reopenable without a new model call.
 - Responses should feel fast. Actual end-to-end performance must be measured with the full roster and palette.
 - Jev supplies decisions. Ordinary application code handles state, presentation, grouping, navigation, and persistence of favourites.
 
@@ -203,6 +204,16 @@ Let visitors follow a small recurring cast while keeping the full crowd availabl
 Show a brief invitation near the crowd, such as “Tap someone to meet them or add them to your spotlight,” until the visitor pins their first person. Do not reserve a large empty area above the crowd.
 
 ## 8. Character and palette contracts
+
+### Browser history (added before the remaining views)
+
+- A History button in the page header opens a compact modal list; it does not add a sidebar or change the grid layout.
+- Save each successful, fully validated run with its event, all 100 person/reaction pairs, request ID, and saved timestamp. Repeated events remain separate runs.
+- Use versioned local storage, newest first, without a server database or account. History is scoped to the browser profile and site origin; clearing site data removes it.
+- Clicking a saved event restores its exact crowd and composer text immediately, without animation, another model call, or another saved copy. Mark the displayed result as coming from history.
+- Keep failed and incomplete runs out of saved history. Validate stored data before rendering it. A storage error must leave the current crowd available for the visit and explain that it could not be saved; do not discard existing saved data to make space.
+- The History dialog supports keyboard navigation, Escape, a visible close control, and focus return. Opening is disabled during an active evaluation to avoid confusing a saved crowd with incoming results.
+- Previous runs made before this feature existed cannot be recovered from browser storage. Accounts, payments, cross-device sync, and automatic repeat-event caching remain outside this implementation.
 
 ### A character
 
@@ -445,7 +456,7 @@ Necessary pieces:
 - Static roster and palette data matching the appendices.
 - One server endpoint accepting an event and returning a complete crowd result.
 - A small Jev request builder and bounded batch scheduler.
-- Browser local storage for pinned IDs.
+- Browser local storage for completed crowd history and, when Spotlight is implemented, pinned IDs.
 
 Application endpoint contract:
 
@@ -533,7 +544,7 @@ Jev's documented weaknesses include adversarial input, distracting context, and 
 
 ### Implementation order
 
-First validate the full cast/palette request and batch behaviour; then implement the crowd and composer, the individual card, grouped layout, and Spotlight. Add image sharing as milestone 5, after those four experiences, then verify the complete interaction on desktop and mobile. All four experiences and the final sharing feature are part of the full product scope. Implement them in the stages requested by Lance; this specification is not an instruction to build every remaining milestone immediately.
+First validate the full cast/palette request and batch behaviour; then implement the crowd and composer. At Lance's request, add browser history before proceeding to the individual card, grouped layout, and Spotlight. Add image sharing as milestone 5, after those four experiences, then verify the complete interaction on desktop and mobile. All four experiences, browser history, and the final sharing feature are part of the full product scope. Implement them in the stages requested by Lance; this specification is not an instruction to build every remaining milestone immediately.
 
 ## 15. Final feature milestone: share this reaction
 

@@ -1,0 +1,78 @@
+import { expect, test } from "@playwright/test";
+import people from "../../src/data/people.json";
+import { HISTORY_KEY } from "../../src/lib/history";
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/react", (route) => route.fulfill({ status: 503, json: { error: "Test response not configured." } }));
+});
+
+test("saved runs survive reload and restore exact crowds without another API call", async ({ page }, testInfo) => {
+  let calls = 0;
+  const event = "Animals can now talk, but only for five minutes a day.";
+  const firstChoices = people.map((p, i) => ({ personId: p.id, reactionId: i % 2 ? "celebrating" : "worried" }));
+  await page.route("**/api/react", async (route) => {
+    calls++;
+    if (calls === 3) { await route.fulfill({ status: 502, json: { error: "Please try again." } }); return; }
+    await route.fulfill({ json: { ...route.request().postDataJSON(), reactions: calls === 1 ? firstChoices : people.map((p) => ({ personId: p.id, reactionId: "happy" })) } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "History", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Your next crowd starts your history.");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "History", exact: true })).toBeFocused();
+  await page.getByRole("textbox").fill(event);
+  await page.getByRole("button", { name: "Show their reactions" }).click();
+  await expect(page.locator(".emoji-current").filter({ hasText: "🥳" })).toHaveCount(50);
+  await page.getByRole("button", { name: "Show their reactions" }).click();
+  await expect(page.locator(".emoji-current").filter({ hasText: "😀" })).toHaveCount(100);
+  await page.getByRole("button", { name: "Show their reactions" }).click();
+  await expect(page.locator(".crowd-section").getByRole("alert")).toContainText("Please try again.");
+  await page.reload();
+  await page.getByRole("button", { name: "History", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Your past crowds" });
+  await expect(dialog.locator(".history-entry")).toHaveCount(2);
+  await expect(dialog.getByRole("button", { name: `Reopen: ${event}`, exact: true })).toHaveCount(2);
+  await page.screenshot({ path: `work/history-${testInfo.project.name}.png` });
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await dialog.locator(".history-entry").last().click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator(".event-result")).toContainText(event);
+  await expect(page.getByRole("textbox")).toHaveValue(event);
+  await expect(page.getByRole("status")).toContainText("Saved reactions restored. No new run.");
+  await expect(page.locator(".emoji-current").filter({ hasText: "🥳" })).toHaveCount(50);
+  await expect(page.locator(".emoji-current").filter({ hasText: "😟" })).toHaveCount(50);
+  const labels = await page.locator(".person").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("aria-label")));
+  expect(labels).toEqual(people.map((p, i) => `${p.role}: ${i % 2 ? "Wants to celebrate" : "Feels worried"}`));
+  expect(await page.locator(".crowd-grid").evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+  await page.getByRole("button", { name: "History", exact: true }).click();
+  await dialog.locator(".history-entry").first().click();
+  await expect(page.locator(".emoji-current").filter({ hasText: "😀" })).toHaveCount(100);
+  expect(calls).toBe(3);
+});
+
+test("blocked storage leaves a successful crowd available for this visit", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new DOMException("Full", "QuotaExceededError"); };
+  });
+  await page.route("**/api/react", (route) => route.fulfill({ json: {
+    ...route.request().postDataJSON(), reactions: people.map((p) => ({ personId: p.id, reactionId: "happy" })),
+  } }));
+  await page.goto("/");
+  await page.getByRole("textbox").fill("An unsaved event");
+  await page.getByRole("button", { name: "Show their reactions" }).click();
+  await expect(page.getByRole("status")).toContainText("100 reactions ready");
+  await expect(page.locator(".crowd-section").getByRole("alert")).toContainText("couldn't be saved");
+  await page.getByRole("button", { name: "History", exact: true }).click();
+  await expect(page.getByRole("dialog").locator(".history-entry")).toHaveCount(1);
+  await page.getByRole("button", { name: "Reopen: An unsaved event", exact: true }).click();
+  await expect(page.locator(".emoji-current").filter({ hasText: "😀" })).toHaveCount(100);
+});
+
+test("corrupt history is reported without overwriting existing bytes", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate((key) => localStorage.setItem(key, "original corrupt bytes"), HISTORY_KEY);
+  await page.getByRole("button", { name: "History", exact: true }).click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText("couldn't be read");
+  await page.getByRole("button", { name: "Close history" }).click();
+  expect(await page.evaluate((key) => localStorage.getItem(key), HISTORY_KEY)).toBe("original corrupt bytes");
+});

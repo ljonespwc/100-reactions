@@ -77,3 +77,11 @@ Validation: lint, types, 12 unit/integration tests, 10 mocked desktop/mobile bro
 ### Slower ripple after hands-on review
 
 At Lance's request, both the stagger and each face's animation were doubled: up to 440 ms delay plus 560 ms motion, for a one-second reveal. Reduced-motion behaviour stays immediate. The existing browser checks now sample at 300 ms and enforce the one-second limit. Lint, types, 12 unit/integration tests, 10 mocked browser tests, and production build passed. No paid API calls were needed.
+
+## Browser history — September 18, 2026
+
+Added at Lance's request before the remaining product views. A header History button opens a native modal dialog with saved event text, timestamp, and six-emoji preview. Successful runs save the complete 100-person result in versioned browser local storage. Repeated events stay separate. Restoring a run updates the event and exact crowd immediately without an API call or duplicate save. Failed/incomplete runs are not saved. No accounts, payments, database, or hosted history were added.
+
+Validation passed: lint, types, 15 unit/integration tests, 16 mocked desktop/mobile browser tests, and production build. Tests exercise persistence across refresh, two distinct runs of the same event, exact person/reaction restoration, zero additional API calls on reopening, failed-run exclusion, empty history, Escape/focus return, and blocked or corrupt storage. Saving merges existing browser entries; unreadable data and quota failures preserve existing stored bytes and leave the current result available for the visit with a visible notice. Desktop and mobile history screenshots were visually inspected with no horizontal overflow.
+
+History starts with runs completed after this feature is installed. Earlier results were not persisted and cannot be recovered by this feature. Data remains specific to the browser profile and origin; it is not synchronized or backed up to GitHub. No paid evaluations were needed for these checks. Hands-on user acceptance remains pending.

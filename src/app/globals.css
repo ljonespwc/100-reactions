@@ -11,6 +11,27 @@ main { max-width: 1264px; padding: 0 48px; margin: 0 auto; }
 .wordmark { color: var(--ink); text-decoration: none; font-weight: 750; font-size: 21px; letter-spacing: -.8px; display: flex; gap: 9px; align-items: center; }
 .wordmark span { font-size: 34px; color: #7b903d; }
 .edition { color: var(--muted); font-size: 12px; }
+.masthead-actions { display: flex; align-items: center; gap: 24px; }
+.history-button { background: transparent; border: 1px solid #cfd4c1; border-radius: 30px; padding: 9px 14px; color: var(--ink); font-size: 12px; white-space: nowrap; }
+.history-button:hover { background: #edf1df; }
+.history-button span { margin-left: 9px; }
+.history-dialog { width: min(580px, calc(100% - 32px)); max-height: min(760px, calc(100dvh - 48px)); padding: 26px; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 24px 80px #20271c33; }
+.history-dialog::backdrop { background: #25292366; }
+.history-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.history-heading .eyebrow { margin-bottom: 10px; }
+.history-close { border: 1px solid var(--line); border-radius: 50%; width: 34px; height: 34px; flex-shrink: 0; background: transparent; color: var(--ink); font-size: 24px; line-height: 1; }
+#history-description, .history-footnote { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.history-list { list-style: none; margin: 22px 0; padding: 0; display: grid; gap: 12px; }
+.history-entry { display: block; width: 100%; text-align: left; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fffefb; color: var(--ink); }
+.history-entry:hover { background: #edf1df; border-color: #b9c49e; }
+.history-entry time { font-size: 11px; color: var(--muted); }
+.history-event { display: block; margin: 10px 0 16px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.history-preview { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.history-preview > span:first-child { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 22px; }
+.history-preview > span:last-child { color: var(--muted); font-size: 11px; }
+.history-empty { padding: 30px 0; color: var(--muted); font-size: 14px; }
+.history-footnote { margin: 20px 0 0; font-size: 11px; }
+.history-notice { padding: 12px 15px; border-radius: 10px; background: #f9edda; color: #70552b; font-size: 12px; line-height: 1.6; }
 .intro { max-width: 780px; margin: 38px auto 36px; text-align: center; }
 .eyebrow { margin: 0 0 16px; color: #6f7562; letter-spacing: 1.8px; font-size: 10px; font-weight: 700; }
 h1 { margin: 0; font-size: clamp(42px, 6vw, 72px); line-height: 1.06; font-weight: 600; letter-spacing: -4px; }

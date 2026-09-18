@@ -22,6 +22,15 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Lance's hands-on review of the local page; original request format retained after comparing the glossary experiment.
 - [x] Shared-glossary trial reviewed; original format restored at Lance's request. Optional glossary setting retained for later comparison.
 
+## M1.1 — Browser history (requested before the other views)
+
+- [x] Header History button and compact modal list, with event text, date, and reaction preview.
+- [x] Persist successful complete runs locally; retain repeated events as separate entries.
+- [x] Restore exact saved crowds after refresh without a Jev call.
+- [x] Keyboard/close/focus behaviour and mobile layout.
+- [x] Validate stored data; preserve current results and previous saves on storage failure.
+- [ ] Lance's hands-on review of History.
+
 ## M2 — Meet the people
 
 - [ ] Individual card with event, profile, reaction, and meaning.

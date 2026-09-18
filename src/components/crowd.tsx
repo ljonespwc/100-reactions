@@ -3,6 +3,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { MAX_EVENT_LENGTH, isRecord, parseCrowdResult, people, reactionById, type CrowdResult } from "@/lib/crowd";
+import { HISTORY_KEY, mergeHistory, parseHistory, persistHistory, type SavedCrowd } from "@/lib/history";
 
 const examples = [
   { label: "A three-day weekend", event: "Starting tomorrow, everyone gets a three-day weekend." },
@@ -16,11 +17,33 @@ export default function Crowd() {
   const [previousResult, setPreviousResult] = useState<CrowdResult | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [failure, setFailure] = useState<{ event: string; message: string } | null>(null);
+  const [history, setHistory] = useState<SavedCrowd[]>([]);
+  const [historyNotice, setHistoryNotice] = useState<string | null>(null);
+  const [restored, setRestored] = useState(false);
+  const historyDialog = useRef<HTMLDialogElement>(null);
   const inFlight = useRef(false);
   const textArea = useRef<HTMLTextAreaElement>(null);
   const count = Array.from(draft.trim()).length;
   const selected = new Map(result?.reactions.map((entry) => [entry.personId, entry.reactionId]));
   const previous = new Map(previousResult?.reactions.map((entry) => [entry.personId, entry.reactionId]));
+
+  function openHistory() {
+    try {
+      setHistory(mergeHistory(history, parseHistory(localStorage.getItem(HISTORY_KEY))));
+    } catch {
+      setHistoryNotice("Saved history couldn't be read. Results from this visit are still available below.");
+    }
+    historyDialog.current?.showModal();
+  }
+
+  function restore(entry: SavedCrowd) {
+    if (inFlight.current) return;
+    setResult(entry);
+    setDraft(entry.event);
+    setFailure(null);
+    setRestored(true);
+    historyDialog.current?.close();
+  }
 
   async function submit(event: string) {
     event = event.trim();
@@ -40,6 +63,15 @@ export default function Crowd() {
       const nextResult = parseCrowdResult(data, requestId, event);
       setPreviousResult(result);
       setResult(nextResult);
+      setRestored(false);
+      const sessionHistory = mergeHistory([{ ...nextResult, savedAt: new Date().toISOString() }], history);
+      setHistory(sessionHistory);
+      try {
+        setHistory(persistHistory(localStorage, sessionHistory));
+        setHistoryNotice(null);
+      } catch {
+        setHistoryNotice("This crowd is available for this visit, but couldn't be saved in this browser. Previously saved crowds have been kept.");
+      }
     } catch (error) {
       setFailure({ event, message: error instanceof Error && error.name === "Error"
         ? error.message : "The crowd couldn't finish reacting. Please try again." });
@@ -51,7 +83,27 @@ export default function Crowd() {
 
   return (
     <main>
-      <header className="masthead"><Link href="/" className="wordmark"><span aria-hidden="true">✳</span> 100 reactions</Link><span className="edition">A little experiment in perspective</span></header>
+      <header className="masthead"><Link href="/" className="wordmark"><span aria-hidden="true">✳</span> 100 reactions</Link>
+        <div className="masthead-actions"><span className="edition">A little experiment in perspective</span>
+          <button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History <span aria-hidden="true">↗</span></button>
+        </div>
+      </header>
+      <dialog ref={historyDialog} className="history-dialog" aria-labelledby="history-title" aria-describedby="history-description">
+        <div className="history-heading"><div><p className="eyebrow">PREVIOUS PERSPECTIVES</p><h2 id="history-title">Your past crowds</h2></div>
+          <button type="button" className="history-close" aria-label="Close history" onClick={() => historyDialog.current?.close()}>×</button>
+        </div>
+        <p id="history-description">Saved in this browser. Reopen a crowd without running it again.</p>
+        {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
+        {history.length === 0 ? <p className="history-empty">Your next crowd starts your history.</p> :
+          <ol className="history-list">{history.map((entry) => <li key={entry.requestId}>
+            <button type="button" className="history-entry" onClick={() => restore(entry)} aria-label={`Reopen: ${entry.event}`}>
+              <time dateTime={entry.savedAt}>{new Date(entry.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>
+              <span className="history-event">{entry.event}</span>
+              <span className="history-preview"><span aria-hidden="true">{entry.reactions.slice(0, 6).map((r) => reactionById.get(r.reactionId)!.emoji).join(" ")}</span><span>100 reactions <span aria-hidden="true">↗</span></span></span>
+            </button>
+          </li>)}</ol>}
+        <p className="history-footnote">History stays on this device. Clearing this site’s browser data removes it.</p>
+      </dialog>
       <section className="intro" aria-labelledby="page-title">
         <p className="eyebrow">ONE EVENT. A HUNDRED PERSPECTIVES.</p>
         <h1 id="page-title">What just <span>happened?</span></h1>
@@ -72,10 +124,11 @@ export default function Crowd() {
 
       <section className="crowd-section" aria-labelledby="crowd-title">
         <div className="crowd-heading"><div><p className="eyebrow">THE CROWD</p><h2 id="crowd-title">100 people. All ears.</h2></div><span className="crowd-count"><span aria-hidden="true" className="dot" />100 perspectives</span></div>
-        <div className="status" role="status" aria-live="polite">{pending ? "The crowd is reacting…" : result ? "100 reactions ready. Hover or focus a person to see their perspective." : "Everyone’s waiting for your first event."}</div>
+        <div className="status" role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored. No new run." : result ? "100 reactions ready. Hover or focus a person to see their perspective." : "Everyone’s waiting for your first event."}</div>
+        {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
         {pending && <p className="pending-event">Reacting to: “{pending}”</p>}
         {failure && <div className="error" role="alert"><div><strong>{failure.message}</strong><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event)}>Try this event again</button></div>}
-        {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : "REACTING TO"}</span><p>“{result.event}”</p></div>}
+        {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : restored ? "FROM HISTORY" : "REACTING TO"}</span><p>“{result.event}”</p></div>}
         <div className={`crowd-grid ${pending ? "is-pending" : ""}`} aria-busy={!!pending}>
           {people.map((person, index) => {
             const reaction = reactionById.get(selected.get(person.id) ?? "neutral")!;
@@ -87,7 +140,7 @@ export default function Crowd() {
             ])) as CSSProperties;
             return <article className="person" tabIndex={0} key={person.id} data-person-id={person.id}
               aria-label={`${person.role}: ${meaning}`} aria-describedby={`profile-${person.id}`}>
-              <span key={`${result?.requestId ?? "initial"}-${person.id}`} className={`emoji ${result ? "revealed" : ""}`}
+              <span key={`${result?.requestId ?? "initial"}-${person.id}`} className={`emoji ${result && !restored ? "revealed" : ""}`}
                 style={rippleStyle} data-previous={reactionById.get(previous.get(person.id) ?? "neutral")!.emoji} aria-hidden="true">
                 <span className="emoji-current">{reaction.emoji}</span>
               </span>

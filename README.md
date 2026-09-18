@@ -10,6 +10,8 @@ Milestone 1 implements the crowd: event entry, example prompts, all 100 labelled
 
 The individual browsing card, reaction grouping, and Spotlight are subsequent milestones, as requested when scaffolding. A final sharing milestone exports the event and full crowd as an image to save or share. These remain planned work; the current implementation is milestone 1.
 
+Browser history is now available from **History** in the header. Each completed run saves its event and exact 100 reactions in this browser, newest first; selecting an entry restores it without another Jev call. Repeating an event creates a separate saved run. History survives refreshes but is specific to this browser profile and site address (including the port), and clearing site data removes it. Runs from before this feature was added were not saved. If browser storage is blocked or full, the current crowd remains available for this visit and the page explains the save failure. No account or database is involved.
+
 - [Canonical product spec](docs/SPEC.md)
 - [Implementation checklist](CHECKLIST.md)
 - [Validation evidence](docs/VALIDATION.md)
@@ -56,6 +58,7 @@ This command uses the real key, incurs API usage, reports time and provider inpu
 - `src/data/reactions.json`: 100 semantic IDs, emoji sequences, meanings, and groups.
 - `src/components/crowd.tsx`: the first interactive view.
 - `src/lib/crowd.ts`: shared data and input/result validation.
+- `src/lib/history.ts`: browser-history validation, merging, and persistence.
 - `src/lib/jev.ts`: request construction, validation, bounded concurrency/retry/deadline.
 - `src/app/api/react/route.ts`: server-only credential use and complete result response.
 - `tests/`: provider-contract tests with mocked transport and desktop/mobile browser tests.
