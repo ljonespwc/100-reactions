@@ -53,3 +53,15 @@ Screenshots and the detailed first live result are in ignored `work/` on the ori
 These are two successful full-crowd calls, not a latency benchmark, median, or p95. Only the first run collected cost data. No numeric latency promise is made.
 
 Lance's hands-on review remains outstanding. Individual browsing, grouped reactions, and Spotlight have not been implemented. Public deployment still needs hosting configuration and request/spend controls. The current server is intended for local use.
+
+## Shared-glossary local trial — September 18, 2026
+
+The same three-day-weekend event was evaluated twice with repeated per-question definitions and once with definitions in shared state. Each run returned 100 valid reactions using five batches. Baseline runs reported 204,747 input tokens in 1,108 ms and 735 ms; the shared-glossary run reported 108,027 tokens in 468 ms, a 47.24% token reduction. These sequential runs are not a latency benchmark or billing verification.
+
+Baseline repeats agreed on 92 of 100 choices. The glossary result agreed with the baselines on 58 and 59 choices respectively. This changes interpretation as well as token use; subjective quality remains for hands-on review. Raw evidence is in ignored `work/shared-glossary-experiment.json`.
+
+At Lance's request to try it on the page, the local app was switched to the tested shared glossary, retaining all profiles, exact meanings, option IDs, and batching. The existing payload test checks the shared definitions and each question's full option set. After this change, `npm run check` (11 tests), mocked desktop/mobile Playwright (6 tests), and `npm run build` passed. No additional paid calls were made for this integration check. The trial is local and has not been committed or pushed.
+
+### Original format restored after review
+
+Lance found some changed reactions less appealing and requested the original format again, with the experiment preserved for future comparisons. The original repeated definitions are now the default. Setting `JEV_SHARED_GLOSSARY=true` enables the preserved glossary variant; the local environment was checked to select the original format. Both payload variants are covered by tests. Checks passed: lint, types, 12 unit/integration tests, 6 mocked browser tests, and production build. No additional paid evaluations were made. Changes remain local, uncommitted and unpushed.

@@ -60,7 +60,9 @@ This command uses the real key, incurs API usage, reports time and provider inpu
 - `src/app/api/react/route.ts`: server-only credential use and complete result response.
 - `tests/`: provider-contract tests with mocked transport and desktop/mobile browser tests.
 
-Each character's instructions include their own profile. Every question has all 100 criteria. The submitted event is shared state. We use Jev's selected Choice directly; no extra sampling, forced disagreement, generated dialogue, or accumulated event memory.
+Each character's instructions include their own profile. By default, every question has all 100 criteria with their exact meanings, and the submitted event is shared state. We use Jev's selected Choice directly; no extra sampling, forced disagreement, generated dialogue, or accumulated event memory.
+
+The shared-glossary experiment is preserved but off by default. To try it again, set `JEV_SHARED_GLOSSARY=true` in `.env.local` and restart the dev server. Set it to `false` (or remove it) and restart to restore the original format. The experiment places the exact emoji meanings once per batch in `state.reaction_definitions`, with null-valued option IDs in each question and an instruction to use those shared meanings.
 
 ## Deployment boundary
 

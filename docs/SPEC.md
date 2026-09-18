@@ -269,6 +269,8 @@ Consequently:
 
 ## 10. Prompt and request construction
 
+**Local trial, September 18, 2026:** After hands-on review, Lance preferred returning to the original repeated-definition design below. It is the default again. The shared-glossary variant remains available through `JEV_SHARED_GLOSSARY=true`: all 100 exact meanings appear once per batch in `state.reaction_definitions`; each question retains all 100 option IDs with null values and adds “Use the matching meaning in state.reaction_definitions for each option.” Profiles, other instructions, and batching stay the same. See README.md for switching instructions and VALIDATION.md for the experiment evidence.
+
 ### Shared state
 
 ```json

@@ -18,7 +18,8 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Real key authentication and full-crowd live smoke test.
 - [x] Final rendered browser inspection and production build.
 - [x] Initial private GitHub repository and pushed source.
-- [ ] Lance's hands-on review of the local page.
+- [x] Lance's hands-on review of the local page; original request format retained after comparing the glossary experiment.
+- [x] Shared-glossary trial reviewed; original format restored at Lance's request. Optional glossary setting retained for later comparison.
 
 ## M2 — Meet the people
 

@@ -24,15 +24,32 @@ test("canonical cast and palette contain exactly the spec's 100 entries", () => 
 });
 
 test("payload supplies each biography and the complete defined palette", () => {
-  const payload = buildJevRequest(example, people.slice(0, 20));
+  const payload = buildJevRequest(example, people.slice(0, 20), false);
   assert.deepEqual(payload.state, { event: example });
   assert.equal(Object.keys(payload.questions).length, 20);
   for (const person of people.slice(0, 20)) {
     const q = payload.questions[person.id];
     assert.ok(q.instructions.includes(person.role));
     assert.ok(q.instructions.includes(person.profile));
+    assert.deepEqual(q.criteria, Object.fromEntries(reactions.map((r) => [r.id, r.meaning])));
+    assert.ok(!q.instructions.includes("state.reaction_definitions"));
+  }
+});
+
+test("optional shared glossary preserves all meanings and individual profiles", () => {
+  const payload = buildJevRequest(example, people.slice(0, 20), true);
+  assert.deepEqual(payload.state, {
+    event: example,
+    reaction_definitions: Object.fromEntries(reactions.map((r) => [r.id, r.meaning])),
+  });
+  assert.equal(Object.keys(payload.questions).length, 20);
+  for (const person of people.slice(0, 20)) {
+    const q = payload.questions[person.id];
+    assert.ok(q.instructions.includes(person.role));
+    assert.ok(q.instructions.includes(person.profile));
     assert.equal(Object.keys(q.criteria).length, 100);
-    assert.equal(q.criteria.celebrating, "Wants to celebrate");
+    assert.deepEqual(q.criteria, Object.fromEntries(reactions.map((r) => [r.id, null])));
+    assert.ok(q.instructions.includes("Use the matching meaning in state.reaction_definitions for each option."));
   }
 });
 
