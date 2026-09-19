@@ -26,6 +26,8 @@ To recover browser history later, the backup's version-1 document can be validat
 
 ## Run locally
 
+Account history loads 50 crowds at a time, with **Load older** for earlier results. A failed page load preserves already loaded crowds for retry. If the initial account check fails, **Retry account check** recovers the page without losing the draft. Play mounts on its first visit and pauses allowance refreshes while another page is visible.
+
 Use Node 22.13+ on the 22.x line, or Node 24+. The repository includes `.nvmrc` for Node 22.
 
 ```sh

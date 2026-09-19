@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/request-body";
 import { giveClap, readGallery } from "@/lib/gallery-store";
 import { isRecord } from "@/lib/crowd";
 import { isHosted } from "@/lib/hosted";
@@ -29,15 +30,7 @@ export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.startsWith("application/json")) return Response.json({ error: "Expected JSON." }, { status: 415, headers });
   let data: unknown;
   try {
-    const reader = request.body?.getReader(); if (!reader) throw new Error("Missing body");
-    const chunks: Uint8Array[] = []; let size = 0;
-    while (true) {
-      const { value, done } = await reader.read(); if (done) break;
-      size += value.byteLength;
-      if (size > 1024) { await reader.cancel(); throw new Error("Too large"); }
-      chunks.push(value);
-    }
-    data = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    data = JSON.parse((await readBody(request, 1024)).toString("utf8"));
     if (!isRecord(data) || Object.keys(data).length !== 2 || typeof data.entryId !== "string" || typeof data.actionId !== "string" || !/^[a-zA-Z0-9-]{1,80}$/.test(data.entryId) || !/^[a-zA-Z0-9-]{1,80}$/.test(data.actionId)) throw new Error("Invalid clap");
   } catch { return Response.json({ error: "That clap couldn't be read." }, { status: 400, headers }); }
   try {

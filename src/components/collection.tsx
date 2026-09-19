@@ -1,4 +1,5 @@
 "use client";
+import { requestJson } from "@/lib/client-request";
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -41,9 +42,10 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
 
   async function load(signal?: AbortSignal) {
     try {
-      const response = await fetch("/api/gallery", { cache: "no-store", signal });
-      if (!response.ok) throw new Error("The collection is taking a moment. Please try again.");
-      const next = parseGallery(await response.json());
+      const data = await requestJson("/api/gallery", {
+        cache: "no-store", signal, message: "The collection is taking a moment. Please try again.",
+      });
+      const next = parseGallery(data);
       if (signal?.aborted) return;
       setEntries(next); setRankingSnapshot(next); setStatus("ready");
     } catch (error) { if (!signal?.aborted) setStatus(error instanceof Error ? error.message : "The collection could not be loaded."); }

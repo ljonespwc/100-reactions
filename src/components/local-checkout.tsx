@@ -1,4 +1,5 @@
 "use client";
+import { requestJson } from "@/lib/client-request";
 import { useRef, useState } from "react";
 
 export default function LocalCheckout() {
@@ -9,9 +10,12 @@ export default function LocalCheckout() {
     if (busy) return;
     setBusy(true); setError("");
     try {
-      const response = await fetch("/api/dev/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestId: requestId.current ??= crypto.randomUUID() }) });
-      const data = await response.json();
-      if (!response.ok || typeof data.url !== "string" || new URL(data.url).origin !== "https://checkout.stripe.com") throw new Error(data.error ?? "Test checkout couldn’t open. Please try again.");
+      const data = await requestJson<{ url: string }>("/api/dev/checkout", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId: requestId.current ??= crypto.randomUUID() }),
+        message: "Test checkout couldn’t open. Please try again.",
+      });
+      if (typeof data.url !== "string" || new URL(data.url).origin !== "https://checkout.stripe.com") throw new Error("Test checkout couldn’t open. Please try again.");
       window.location.assign(data.url);
     } catch (error) { setError(error instanceof Error ? error.message : "Please try again."); setBusy(false); }
   }

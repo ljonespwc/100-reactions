@@ -1,3 +1,4 @@
+import { readBody } from "./request-body";
 import { parseCrowdResult, parseSubmission } from "./crowd";
 import { evaluateCrowd, JevError } from "./jev";
 import { allowance, reserve, startRun, finishRun, RunError, RUNS_PATH } from "./run-store";
@@ -16,16 +17,7 @@ function guard(request: Request, environment: string | undefined, write: boolean
   if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) || ((write || origin) && origin !== `${url.protocol}//${host}`)) return Response.json({ error: "Please submit from the local app." }, { status: 403, headers });
 }
 async function readSubmission(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) throw new Error("Please send an event.");
-  const chunks: Uint8Array[] = []; let size = 0;
-  while (true) {
-    const { done, value } = await reader.read(); if (done) break;
-    size += value.byteLength;
-    if (size > 8192) { await reader.cancel(); throw new RunError("body_limit", "That request is too large. Events can contain up to 500 characters.", 413); }
-    chunks.push(value);
-  }
-  return parseSubmission(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+  return parseSubmission(JSON.parse((await readBody(request, 8192)).toString("utf8")));
 }
 
 export function localUnlimitedAllowed(env: Record<string, string | undefined>) {

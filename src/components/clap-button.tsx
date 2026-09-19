@@ -1,4 +1,5 @@
 "use client";
+import { requestJson } from "@/lib/client-request";
 
 import { useRef, useState } from "react";
 import { CLAP_LIMIT, parseGallery, type GalleryEntry } from "@/lib/gallery";
@@ -19,9 +20,12 @@ export default function ClapButton({ entry, onSaved }: { entry: GalleryEntry; on
     try {
       while (queue.current.length) {
         const actionId = queue.current[0];
-        const response = await fetch("/api/gallery", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entryId: entry.id, actionId }), signal: AbortSignal.timeout(8_000) });
-        if (!response.ok) throw new Error("Couldn’t save your claps. Retry to finish saving them.");
-        const [saved] = parseGallery({ entries: [await response.json()] });
+        const data = await requestJson("/api/gallery", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ entryId: entry.id, actionId }), timeoutMs: 8_000,
+          message: "Couldn’t save your claps. Retry to finish saving them.",
+        });
+        const [saved] = parseGallery({ entries: [data] });
         if (saved.id !== entry.id) throw new Error("Unexpected crowd response.");
         confirmed.current = saved.yourClaps;
         queue.current.shift();

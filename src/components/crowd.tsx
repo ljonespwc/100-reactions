@@ -1,4 +1,5 @@
 "use client";
+import { requestJson } from "@/lib/client-request";
 import LocalCheckout from "./local-checkout";
 
 import { useEffect, useRef, useState } from "react";
@@ -31,7 +32,7 @@ async function saveDesktopBackup(entries: SavedCrowd[]): Promise<"saved" | "fail
   }
 }
 
-export default function Crowd() {
+export default function Crowd({ active = true }: { active?: boolean }) {
   const account = useAccount();
   const { enabled: accountsEnabled, open: openAccount } = account;
   const [draft, setDraft] = useState("");
@@ -46,6 +47,9 @@ export default function Crowd() {
   const [history, setHistory] = useState<SavedCrowd[]>([]);
   const [accountHistory, setAccountHistory] = useState<SavedCrowd[]>([]);
   const [historyBusy, setHistoryBusy] = useState(false);
+  const [historyLoadFailed, setHistoryLoadFailed] = useState(false);
+  const [historyCursor, setHistoryCursor] = useState<string | null>(null);
+  const historyRequest = useRef<AbortController | null>(null);
   const visibleHistory = account.user ? accountHistory : history;
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<ViewMode>("people");
@@ -53,24 +57,45 @@ export default function Crowd() {
   const [desktopBackup, setDesktopBackup] = useState<"idle" | "saved" | "failed">("idle");
   const historyDialog = useRef<HTMLDialogElement>(null);
   const inFlight = useRef(false);
+  const allowanceVersion = useRef({ value: 0 });
   const textArea = useRef<HTMLTextAreaElement>(null);
   const count = Array.from(draft.trim()).length;
 
   useEffect(() => {
-    const controller = new AbortController();
+    if (!active || !account.ready) return;
+    const sequence = allowanceVersion.current;
+    let controller: AbortController | undefined;
     async function refreshAllowance() {
+      if (inFlight.current) return;
+      const version = ++sequence.value;
+      controller?.abort();
+      controller = new AbortController();
+      const signal = controller.signal;
       try {
-        const response = await fetch("/api/allowance", { cache: "no-store", signal: controller.signal });
-        const a = readAllowance((await response.json()).allowance);
-        if (!response.ok || !a) throw new Error("Unavailable");
-        setAllowance(a); setAllowanceError(false);
-      } catch { if (!controller.signal.aborted) setAllowanceError(true); }
+        const data = await requestJson("/api/allowance", {
+          cache: "no-store", signal, message: "Run availability couldn’t be checked.",
+        });
+        if (version !== sequence.value || signal.aborted) return;
+        const a = readAllowance(data.allowance);
+        if (!a) throw new Error("Unavailable");
+        setAllowance(a);
+        setAllowanceError(false);
+      } catch {
+        if (!signal.aborted && version === sequence.value) setAllowanceError(true);
+      }
     }
     void refreshAllowance();
     window.addEventListener("focus", refreshAllowance);
     window.addEventListener("reactions-account-change", refreshAllowance);
-    return () => { controller.abort(); window.removeEventListener("focus", refreshAllowance); window.removeEventListener("reactions-account-change", refreshAllowance); };
-  }, []);
+    return () => {
+      ++sequence.value;
+      controller?.abort();
+      window.removeEventListener("focus", refreshAllowance);
+      window.removeEventListener("reactions-account-change", refreshAllowance);
+    };
+  }, [active, account.ready, account.user?.id]);
+
+  useEffect(() => () => historyRequest.current?.abort(), []);
 
   useEffect(() => {
     if (!lastFreeResult) return;
@@ -99,19 +124,38 @@ export default function Crowd() {
     return () => { active = false; };
   }, []);
 
-  async function loadAccountHistory() {
-    const response = await fetch("/api/history", { cache: "no-store" });
-    if (!response.ok) throw new Error("Your account history couldn’t load. Please try again.");
-    const entries = parseHistory(await response.text());
-    setAccountHistory(entries);
+  async function loadAccountHistory(cursor: string | null = null) {
+    historyRequest.current?.abort();
+    const controller = new AbortController();
+    historyRequest.current = controller;
+    const data = await requestJson(`/api/history${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`, {
+      cache: "no-store", signal: controller.signal,
+      message: "Your account history couldn’t load. Please try again.",
+    });
+    const entries = parseHistory(JSON.stringify(data));
+    if (controller.signal.aborted) return;
+    setHistoryLoadFailed(false);
+    setAccountHistory(current => cursor ? mergeHistory(current, entries) : entries);
+    setHistoryCursor(typeof data.nextCursor === "string" ? data.nextCursor : null);
+  }
+  async function loadOlderHistory() {
+    if (historyBusy || !historyCursor) return;
+    setHistoryBusy(true);
+    setHistoryNotice(null);
+    try { await loadAccountHistory(historyCursor); }
+    catch (error) { setHistoryNotice(error instanceof Error ? error.message : "History couldn’t load."); }
+    finally { setHistoryBusy(false); }
   }
   async function importHistory() {
     setHistoryBusy(true); setHistoryNotice(null);
     try {
       const entries = parseHistory(localStorage.getItem(HISTORY_KEY));
       for (let start = 0; start < entries.length; start += 50) {
-        const response = await fetch("/api/history", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ version: 1, entries: entries.slice(start, start + 50) }) });
-        if (!response.ok) throw new Error("The import couldn’t finish. Your browser history is unchanged; it’s safe to retry.");
+        await requestJson("/api/history", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ version: 1, entries: entries.slice(start, start + 50) }),
+          message: "The import couldn’t finish. Your browser history is unchanged; it’s safe to retry.",
+        });
       }
       await loadAccountHistory();
       setHistoryNotice(entries.length ? "Browser history copied to your account. The originals are still on this device." : "There are no saved crowds in this browser to import.");
@@ -120,11 +164,16 @@ export default function Crowd() {
   }
   async function openHistory() {
     historyDialog.current?.showModal();
+    if (historyBusy) return;
     setHistoryNotice(null);
     if (account.user) {
+      setHistoryLoadFailed(false);
       setHistoryBusy(true);
       try { await loadAccountHistory(); }
-      catch (error) { setHistoryNotice(error instanceof Error ? error.message : "History couldn’t load."); }
+      catch (error) {
+        setHistoryLoadFailed(true);
+        setHistoryNotice(error instanceof Error ? error.message : "History couldn’t load.");
+      }
       finally { setHistoryBusy(false); }
       return;
     }
@@ -149,6 +198,7 @@ export default function Crowd() {
     if (!account.ready || inFlight.current || !event || Array.from(event).length > MAX_EVENT_LENGTH) return;
     if (!retryId && allowance?.remaining === 0 && !allowance.localUnlimited && !allowance.paidRemaining) { if (account.enabled) account.open(); else limitDialog.current?.showModal(); return; }
     inFlight.current = true;
+    ++allowanceVersion.current.value;
     setPending(event);
     setFailure(null);
     const requestId = retryId ?? crypto.randomUUID();
@@ -160,6 +210,7 @@ export default function Crowd() {
       });
       const data: unknown = await response.json();
       const a = isRecord(data) ? readAllowance(data.allowance) : null;
+      ++allowanceVersion.current.value;
       if (a) { setAllowance(a); setAllowanceError(false); }
       if (!response.ok) {
         const code = isRecord(data) ? data.code : null;
@@ -220,7 +271,7 @@ export default function Crowd() {
         {account.user && <div className="history-account-tools"><p>Have older crowds saved on this device?</p><button disabled={historyBusy} onClick={() => void importHistory()}>Import this browser’s history</button></div>}
         {historyBusy && <p role="status">Loading your history…</p>}
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
-        {visibleHistory.length === 0 ? <p className="history-empty">Your next crowd starts your history.</p> :
+        {visibleHistory.length === 0 ? !historyBusy && !historyLoadFailed && <p className="history-empty">Your next crowd starts your history.</p> :
           <ol className="history-list">{visibleHistory.map((entry) => <li key={entry.requestId}>
             <button type="button" className="history-entry" onClick={() => restore(entry)} aria-label={`Reopen: ${entry.event}`}>
               <time dateTime={entry.savedAt}>{new Date(entry.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>
@@ -229,6 +280,8 @@ export default function Crowd() {
               <span className="history-preview"><span aria-hidden="true">{entry.reactions.slice(0, 6).map((r) => reactionById.get(r.reactionId)!.emoji).join(" ")}</span><span>See It</span></span>
             </button>
           </li>)}</ol>}
+        {account.user && historyCursor && <button type="button" className="account-text-button" disabled={historyBusy} onClick={() => void loadOlderHistory()}>Load older</button>}
+        {account.user && historyLoadFailed && !historyCursor && <button type="button" className="account-text-button" disabled={historyBusy} onClick={() => void openHistory()}>Reload history</button>}
         <p className="history-footnote">{account.user ? "Your account history remains saved when you sign out." : "History stays on this device. Clearing this site’s browser data removes it."}</p>
         {desktopBackup === "saved" && <p className="history-footnote">Desktop backup updated: <strong>100-reactions-history.json</strong></p>}
         {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. Existing backup files have been kept.</p>}

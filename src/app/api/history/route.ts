@@ -1,3 +1,4 @@
+import { readHistoryPage } from "@/lib/history-page";
 import { apiFailure, assertOrigin, context, isHosted, privateHeaders, readJson, service, throttle } from "@/lib/hosted";
 import { parseHistory } from "@/lib/history";
 import { RunError } from "@/lib/run-store";
@@ -8,9 +9,8 @@ export async function GET(request: Request) {
   try {
     const c = await context(request);
     if (!c.user) throw new RunError("signin", "Sign in to see your account history.", 401);
-    const { data, error } = await service().from("app_history").select("result,saved_at").eq("user_id", c.user.id).order("saved_at", { ascending: false }).limit(1000);
-    if (error) throw error;
-    return Response.json({ version: 1, entries: data.map(row => ({ ...row.result, savedAt: row.saved_at })) }, { headers: privateHeaders });
+    const page = await readHistoryPage(service(), c.user.id, new URL(request.url).searchParams.get("cursor"));
+    return Response.json(page, { headers: privateHeaders });
   } catch (error) { return apiFailure(error); }
 }
 export async function POST(request: Request) {

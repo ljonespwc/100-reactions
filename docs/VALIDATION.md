@@ -1,5 +1,15 @@
 # Milestone 1 validation — September 18, 2026
 
+## September 19 — Focused code-quality maintenance (local)
+
+- Lint, TypeScript and 56 unit/integration tests passed. New coverage checks non-settling body cancellation, byte preservation, malformed/empty/network/timeout responses without automatic retries, and 105 history records sharing a microsecond timestamp across three pages without gaps or duplicates.
+- All 82 desktop/mobile browser checks passed. Eight new checks cover startup recovery, stale allowance replies, purchase refresh, deferred Play work, draft continuity, and history pagination/retry/restoration. External actions were mocked.
+- Production build passed. No database migration or provider configuration change is required.
+- Live Supabase accepted first-page and cursor queries in a read-only check using a randomly generated nonexistent account ID. Zero records were returned; no private history was accessed or changed.
+- Account history retains version-1 entries and adds nextCursor. Browser-local history and Desktop backups retain their formats. Older records are not deleted; no automatic import was added.
+- Client requests retain caller-owned request IDs and never automatically retry paid actions or votes. Generation keeps its explicit uncertain-result recovery path.
+- No paid Jev calls, real payments, emails, production writes or deployments were performed. These checks establish local implementation acceptance only.
+
 ## September 19 — Local Stripe sandbox checkout
 
 - Production build passed. With the sandbox key present, the production runtime still returned 404 from the local checkout endpoint and advertised `localCheckout:false`.

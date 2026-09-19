@@ -1,4 +1,5 @@
 "use client";
+import { requestJson } from "@/lib/client-request";
 import { useEffect, useState } from "react";
 import { useAccount } from "./account";
 
@@ -21,8 +22,9 @@ export default function PaymentReturn() {
       if (!isTest && !userId) { setNotice("Sign in to check your purchase and available runs."); return; }
       setNotice("Confirming your purchase…");
       try {
-        const response = await fetch(`${isTest ? "/api/dev/checkout" : "/api/checkout"}?session_id=${encodeURIComponent(query.get("session_id")!)}`, { cache: "no-store", signal: controller.signal });
-        const data = await response.json(); if (!response.ok) throw new Error(data.error);
+        const data = await requestJson(`${isTest ? "/api/dev/checkout" : "/api/checkout"}?session_id=${encodeURIComponent(query.get("session_id")!)}`, {
+          cache: "no-store", signal: controller.signal, message: "Your purchase couldn’t be checked yet.",
+        });
         if (stopped) return;
         if (isTest && data.state === "test_complete") setNotice("Test checkout complete. No money was charged and no production runs were added.");
         else if (isTest && data.state === "expired") setNotice("This test checkout expired. You can start another from the preview modal.");

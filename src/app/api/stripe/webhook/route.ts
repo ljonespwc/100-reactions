@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/request-body";
 import type Stripe from "stripe";
 import { checkoutEnabled, fulfillPurchase, PACK, stripeClient } from "@/lib/payments";
 import { isHosted, privateHeaders } from "@/lib/hosted";
@@ -7,10 +8,8 @@ export async function POST(request: Request) {
   if (!isHosted() || !checkoutEnabled()) return new Response(null, { status: 503 });
   const stripe = stripeClient(); let event: Stripe.Event;
   try {
-    const reader = request.body?.getReader(); if (!reader) throw new Error("Missing body");
-    const chunks: Uint8Array[] = []; let size = 0;
-    while (true) { const { done, value } = await reader.read(); if (done) break; size += value.length; if (size > 262144) { await reader.cancel(); throw new Error("Too large"); } chunks.push(value); }
-    event = stripe.webhooks.constructEvent(Buffer.concat(chunks), request.headers.get("stripe-signature") ?? "", process.env.STRIPE_WEBHOOK_SECRET!);
+    const body = await readBody(request, 262144);
+    event = stripe.webhooks.constructEvent(body, request.headers.get("stripe-signature") ?? "", process.env.STRIPE_WEBHOOK_SECRET!);
   } catch { return Response.json({ error: "Invalid webhook" }, { status: 400, headers: privateHeaders }); }
   try {
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {

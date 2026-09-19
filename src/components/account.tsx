@@ -1,17 +1,18 @@
 "use client";
 
+import { requestJson, RequestError } from "@/lib/client-request";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 type User = { id: string; email: string; owner?: boolean };
-type Account = { ready: boolean; enabled: boolean; user: User | null; epoch: number; open: () => void; refresh: () => Promise<void>; checkout: boolean; localCheckout: boolean };
-const AccountContext = createContext<Account>({ ready: false, enabled: false, user: null, epoch: 0, open: () => {}, refresh: async () => {}, checkout: false, localCheckout: false });
+type Account = { loadError: string; ready: boolean; enabled: boolean; user: User | null; epoch: number; open: () => void; refresh: () => Promise<void>; checkout: boolean; localCheckout: boolean };
+const AccountContext = createContext<Account>({ loadError: "", ready: false, enabled: false, user: null, epoch: 0, open: () => {}, refresh: async () => {}, checkout: false, localCheckout: false });
 export const useAccount = () => useContext(AccountContext);
 
-export async function accountAction(body: Record<string, unknown>) {
-  const response = await fetch("/api/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error ?? "Please try again.");
-  return data;
+export async function accountAction<T = Record<string, unknown>>(body: Record<string, unknown>) {
+  return requestJson<T>("/api/account", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    message: "Your account request couldn’t finish. Please try again.",
+  });
 }
 function CodeInput({ value, onChange }: { value: string[]; onChange: (digits: string[]) => void }) {
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
@@ -33,6 +34,7 @@ function CodeInput({ value, onChange }: { value: string[]; onChange: (digits: st
 
 export default function AccountProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState({ ready: false, enabled: false, user: null as User | null, epoch: 0, checkout: false, localCheckout: false });
+  const [loadError, setLoadError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const checkoutRequest = useRef<string | null>(null);
   const refreshVersion = useRef(0);
@@ -42,17 +44,25 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
   const open = useCallback(() => { setError(""); dialog.current?.showModal(); }, []);
   const refresh = useCallback(async () => {
     const version = ++refreshVersion.current;
-    const response = await fetch("/api/account", { cache: "no-store" });
-    if (version !== refreshVersion.current) return;
-    if (response.status === 401) {
-      setState(previous => ({ ...previous, ready: true, enabled: true, user: null, epoch: previous.epoch + (previous.user ? 1 : 0) }));
-      return;
+    try {
+      const data = await requestJson<{ enabled: boolean; user: User | null; checkout: boolean; localCheckout: boolean }>("/api/account", {
+        cache: "no-store", message: "Your account couldn’t be checked. Please try again.",
+      });
+      if (version !== refreshVersion.current) return;
+      setLoadError("");
+      setState(previous => ({ ready: true, enabled: data.enabled === true, user: data.user ?? null,
+        checkout: data.checkout === true, localCheckout: data.localCheckout === true,
+        epoch: previous.epoch + (previous.user && previous.user.id !== data.user?.id ? 1 : 0) }));
+    } catch (error) {
+      if (version !== refreshVersion.current) return;
+      if (error instanceof RequestError && error.status === 401) {
+        setLoadError("");
+        setState(previous => ({ ...previous, ready: true, enabled: true, user: null, epoch: previous.epoch + (previous.user ? 1 : 0) }));
+        return;
+      }
+      setLoadError(error instanceof Error ? error.message : "Your account couldn’t be checked. Please try again.");
+      throw error;
     }
-    if (!response.ok) throw new Error("Your account couldn’t be checked. Please try again.");
-    const data = await response.json();
-    if (version !== refreshVersion.current) return;
-    setState(previous => ({ ready: true, enabled: data.enabled === true, user: data.user ?? null, checkout: data.checkout === true, localCheckout: data.localCheckout === true,
-      epoch: previous.epoch + (previous.user && previous.user.id !== data.user?.id ? 1 : 0) }));
   }, []);
   useEffect(() => {
     const sync = () => { void refresh().catch(() => {}); };
@@ -66,7 +76,7 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
   }, [cooldown]);
   async function send() {
     setBusy(true); setError("");
-    try { const data = await accountAction({ action: "send", email }); setDestination(data.destination); setDigits(Array<string>(6).fill("")); setCooldown(data.cooldown); }
+    try { const data = await accountAction<{ destination: string; cooldown: number }>({ action: "send", email }); setDestination(data.destination); setDigits(Array<string>(6).fill("")); setCooldown(data.cooldown); }
     catch (error) { setError(error instanceof Error ? error.message : "Please try again."); }
     finally { setBusy(false); }
   }
@@ -85,13 +95,16 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
   async function buy() {
     setBusy(true); setError("");
     try {
-      const response = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestId: checkoutRequest.current ??= crypto.randomUUID() }) });
-      const data = await response.json();
-      if (!response.ok || typeof data.url !== "string" || new URL(data.url).origin !== "https://checkout.stripe.com") throw new Error(data.error ?? "Checkout couldn’t open. Please try again.");
+      const data = await requestJson<{ url: string }>("/api/checkout", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId: checkoutRequest.current ??= crypto.randomUUID() }),
+        message: "Checkout couldn’t open. Please try again.",
+      });
+      if (typeof data.url !== "string" || new URL(data.url).origin !== "https://checkout.stripe.com") throw new Error("Checkout couldn’t open. Please try again.");
       window.location.assign(data.url);
     } catch (error) { setError(error instanceof Error ? error.message : "Please try again."); setBusy(false); }
   }
-  return <AccountContext.Provider value={{ ...state, refresh, open }}>
+  return <AccountContext.Provider value={{ ...state, loadError, refresh, open }}>
     {children}
     <dialog ref={dialog} className="history-dialog account-dialog" aria-labelledby="account-title">
       <div className="history-heading"><p className="eyebrow">YOUR HUNDRED PERSPECTIVES</p><button type="button" className="history-close" aria-label="Close account" onClick={() => dialog.current?.close()}>×</button></div>

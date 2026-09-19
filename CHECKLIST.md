@@ -148,7 +148,7 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Owner-only pending reports, dismissal and share disabling; exact copies cannot republish.
 - [x] Unit, desktop/mobile and real Supabase session/access/removal checks; no paid Jev test needed.
 - [x] Production deployment acceptance for M11: moderation, canonical PNG, reports, access denial, removal and republication checks passed.
-- [ ] Separate security audit and code review requested after this feature set.
+- [x] Separate security and code-quality reviews completed; focused maintenance recorded below. This is not a compliance certification.
 
 ## Local testing convenience
 
@@ -156,3 +156,14 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Preview payment modal on demand without generating or charging.
 
 - [x] Local payment modal opens Stripe sandbox checkout; no-charge success/cancellation return to localhost, with live-key and production guards.
+
+## September 19 — Focused code-quality maintenance
+
+- [x] Visible account-startup failure with Retry; preserve drafts and wait for identity before generating.
+- [x] Ignore stale allowance replies and suspend hidden Play refreshes.
+- [x] Account history in 50-record cursor pages, with stable timestamp/ID ordering and recoverable failures.
+- [x] Defer Play until first visit; preserve drafts and results across later navigation.
+- [x] Consistent bounded client requests and useful errors; retain paid-action and clap retry IDs.
+- [x] Shared bounded body reader; prompt oversized rejection and intact Stripe signature bytes.
+- [x] Unit/integration, desktop/mobile, production-build and read-only hosted query checks.
+- [ ] Lance's local acceptance. Production deployment is separate.

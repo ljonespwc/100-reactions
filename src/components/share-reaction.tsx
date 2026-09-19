@@ -1,4 +1,5 @@
 "use client";
+import { requestJson } from "@/lib/client-request";
 
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
@@ -42,9 +43,10 @@ export default function ShareReaction({ result, mode, pending, sharePath }: { re
     if (sharePath && /^\/s\/[a-f0-9]{32}$/.test(sharePath)) return { url: new URL(sharePath, window.location.origin).href, localOnly: window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost" };
     const key = JSON.stringify(value.result);
     if (published.current?.key === key) return published.current;
-    const response = await fetch("/api/shares", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ result: value.result }) });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error ?? "The link couldn’t be created. Please try again.");
+    const data = await requestJson<{ url: string; localOnly: boolean }>("/api/shares", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ result: value.result }),
+      timeoutMs: 30_000, message: "The link couldn’t be created. Please try again.",
+    });
     const parsed = new URL(data.url);
     if (!SHARE_ID.test(parsed.pathname.slice(3)) || !parsed.pathname.startsWith("/s/") || (parsed.origin !== window.location.origin && parsed.origin !== "https://100reactions.com")) throw new Error("Unexpected share link.");
     published.current = { key, url: parsed.href, localOnly: data.localOnly === true };

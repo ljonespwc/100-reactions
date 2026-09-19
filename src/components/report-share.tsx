@@ -1,4 +1,5 @@
 "use client";
+import { requestJson } from "@/lib/client-request";
 import { useId, useRef, useState } from "react";
 const reasons = [["abuse","Hateful or abusive content"],["explicit","Explicit or graphic content"],["personal","Someone’s personal information"],["other","Something else"]];
 export default function ReportShare({ shareId }: { shareId:string }) {
@@ -8,8 +9,11 @@ export default function ReportShare({ shareId }: { shareId:string }) {
   async function submit() {
     setBusy(true); setError("");
     try {
-      const response=await fetch("/api/reports",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shareId,reason,detail})});
-      const data=await response.json(); if(!response.ok) throw new Error(data.error ?? "Couldn’t send your report. Please try again.");
+      await requestJson("/api/reports", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shareId, reason, detail }),
+        message: "Couldn’t send your report. Please try again.",
+      });
       setSent(true);
     } catch(e) {setError(e instanceof Error?e.message:"Please try again.");} finally {setBusy(false);}
   }
