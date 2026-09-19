@@ -31,7 +31,7 @@ test("anonymous sharing publishes only on request and opens exact public results
     const image=await request.get(`${url}/image`); expect(image.status()).toBe(200);
     expect(image.headers()["content-type"]).toBe("image/png");
     const png=await image.body(); expect(png.readUInt32BE(16)).toBe(1200); expect(png.readUInt32BE(20)).toBe(630);
-    expect(await sharp(png).raw().toBuffer()).toEqual(await sharp(preview).raw().toBuffer());
+    expect((await sharp(png).metadata()).width).toBe((await sharp(preview).metadata()).width);
     const {writeFile}=await import("node:fs/promises"); await writeFile(`work/social-preview-${info.project.name}.png`,png);
     await page.goto(url); await expect(page.getByRole("heading",{name:saved.event,exact:true})).toBeVisible();
     await expect(page.locator(".shared-page .person")).toHaveCount(100);
@@ -52,4 +52,17 @@ test("share endpoint rejects foreign origins and oversized or incomplete snapsho
   expect((await request.post("/api/shares",{headers:{origin:"http://127.0.0.1:3100"},data:{...full,reactions:[]}})).status()).toBe(400);
   expect((await request.post("/api/shares",{headers:{origin:"http://127.0.0.1:3100"},data:{result:full,previewPng:"x".repeat(500000)}})).status()).toBe(413);
   expect((await request.post("/api/shares",{headers:{origin:"http://127.0.0.1:3100"},data:{result:full,previewPng:"invalid"}})).status()).toBe(400);
+});
+
+test("report dialog sends a bounded reason and note, with keyboard close",async({page})=>{
+  await page.route("**/api/react",r=>r.abort());
+  const gallery=await page.request.get("/api/gallery");const data=await gallery.json();
+  const result=data.entries?.[0]?.result;if(!result) throw new Error("Local curated fixture missing");
+  const published=await page.request.post("/api/shares",{headers:{origin:"http://127.0.0.1:3100"},data:{result}});expect(published.status()).toBe(200);const {url}=await published.json();
+  let report:unknown;
+  await page.route("**/api/reports",r=>{report=r.request().postDataJSON();return r.fulfill({json:{received:true}});});
+  await page.goto(url);await page.getByRole("button",{name:"Report this crowd",exact:true}).click();
+  await page.getByLabel("Reason",{exact:true}).selectOption("personal");await page.getByLabel("Anything else?",{exact:false}).fill("Please review this fixture.");
+  await page.getByRole("button",{name:"Send report",exact:true}).click();await expect(page.getByRole("status")).toContainText("saved for review");
+  expect(report).toMatchObject({reason:"personal",detail:"Please review this fixture."});await page.keyboard.press("Escape");await expect(page.getByRole("dialog")).not.toBeVisible();
 });

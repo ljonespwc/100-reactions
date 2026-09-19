@@ -155,7 +155,7 @@ export default function Crowd() {
     try {
       const response = await fetch("/api/react", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event, requestId }), signal: AbortSignal.timeout(20_000),
+        body: JSON.stringify({ event, requestId }), signal: AbortSignal.timeout(30_000),
       });
       const data: unknown = await response.json();
       const a = isRecord(data) ? readAllowance(data.allowance) : null;

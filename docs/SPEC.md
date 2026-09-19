@@ -1,6 +1,6 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 2.6\
+Version: 2.7\
 Date: September 19, 2026\
 Status: Live at https://100reactions.com with Supabase accounts, private cross-browser history, Resend six-digit login, durable quotas, Gallery/claps, and Stripe USD 10/100-run packs. Hosted generation and history replay passed live acceptance. Stripe fulfillment/refunds passed in test mode; live Checkout price and cancellation were verified without a real-money purchase. See docs/HOSTED-ROLLOUT.md for evidence. Outreach remains planning only.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
@@ -569,7 +569,7 @@ September 19 direction supersedes the original full-crowd PNG export. Offer **Co
 ### Preview rendering
 
 - Use the same native emoji font stack as the homepage. No replacement flat artwork. On Apple devices this preserves Apple emoji appearance; other platforms use their native emojis.
-- Render the image in the sharing browser and retain its pixels with the published snapshot. Social crawlers get a server-readable PNG and Open Graph / large-image card metadata without JavaScript or authentication. Platform cropping and unfurl policy remain platform-controlled.
+- Render downloads in the sharing browser. Public previews are built by the server from moderated text, canonical roles and fixed original-style emoji assets; do not accept uploaded pixels. Social crawlers get a server-readable PNG and Open Graph / large-image card metadata without JavaScript or authentication. Platform cropping and unfurl policy remain platform-controlled.
 - Ten featured roles are a deterministic spread across the roster, preferring distinct saved reaction meanings then filling remaining places. They are examples, not a statistically representative sample. Never invent, intensify or regenerate reactions.
 - Download stays 1200×630 regardless of viewport or grouping. Use readable labels and no browser controls or duplicate Spotlight tiles. No account or payment requirement.
 
@@ -713,6 +713,19 @@ Display the score above completed grids, on History entries and Gallery previews
 This is a game score for a fictional crowd, not approval, agreement, or real-world importance. Uncertain and withheld opinions get zero because they express no clear emotional intensity; this does not claim an absence of feelings. Ambiguous meanings get conservative weights. Tuning is an explicit editorial adjustment to the shared weights, never a per-event attempt to inflate a score. An in-app weight editor and a separate division/polarization score are outside this first implementation.
 
 Acceptance: cover all 100 meanings; zero/max and mixed-score arithmetic; deterministic rounding and order independence; reject incomplete results; verify retroactive scoring without storage writes or paid calls; verify the same score in History, Gallery, viewer, and PNG; retain sharing after quota exhaustion and show no score for an unfinished first run.
+
+## 21. Moderation and reporting (authorized September 19)
+
+Keep this small while the audience is unproven: no embeddings, duplicate-premise scoring, automated account bans, or expanded curation workflow.
+
+- Use the server-only OpenAI moderation endpoint before Jev provider startup and before public share publication. Obscenity normalizes disguised words; ordinary swearing, satire, strong opinions and non-graphic hypotheticals can pass. Block hate, harassment/threats, sexual content, graphic violence and self-harm instructions according to the versioned category policy.
+- Moderation failure or rejection consumes no run/credit; never fall through to Jev or publication when the service/key is unavailable. Keep the event editable. Saved private history stays intact; completed-request replay remains free.
+- Check full legacy events when publishing. Build public images from the approved event and static palette, not browser-supplied pixels. Keep native-style emojis. Recheck existing public shares during migration; do not publish private history.
+- Add a discreet Report this crowd modal on public shares: reason, optional 500-character explanation, no account requirement. Duplicate/rate-limited reports must not automatically remove content.
+- A small owner-only report page offers Dismiss report and Disable public share. Enforce the configured owner UUID on every server read/write, not through the client role flag. Reports stay private.
+- Disable page, metadata and image together. Preserve private histories; reject republication of the same normalized event and disable existing exact copies. Do not imply that already-downloaded or third-party-cached images can be recalled.
+- Keep Most applauded / Biggest reactions and owner curation unchanged; defer embeddings and public submissions.
+- Acceptance: blocked and unavailable checks consume no credits/provider calls; ordinary/satirical events pass; malformed images/extra fields cannot publish; anonymous and other accounts cannot read/review reports; dismissal preserves visibility; disabling makes page/image unavailable and cannot be bypassed by a different owner; browser dialogs and mobile layouts work.
 
 ## Appendix A — Canonical starting cast
 

@@ -373,3 +373,11 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .payment-notice > div { display: flex; gap: 16px; flex-shrink: 0; }
 .payment-notice button { border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; }
 @media(max-width: 600px) { .payment-notice { align-items: flex-start; flex-direction: column; gap: 12px; } }
+
+.report-trigger { display: block; margin: 1.5rem auto; font-size: .85rem; }
+.report-dialog { max-width: 32rem; }
+.report-dialog label { display: grid; gap: .5rem; margin: 1rem 0; }
+.report-dialog select, .report-dialog textarea { width: 100%; padding: .75rem; border: 1px solid #bdc3b5; border-radius: .65rem; background: white; color: #252923; font: inherit; }
+.report-review { max-width: 850px; }
+.report-card { margin: 1.5rem 0; padding: 1.5rem; border: 1px solid #d8ddcf; border-radius: 1rem; background: #fff; overflow-wrap: anywhere; }
+.report-card h2 { font-size: 1.3rem; }

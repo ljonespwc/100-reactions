@@ -137,3 +137,15 @@ Supabase-backed publication/voting and M6 are live. Remaining owner-review and o
 - [x] Verify hosted behaviour and publish on explicit authorization; production generation enabled after account/payment checks.
 
 Current provider identifiers, test evidence, and outstanding gates: [Hosted rollout](docs/HOSTED-ROLLOUT.md).
+
+## M11 — Moderation and public-share reports
+
+- [x] Server-only OpenAI key and owner UUID configured locally and in Vercel.
+- [x] Contextual generation/publication checks; allow ordinary swearing and non-graphic hypotheticals; fail closed before charging.
+- [x] Public previews built on server from canonical content and original-style emoji assets; reject uploaded pixels.
+- [x] Existing public snapshots checked and previews rebuilt without touching private history.
+- [x] Anonymous report modal, bounded inputs, report deduplication and hosted throttles.
+- [x] Owner-only pending reports, dismissal and share disabling; exact copies cannot republish.
+- [x] Unit, desktop/mobile and real Supabase session/access/removal checks; no paid Jev test needed.
+- [ ] Production deployment acceptance for M11.
+- [ ] Separate security audit and code review requested after this feature set.

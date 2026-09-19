@@ -80,11 +80,12 @@ export async function throttle(key: string, limit: number, seconds: number) {
 }
 export async function readJson(request: Request, maxBytes = 8192): Promise<unknown> {
   if (!request.headers.get("content-type")?.startsWith("application/json")) throw new RunError("content_type", "Expected JSON.", 415);
+  if (Number(request.headers.get("content-length")) > maxBytes) throw new RunError("body_limit", "That request is too large.", 413);
   const reader = request.body?.getReader(); if (!reader) throw new RunError("input", "Missing request.", 400);
   let size = 0; const chunks: Uint8Array[] = [];
   while (true) {
     const { done, value } = await reader.read(); if (done) break;
-    size += value.length; if (size > maxBytes) { await reader.cancel(); throw new RunError("body_limit", "That request is too large.", 413); }
+    size += value.length; if (size > maxBytes) { void reader.cancel().catch(() => {}); throw new RunError("body_limit", "That request is too large.", 413); }
     chunks.push(value);
   }
   try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); }

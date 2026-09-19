@@ -77,7 +77,7 @@ test("HTTP pipeline meters three real-shaped evaluations and zero calls for four
     calls++; const body = JSON.parse(String(init?.body));
     return Response.json({ answers: Object.fromEntries(Object.keys(body.questions).map(id => [id, { type: "choice", choice: "happy" }])) });
   } });
-  const config = { path, environment: () => "development", apiKey: () => "test-key", evaluate };
+  const config = { path, environment: () => "development", moderate: async () => {}, apiKey: () => "test-key", evaluate };
   const { POST } = createGenerationHandlers(config);
   for (let i = 0; i < 3; i++) { const response = await POST(request(`http-${i}`)); assert.equal(response.status, 200); assert.equal((await response.json()).allowance.remaining, 2 - i); }
   assert.equal(calls, 15);
@@ -93,12 +93,12 @@ test("HTTP pipeline meters three real-shaped evaluations and zero calls for four
 test("production, pause, missing key and corrupt ledger admit no paid work", async t => {
   const path = await fixture(t); let calls = 0;
   const evaluate: typeof evaluateCrowd = (event, options) => evaluateCrowd(event, { ...options, fetcher: async () => { calls++; throw new Error("must not run"); } });
-  const base = { path, environment: () => "development", apiKey: () => "", evaluate };
+  const base = { path, environment: () => "development", moderate: async () => {}, apiKey: () => "", evaluate };
   assert.equal((await createGenerationHandlers({ ...base, environment: () => "production" }).POST(request("production"))).status, 503);
   assert.equal((await createGenerationHandlers({ ...base, paused: () => true }).POST(request("paused"))).status, 503);
   const missing = await createGenerationHandlers(base).POST(request("missing")); assert.equal(missing.status, 503); assert.equal((await missing.json()).allowance.remaining, 3);
   await writeFile(path, "corrupt");
-  assert.equal((await createGenerationHandlers({ ...base, apiKey: () => "key" }).POST(request("corrupt"))).status, 503);
+  assert.equal((await createGenerationHandlers({ ...base, moderate: async () => {}, apiKey: () => "key" }).POST(request("corrupt"))).status, 503);
   assert.equal(calls, 0); assert.equal(await readFile(path, "utf8"), "corrupt");
 });
 
@@ -127,7 +127,7 @@ test("the last daily slot is atomic across connections and forwarding headers ca
 test("provider failures consume a run once and storage-start failure sends nothing upstream", async t => {
   const path = await fixture(t); let calls = 0;
   const evaluate: typeof evaluateCrowd = (event, options) => evaluateCrowd(event, { ...options, fetcher: async () => { calls++; return new Response(null, { status: 401 }); } });
-  const { POST } = createGenerationHandlers({ path, environment: () => "development", apiKey: () => "test-key", evaluate });
+  const { POST } = createGenerationHandlers({ path, environment: () => "development", moderate: async () => {}, apiKey: () => "test-key", evaluate });
   const response = await POST(request("failed"));
   assert.equal(response.status, 503); const data = await response.json(); assert.equal(data.allowance.remaining, 2); assert.match(data.error, /used one run/);
   const before = calls; assert.equal((await POST(request("failed"))).status, 409); assert.equal(calls, before);

@@ -132,7 +132,7 @@ test("route rejects invalid input and unrelated browser origins before calling J
 
 test("real route accepts the browser Host when Next normalizes its internal URL", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "reaction-route-"));
-  const { POST } = createGenerationHandlers({ path: join(directory, "runs.json"), environment: () => "development" });
+  const { POST } = createGenerationHandlers({ path: join(directory, "runs.json"), environment: () => "development", moderate: async () => {} });
   const previous = process.env.TYPESAFE_API_KEY;
   process.env.TYPESAFE_API_KEY = "test-key";
   t.mock.method(globalThis, "fetch", async (_url: unknown, init: RequestInit) => responseFor(String(init.body)));

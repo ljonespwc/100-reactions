@@ -5,12 +5,14 @@ import { apiFailure, assertOrigin, context, visitorContext, hashIdentity, isHost
 import { isRecord } from "@/lib/crowd";
 import { RunError } from "@/lib/run-store";
 
+import { isOwner } from "@/lib/share-reports";
+
 export const runtime = "nodejs";
 export async function GET(request: Request) {
   if (!isHosted()) return Response.json({ enabled: false, user: null }, { headers: privateHeaders });
   try {
     const c = await context(request);
-    return Response.json({ enabled: true, user: c.user ? { id: c.user.id, email: c.user.email } : null, checkout: checkoutEnabled() }, { headers: privateHeaders });
+    return Response.json({ enabled: true, user: c.user ? { id: c.user.id, email: c.user.email, owner: isOwner(c.user.id) } : null, checkout: checkoutEnabled() }, { headers: privateHeaders });
   } catch (error) { return apiFailure(error); }
 }
 export async function POST(request: Request) {

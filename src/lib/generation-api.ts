@@ -3,9 +3,11 @@ import { evaluateCrowd, JevError } from "./jev";
 import { allowance, reserve, startRun, finishRun, RunError, RUNS_PATH } from "./run-store";
 import { configuredDailyLimit } from "./run-policy";
 
+import { moderateEvent } from "./moderation";
+
 const headers = { "Cache-Control": "no-store" };
 const identity = "local-loopback";
-type Config = { path?: string; environment?: () => string | undefined; apiKey?: () => string; paused?: () => boolean; dailyLimit?: () => number; evaluate?: typeof evaluateCrowd };
+type Config = { moderate?: typeof moderateEvent; path?: string; environment?: () => string | undefined; apiKey?: () => string; paused?: () => boolean; dailyLimit?: () => number; evaluate?: typeof evaluateCrowd };
 function guard(request: Request, environment: string | undefined, write: boolean) {
   // This local ledger cannot protect a multi-instance deployment. Fail closed.
   if (environment !== "development") return Response.json({ code: "unavailable", error: "Generation is unavailable until the hosted safeguards are connected." }, { status: 503, headers });
@@ -53,6 +55,7 @@ export function createGenerationHandlers(config: Config = {}) {
       const reservation = await reserve(identity, submission, limit, paused(), path);
       if (reservation.result) return Response.json({ ...reservation.result, allowance: reservation.allowance }, { headers });
       reserved = true;
+      await (config.moderate ?? moderateEvent)(submission.event, { signal: request.signal });
       const result = await evaluate(submission.event, { apiKey: apiKey(), signal: request.signal, onProviderStart: () => startRun(identity, submission.requestId, path) });
       const crowd = parseCrowdResult({ ...submission, reactions: result.reactions }, submission.requestId, submission.event);
       await finishRun(identity, submission.requestId, crowd, path);

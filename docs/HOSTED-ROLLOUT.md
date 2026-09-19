@@ -59,3 +59,7 @@ For explicit test-only payment acceptance, complete a Checkout with a Stripe tes
 ## Packaging correction
 
 The first protected CLI upload accidentally included ignored local testing files. It was deleted before custom-domain publication. Added `.vercelignore`, checked a clean dry-run, and inspected the replacement provider source manifest: zero local stores, environment files, scratch files, or development output. Git ignore rules alone are not the CLI deployment exclusion policy. Recheck the upload manifest when deployment inputs change.
+
+## Moderation/report rollout — September 19
+
+Implementation ready for deployment: OpenAI moderation before generation/publication; server-built preview pixels; anonymous reporting; owner-only review/removal. Migration `202609190004_moderation` is applied. `OPENAI_API_KEY` and `APP_OWNER_ID` are configured in all Vercel environments. The single pre-existing hosted share passed moderation and its image was rebuilt from trusted palette assets. Old image copies held by third parties may persist. No Stripe, Resend, quota or ranking settings changed. Production acceptance will be appended after deployment.

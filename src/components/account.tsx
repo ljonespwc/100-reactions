@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
-type User = { id: string; email: string };
+type User = { id: string; email: string; owner?: boolean };
 type Account = { ready: boolean; enabled: boolean; user: User | null; epoch: number; open: () => void; refresh: () => Promise<void>; checkout: boolean };
 const AccountContext = createContext<Account>({ ready: false, enabled: false, user: null, epoch: 0, open: () => {}, refresh: async () => {}, checkout: false });
 export const useAccount = () => useContext(AccountContext);
@@ -100,6 +100,7 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
         <p>Signed in as <strong>{state.user.email}</strong></p><p>Your account history follows you between browsers.</p>
         <div className="run-pack"><strong>US$10 <span>for 100 more runs</span></strong><p>One event. All 100 reactions. A one-time purchase.</p></div>
         {state.checkout ? <button className="collection-cta" disabled={busy} onClick={() => void buy()}>Get 100 more runs</button> : <p>Checkout is coming soon.</p>}
+        {state.user.owner && <a href="/admin/reports" className="account-text-button">Review reports</a>}
         <button className="account-text-button" disabled={busy} onClick={() => void signout()}>Sign out</button>
       </> : destination ? <form onSubmit={event => { event.preventDefault(); void verify(); }}>
         <p>Enter the code sent to <strong>{destination}</strong>. It expires in 10 minutes.</p>

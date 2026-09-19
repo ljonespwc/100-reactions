@@ -4,6 +4,8 @@ import { assertOrigin, context, rpc, readJson, privateHeaders, apiFailure, throt
 import { RunError } from "./run-store";
 import { configuredDailyLimit, type Allowance } from "./run-policy";
 
+import { moderateEvent } from "./moderation";
+
 function dailyLimit() {
   return configuredDailyLimit(process.env.GENERATION_DAILY_LIMIT);
 }
@@ -42,6 +44,7 @@ export async function hostedReact(request: Request) {
     const historyScope = c.user ? "account" : "browser";
     if (r.result) return Response.json({ ...parseCrowdResult(r.result, input.requestId, input.event), allowance: r.allowance, historyScope }, { headers: privateHeaders });
     reservation = { c, id: input.requestId };
+    await moderateEvent(input.event, { signal: request.signal });
     const evaluated = await evaluateCrowd(input.event, { apiKey: process.env.TYPESAFE_API_KEY ?? "", signal: request.signal, onProviderStart: async () => {
       if (!await rpc<boolean>("app_start", { p_id: input.requestId, p_visitor: c.visitor, p_user: c.user?.id ?? null, p_daily: dailyLimit() })) throw new Error("Reservation could not start");
     } });
@@ -54,7 +57,7 @@ export async function hostedReact(request: Request) {
       const { c, id } = reservation;
       try {
         const charged = await rpc<boolean>("app_finish", { p_id: id, p_visitor: c.visitor, p_user: c.user?.id ?? null, p_result: null });
-        return Response.json({ code: "generation_failed", error: (error instanceof JevError ? error.message : "The crowd couldn’t finish reacting.") + (charged ? " This used one run because generation started." : " No run was used."), allowance: await rpc("app_allowance", { p_ip: c.ip, p_user: c.user?.id ?? null, p_daily: dailyLimit() }) }, { status: 503, headers: privateHeaders });
+        return Response.json({ code: error instanceof RunError ? error.code : "generation_failed", error: (error instanceof JevError || error instanceof RunError ? error.message : "The crowd couldn’t finish reacting.") + (charged ? " This used one run because generation started." : " No run was used."), allowance: await rpc("app_allowance", { p_ip: c.ip, p_user: c.user?.id ?? null, p_daily: dailyLimit() }) }, { status: error instanceof RunError ? error.status : 503, headers: privateHeaders });
       } catch { return Response.json({ code: "uncertain", error: "Check this request again to recover its result without starting another run." }, { status: 503, headers: privateHeaders }); }
     }
     return apiFailure(error);

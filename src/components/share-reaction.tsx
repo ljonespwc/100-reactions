@@ -42,11 +42,7 @@ export default function ShareReaction({ result, mode, pending, sharePath }: { re
     if (sharePath && /^\/s\/[a-f0-9]{32}$/.test(sharePath)) return { url: new URL(sharePath, window.location.origin).href, localOnly: window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost" };
     const key = JSON.stringify(value.result);
     if (published.current?.key === key) return published.current;
-    const image = preview?.file ?? (await renderShareImage(value)).blob;
-    const previewPng = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(",")[1]); reader.onerror = () => reject(new Error("Preview unavailable. Please try again.")); reader.readAsDataURL(image);
-    });
-    const response = await fetch("/api/shares", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ result: value.result, previewPng }) });
+    const response = await fetch("/api/shares", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ result: value.result }) });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error ?? "The link couldn’t be created. Please try again.");
     const parsed = new URL(data.url);

@@ -6,8 +6,6 @@ import { join } from "node:path";
 import { people, reactions } from "../src/lib/crowd";
 import { parseShareResult, previewPeople, previewLines } from "../src/lib/share-preview";
 import { readSharedCrowd, readSharedPreview, saveSharedCrowd, shareIdentity } from "../src/lib/share-store";
-import { normalizePreviewPng } from "../src/lib/share-png";
-import sharp from "sharp";
 
 const result = { requestId: "share-test", event: "A saved event", reactions: people.map((p, i) => ({ personId: p.id, reactionId: reactions[i].id })) };
 test("preview selects ten real, diverse reactions deterministically without mutating history", () => {
@@ -41,14 +39,4 @@ test("shared snapshots are idempotent, owner-scoped and readable without private
   assert.equal(await readSharedCrowd("0".repeat(32),dir),null);
   assert.notEqual(shareIdentity(result,"a","secret"),shareIdentity(result,"b","secret"));
   assert.notEqual(shareIdentity(result,"a","secret"),shareIdentity({...result,event:"Different"},"a","secret"));
-});
-
-test("public previews reject malformed, oversized, wrong-size and non-PNG images", async () => {
-  const png = await sharp({create:{width:1200,height:630,channels:4,background:"#fff"}}).png().toBuffer();
-  const normalized = await normalizePreviewPng(png.toString("base64"));
-  assert.equal((await sharp(Buffer.from(normalized,"base64")).metadata()).width,1200);
-  await assert.rejects(normalizePreviewPng("invalid"));
-  await assert.rejects(normalizePreviewPng("a".repeat(409601)));
-  await assert.rejects(normalizePreviewPng((await sharp(png).resize(12,6).png().toBuffer()).toString("base64")));
-  await assert.rejects(normalizePreviewPng((await sharp(png).jpeg().toBuffer()).toString("base64")));
 });
