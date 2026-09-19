@@ -1,5 +1,13 @@
 # Milestone 1 validation — September 18, 2026
 
+## September 19 — Local Stripe sandbox checkout
+
+- Production build passed. With the sandbox key present, the production runtime still returned 404 from the local checkout endpoint and advertised `localCheckout:false`.
+- Connected the existing LanceJones sandbox restricted key to ignored local configuration only. No new keys, provider permissions, webhook, production settings or Supabase data changed.
+- `npm run check`: lint, types and 53 tests passed. New tests reject production/Vercel/Supabase, missing/live keys, foreign hosts/origins and malformed payloads before Stripe; confirm fixed USD 10 pricing, idempotency and Stripe-verified completion.
+- Twenty desktop/mobile account, payment and run-limit browser checks passed. Local checkout navigation, return, cancellation and ignoring test parameters in hosted mode are covered with mocked external requests.
+- Real sandbox browser acceptance passed: local preview → Stripe Sandbox USD 10 Checkout → published 4242 test card → localhost verified test-complete message. Stripe reported `livemode:false`; no real payment or production credits. Unlimited local allowance remained active.
+
 ## September 19 — Unlimited local testing
 
 - Opt-in `LOCAL_UNLIMITED_RUNS=true` is active in the ignored `.env.local`; tracked example defaults to false. Server requires development, loopback and local file mode; Vercel/Supabase ignore it.

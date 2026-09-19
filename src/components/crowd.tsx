@@ -1,4 +1,5 @@
 "use client";
+import LocalCheckout from "./local-checkout";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -207,7 +208,7 @@ export default function Crowd() {
         <h2 id="limit-title">That’s your three free runs.</h2>
         <p id="limit-description">Your crowds are yours to revisit and share. Want to see what happens next?</p>
         <div className="run-pack"><strong>US$10 <span>for 100 more runs</span></strong><p>Each run gives you all 100 people’s reactions to one event.</p></div>
-        {account.enabled ? <button className="collection-cta" onClick={() => { limitDialog.current?.close(); account.open(); }}>Open my account</button> : <p className="checkout-note">Paid packs are coming soon. Checkout isn’t available yet.</p>}
+        {account.localCheckout ? <LocalCheckout /> : account.enabled ? <button className="collection-cta" onClick={() => { limitDialog.current?.close(); account.open(); }}>Open my account</button> : <p className="checkout-note">Paid packs are coming soon. Checkout isn’t available yet.</p>}
         <button className="collection-cta" type="button" onClick={() => limitDialog.current?.close()}>Back to my crowd</button>
         <p className="limit-sharing">Viewing and sharing your saved crowds stays free. No account required.</p>
       </dialog>

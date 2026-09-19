@@ -3,26 +3,30 @@ import { useEffect, useState } from "react";
 import { useAccount } from "./account";
 
 export default function PaymentReturn() {
-  const { user, open } = useAccount();
+  const { user, open, localCheckout, ready } = useAccount();
   const userId = user?.id;
   const [notice, setNotice] = useState(""); const [retry, setRetry] = useState(0);
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
-    if (dismissed) return;
+    if (dismissed || !ready) return;
     const query = new URLSearchParams(window.location.search);
     const result = query.get("checkout"); if (!result) return;
+    const isTest = result === "test-success" || result === "test-cancelled";
+    if (isTest && !localCheckout) return;
     let stopped = false; let timer: ReturnType<typeof setTimeout> | undefined;
     const controller = new AbortController();
     async function check(attempt = 0) {
-      if (result === "cancelled") { setNotice("Checkout was cancelled. No runs were added."); return; }
-      if (result !== "success" || !query.get("session_id")) return;
-      if (!userId) { setNotice("Sign in to check your purchase and available runs."); return; }
+      if (result === "cancelled" || result === "test-cancelled") { setNotice("Checkout was cancelled. No runs were added."); return; }
+      if ((result !== "success" && result !== "test-success") || !query.get("session_id")) return;
+      if (!isTest && !userId) { setNotice("Sign in to check your purchase and available runs."); return; }
       setNotice("Confirming your purchase…");
       try {
-        const response = await fetch(`/api/checkout?session_id=${encodeURIComponent(query.get("session_id")!)}`, { cache: "no-store", signal: controller.signal });
+        const response = await fetch(`${isTest ? "/api/dev/checkout" : "/api/checkout"}?session_id=${encodeURIComponent(query.get("session_id")!)}`, { cache: "no-store", signal: controller.signal });
         const data = await response.json(); if (!response.ok) throw new Error(data.error);
         if (stopped) return;
-        if (data.state === "credited") { setNotice("You’re all set. Your 100 runs have been added to your account."); window.dispatchEvent(new Event("reactions-account-change")); }
+        if (isTest && data.state === "test_complete") setNotice("Test checkout complete. No money was charged and no production runs were added.");
+        else if (isTest && data.state === "expired") setNotice("This test checkout expired. You can start another from the preview modal.");
+        else if (!isTest && data.state === "credited") { setNotice("You’re all set. Your 100 runs have been added to your account."); window.dispatchEvent(new Event("reactions-account-change")); }
         else if (data.state === "revoked") setNotice("This purchase has been refunded or disputed; its runs are no longer available.");
         else if (attempt < 9) timer = setTimeout(() => void check(attempt + 1), 2000);
         else setNotice("Your payment confirmation is still on its way. Check again shortly—there’s no need to pay again.");
@@ -30,9 +34,9 @@ export default function PaymentReturn() {
     }
     void check();
     return () => { stopped = true; controller.abort(); clearTimeout(timer); };
-  }, [userId, retry, dismissed]);
+  }, [userId, retry, dismissed, localCheckout, ready]);
   if (!notice) return null;
-  return <div className="payment-notice" role="status"><p>{notice}</p><div>{!user ? <button onClick={open}>Sign in</button> : <button onClick={() => setRetry(n => n + 1)}>Check purchase</button>}<button aria-label="Dismiss purchase status" onClick={() => {
+  return <div className="payment-notice" role="status"><p>{notice}</p><div>{!user && !localCheckout ? <button onClick={open}>Sign in</button> : <button onClick={() => setRetry(n => n + 1)}>Check purchase</button>}<button aria-label="Dismiss purchase status" onClick={() => {
     setDismissed(true);
     const url = new URL(window.location.href); url.searchParams.delete("checkout"); url.searchParams.delete("session_id"); window.history.replaceState(null, "", url.pathname + url.search); setNotice("");
   }}>Dismiss</button></div></div>;

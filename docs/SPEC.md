@@ -634,6 +634,8 @@ Email-code accounts, Supabase, Resend, Stripe, private cross-browser history, IP
 
 ### Local operation and recovery
 
+- Local payment preview can launch Stripe sandbox Checkout using the separate `STRIPE_TEST_SECRET_KEY`. Test mode is clearly labelled; published test-card instructions appear in the modal. Successful and cancelled checkouts return to localhost. Completion is verified with Stripe, without sign-in, production credit fulfilment, or real payment. Production/Vercel/Supabase and live keys are rejected by the local endpoint.
+
 - Optional `LOCAL_UNLIMITED_RUNS=true` enables unlimited run counts only on loopback development with the local file backend, never production/Vercel/Supabase. A **Preview payment modal** button opens the offer on demand without a run. Unmetered test runs preserve normal allowances and history; disabling the flag restores normal quota behaviour. Moderation, input validation, pause, replay and concurrency protection remain; Jev usage remains billable.
 
 - The daily backstop is implemented in local and hosted storage. `GENERATION_PAUSED=true` pauses new runs after a dev-server restart. Exact completed-request replay remains available. `GENERATION_DAILY_LIMIT` defaults to 10,000 and accepts 1–10,000; invalid settings block generation.

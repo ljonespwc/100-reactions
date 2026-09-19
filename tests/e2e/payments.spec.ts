@@ -28,3 +28,40 @@ test("dismissing a pending purchase stops polling", async ({ page }) => {
   expect(reads).toBe(1);
   await expect(page.locator(".payment-notice")).toHaveCount(0);
 });
+
+
+test("local offer opens sandbox checkout and verifies its return without sign-in", async ({ page }) => {
+  let calls = 0, reads = 0;
+  await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null, localCheckout: true } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 3, available: true, reason: null, localUnlimited: true } } }));
+  await page.route("**/api/react", route => route.abort());
+  await page.route("**/api/dev/checkout", route => { calls++; return route.fulfill({ json: { url: "https://checkout.stripe.com/c/pay/cs_test_localfixture12345" } }); });
+  await page.route("https://checkout.stripe.com/**", route => route.fulfill({ contentType: "text/html", body: "<h1>Sandbox checkout fixture</h1>" }));
+  await page.route("**/api/dev/checkout?*", route => { reads++; return route.fulfill({ json: { state: "test_complete" } }); });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Preview payment modal" }).click();
+  await expect(page.locator(".checkout-note")).toContainText("Test mode");
+  await page.getByRole("button", { name: "Try Stripe test checkout" }).click();
+  await expect(page.getByRole("heading", { name: "Sandbox checkout fixture" })).toBeVisible();
+  expect(calls).toBe(1);
+  await page.goto("/?checkout=test-success&session_id=cs_test_localfixture12345");
+  await expect(page.locator(".payment-notice")).toContainText("Test checkout complete");
+  await expect(page.locator(".payment-notice")).toContainText("No money was charged");
+  await expect(page.locator(".payment-notice").getByRole("button", { name: "Sign in" })).toHaveCount(0);
+  expect(reads).toBe(1);
+  await page.getByRole("button", { name: "Dismiss purchase status" }).click();
+  expect(new URL(page.url()).search).toBe("");
+  await page.goto("/?checkout=test-cancelled");
+  await expect(page.locator(".payment-notice")).toContainText("No runs were added");
+  expect(reads).toBe(1);
+});
+
+test("hosted accounts ignore sandbox return parameters", async ({ page }) => {
+  await page.route("**/api/account", route => route.fulfill({ json: { enabled: true, user: null, checkout: true } }));
+  let calls = 0;
+  await page.route("**/api/dev/checkout**", route => { calls++; return route.abort(); });
+  await page.goto("/?checkout=test-success&session_id=cs_test_localfixture12345");
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(page.locator(".payment-notice")).toHaveCount(0);
+  expect(calls).toBe(0);
+});

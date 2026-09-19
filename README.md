@@ -108,6 +108,8 @@ After the third result, a dismissible **$10 for 100 more runs** modal appears af
 
 For unlimited local testing, set `LOCAL_UNLIMITED_RUNS=true` in `.env.local` and restart the dev server. This only works with the loopback development server and local file backend; production, Vercel and Supabase mode ignore it. The page shows **Local dev · unlimited runs** and a **Preview payment modal** button that opens the existing offer without a generation or payment. Test runs do not consume the normal free or daily allowance; set the flag to `false` to restore the existing quota. The ledger and saved history are preserved. Moderation, input limits, pause, single-run concurrency and request replay still apply. Real Jev calls still cost money.
 
+For local Stripe testing, set `STRIPE_TEST_SECRET_KEY` to a sandbox restricted key (`rk_test_`) or secret key (`sk_test_`) in the ignored `.env.local`. The offer then includes **Try Stripe test checkout**. Use Stripe’s public test card `4242 4242 4242 4242`, a future expiry and any three-digit CVC. Success and cancellation return to localhost; success is verified by retrieving the sandbox session. This tests Checkout without sign-in, real charges, production credits, or a webhook. Hosted account/credit fulfilment remains a separate flow. `/api/dev/checkout` rejects production, Vercel, Supabase mode, non-loopback hosts and live keys; it never falls back to `STRIPE_SECRET_KEY`. The existing sandbox restricted key is configured on this Mac.
+
 Server-only controls: update `.env.local` and restart for local development, or update the Vercel environment and redeploy for hosting:
 
 - `GENERATION_PAUSED=true`: stop new generation; completed-request replay still works.

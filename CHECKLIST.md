@@ -154,3 +154,5 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 
 - [x] Development-only unlimited runs flag with production/hosted guard; preserve ordinary quota and history.
 - [x] Preview payment modal on demand without generating or charging.
+
+- [x] Local payment modal opens Stripe sandbox checkout; no-charge success/cancellation return to localhost, with live-key and production guards.

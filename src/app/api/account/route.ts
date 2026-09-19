@@ -1,3 +1,4 @@
+import { localCheckoutEnabled } from "@/lib/local-checkout";
 import { checkoutEnabled } from "@/lib/payments";
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
@@ -9,7 +10,7 @@ import { isOwner } from "@/lib/share-reports";
 
 export const runtime = "nodejs";
 export async function GET(request: Request) {
-  if (!isHosted()) return Response.json({ enabled: false, user: null }, { headers: privateHeaders });
+  if (!isHosted()) return Response.json({ enabled: false, user: null, localCheckout: localCheckoutEnabled(request) }, { headers: privateHeaders });
   try {
     const c = await context(request);
     return Response.json({ enabled: true, user: c.user ? { id: c.user.id, email: c.user.email, owner: isOwner(c.user.id) } : null, checkout: checkoutEnabled() }, { headers: privateHeaders });

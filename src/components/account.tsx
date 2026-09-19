@@ -3,8 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 type User = { id: string; email: string; owner?: boolean };
-type Account = { ready: boolean; enabled: boolean; user: User | null; epoch: number; open: () => void; refresh: () => Promise<void>; checkout: boolean };
-const AccountContext = createContext<Account>({ ready: false, enabled: false, user: null, epoch: 0, open: () => {}, refresh: async () => {}, checkout: false });
+type Account = { ready: boolean; enabled: boolean; user: User | null; epoch: number; open: () => void; refresh: () => Promise<void>; checkout: boolean; localCheckout: boolean };
+const AccountContext = createContext<Account>({ ready: false, enabled: false, user: null, epoch: 0, open: () => {}, refresh: async () => {}, checkout: false, localCheckout: false });
 export const useAccount = () => useContext(AccountContext);
 
 export async function accountAction(body: Record<string, unknown>) {
@@ -32,7 +32,7 @@ function CodeInput({ value, onChange }: { value: string[]; onChange: (digits: st
 }
 
 export default function AccountProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState({ ready: false, enabled: false, user: null as User | null, epoch: 0, checkout: false });
+  const [state, setState] = useState({ ready: false, enabled: false, user: null as User | null, epoch: 0, checkout: false, localCheckout: false });
   const dialog = useRef<HTMLDialogElement>(null);
   const checkoutRequest = useRef<string | null>(null);
   const refreshVersion = useRef(0);
@@ -51,7 +51,7 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
     if (!response.ok) throw new Error("Your account couldn’t be checked. Please try again.");
     const data = await response.json();
     if (version !== refreshVersion.current) return;
-    setState(previous => ({ ready: true, enabled: data.enabled === true, user: data.user ?? null, checkout: data.checkout === true,
+    setState(previous => ({ ready: true, enabled: data.enabled === true, user: data.user ?? null, checkout: data.checkout === true, localCheckout: data.localCheckout === true,
       epoch: previous.epoch + (previous.user && previous.user.id !== data.user?.id ? 1 : 0) }));
   }, []);
   useEffect(() => {

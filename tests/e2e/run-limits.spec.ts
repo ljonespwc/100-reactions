@@ -3,6 +3,7 @@ import people from "../../src/data/people.json";
 
 test("third result precedes paid placeholder; sharing/history remain free after limit and reload", async ({ page }, testInfo) => {
   let remaining = 1, calls = 0;
+  await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null, localCheckout: false } }));
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining, limit: 3, available: remaining > 0, reason: remaining ? null : "free_limit" } } }));
   await page.route("**/api/history-backup", route => route.fulfill({ json: { saved: 1 } }));
   await page.route("**/api/react", route => {
