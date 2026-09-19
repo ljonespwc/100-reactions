@@ -1,8 +1,8 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 1.6\
+Version: 1.7\
 Date: September 18, 2026\
-Status: Canonical product specification; all four views, browser history, Desktop backup, and image sharing implemented locally. Email-code accounts, public-launch safeguards, and Top 20 voting are planned in sections 16–17, not implemented. See CHECKLIST.md for current validation and acceptance.\
+Status: Canonical product specification; all four views, browser history, Desktop backup, and image sharing implemented locally. Accounts, launch safeguards, Top 20 voting, outreach, and footer credits are planned in sections 16–18. See CHECKLIST.md for current validation and acceptance.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
 Model: **Jev**, from TypeSafe AI.
 
@@ -656,6 +656,36 @@ Added September 18, 2026 at Lance's request. **Planning only:** no leaderboard, 
 - **Proposed publication default:** an explicit “Submit to the board” action for a completed result, with a clear notice that the event and reactions become public. Ranking determines whether it reaches the Top 20. Never automatically publish browser history or Desktop backups. Validate against a server-held completed result rather than trusting browser-submitted reactions. This does not require general history synchronization or hosted social-share URLs.
 - Before implementation, confirm publication/account requirements and a minimal way to hide inappropriate public entries. Keep comments, downvotes, profiles, prizes, and a complex moderation dashboard outside this first board.
 - Acceptance: exact saved-crowd replay without Jev; ranking/ties/empty states; 50 votes accepted and the 51st rejected; independent allowances on two entries; persistence across browser/email changes; concurrent last-vote safety; retry deduplication; failed-vote reconciliation; private-data exclusion; mobile/keyboard use; draft preservation; explicit opt-in publication.
+
+## 18. Planned launch outreach and footer credits
+
+Recorded September 18, 2026. **Planning only:** prepare ideas and implementation notes; do not send DMs, mention anyone publicly, run paid generations, publish boards, or change the app as part of this update.
+
+### Personal reaction boards as the introduction
+
+Make a playful, recipient-specific hypothetical event and show how the existing 100 fictional people react. The event is about the recipient or their work; do not replace the cast with impersonations of real people. Prepare two candidate events per recipient, later generate and inspect the actual results, then choose one good board/image for a short personal DM or X mention. Do not fabricate reactions or claim a recipient has tried, approved, or endorsed the app.
+
+The two priority recipients are **Pieter Levels (@levelsio)** and the **TypeSafe AI team**, creators of **Jev**. The site reference is **Nomads.com**. Names and project links below were checked against official sites on September 18, 2026; fit is our editorial judgment, not evidence that anyone will respond. Additional candidates are suggestions for Lance to choose from, not a bulk outreach list.
+
+| Recipient and source | Why this could fit | Hypothetical event A | Hypothetical event B |
+|---|---|---|---|
+| Priority: [Pieter Levels](https://levels.io/), [Nomads.com](https://nomads.com/@levelsio) | Independent internet projects, travel, and a playful demonstration tied to his work. | “What if Pieter Levels shut down Nomads.com for 24 hours and told everyone to discover their next destination by talking to a stranger?” | “What if Pieter Levels launched a city ranking based entirely on how easy it is to make a friend, with Wi-Fi speed no longer counted?” |
+| Priority: [TypeSafe AI / Jev team](https://typesafe.ai/) | A concrete demonstration of their model choosing reactions for 100 different fictional people. | “What if TypeSafe put Jev in charge of choosing dinner for every household tonight, and everyone had to accept its first choice?” | “What if TypeSafe released a Jev-powered button that could instantly settle where every group of friends goes on holiday?” |
+| Suggested: [Neal Agarwal / Neal.fun](https://neal.fun/) | A potential fit for playful, immediately understandable browser experiences. | “What if Neal.fun launched a game where everyone in the world got one button press a day, and nobody knew what the button did?” | “What if Neal.fun made a game where the only way to win was to close the browser and go outside for an hour?” |
+| Suggested: [Marc Lou](https://marclou.com/) | His site describes solo startups and launching products quickly; the crowd can react to that premise. | “What if Marc Lou launched a challenge where everyone had to ship a tiny business before they were allowed to check social media?” | “What if Marc Lou opened a startup competition judged entirely by whether a stranger smiled when using the product?” |
+| Suggested: [Simon Willison](https://simonwillison.net/about/) | His AI writing makes the fixed-choice mechanism and reproducible saved results a possible technical angle. | “What if Simon Willison built a browser tool that put a giant question mark beside every online claim with no source?” | “What if Simon Willison proposed that every AI demo had to show its three worst results alongside its best one?” |
+
+Keep “What if” in the event itself, so the hypothetical remains clear in the crowd, leaderboard, and exported image. These are invented scenarios, not announcements, quotes, or news about the people or companies. All candidate events fit the proposed 500-character cap. Preserve the original Jev prompt and full palette; don't tune answers to flatter the recipient or manufacture disagreement.
+
+Outreach preparation, when requested: one short personal introduction, why their work inspired this, the hypothetical event, and the actual exported image. Use a working public app/entry link only once it exists and has been verified; never send localhost. Start with Pieter and TypeSafe. Verify current X handles/contact routes through official sites before sending; DM availability is unconfirmed. A separate explicit instruction is required to send or post. No automated outreach, mass tagging, or follow-up sequence.
+
+### Footer credit badges
+
+- Add two small linked text badges at the bottom of the page: **“Inspired by Pieter Levels”** → `https://levels.io/` and **“Powered by Jev · TypeSafe”** → `https://typesafe.ai/`.
+- Use the current page's understated typography, spacing, and rounded borders. Put them alongside or just below the existing fictional-crowd note; wrap or stack neatly on mobile and retain readable contrast, touch targets, and visible keyboard focus.
+- These express Lance's inspiration and the actual model powering the app. Keep the wording as credits, without implying a partnership or endorsement. Plain text badges are sufficient; no logo assets, tracking scripts, or additional dependencies are needed.
+- Scope is the page footer. Adding credits to exported images can be considered separately; do not automatically expand the export design.
+- Acceptance when built: exact wording and destinations, keyboard access, mobile layout, and no interference with the grid, voting controls, or image export. Outreach assets must preserve hypothetical wording and the actual saved reactions.
 
 ## Appendix A — Canonical starting cast
 

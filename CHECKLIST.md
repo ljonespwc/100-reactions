@@ -91,6 +91,14 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [ ] Test ranking, replay, 50/51 boundaries, two-entry allowances, concurrent votes, failure recovery, privacy, and mobile/keyboard use.
 - [ ] Lance's hands-on acceptance before publication.
 
+## Planned M8 — Footer credits and personal launch outreach
+
+- [ ] Add linked footer badges: Inspired by Pieter Levels; Powered by Jev · TypeSafe. Verify mobile/keyboard layout and destinations.
+- [ ] Review the section 18 shortlist, starting with Pieter Levels and TypeSafe; pick from two hypothetical event ideas per recipient.
+- [ ] When authorized, generate and inspect real boards, preserve “What if” wording, and export one selected image per recipient.
+- [ ] Prepare short individual DM/X drafts and verify current recipient handles and any public demo links.
+- [ ] Send or post only on Lance's explicit instruction; no automated outreach. No messages sent by this planning update.
+
 ## Later — Public deployment (separate request)
 
 - [ ] Confirm Vercel project and deployment scope.

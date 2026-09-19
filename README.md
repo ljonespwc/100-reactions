@@ -79,6 +79,8 @@ Email-only accounts with six-digit codes inspired by Trolley, three free runs pe
 
 A [Top 20 reaction board](docs/SPEC.md#17-planned-top-20-reaction-board-and-voting) is also planned: open an entry to replay its exact saved crowd, then give it up to 50 thumbs-up votes per IP per entry. Ranking, public opt-in storage, and server-enforced voting are future work; browsing and voting will not call Jev.
 
+[Marketing and footer credits](docs/SPEC.md#18-planned-launch-outreach-and-footer-credits) are planned too: recipient-specific hypothetical reaction boards for Pieter Levels, TypeSafe, and a small suggested shortlist, plus linked inspiration/model badges. These are notes only; no outreach has been sent and no footer changes are implemented.
+
 ## Deployment boundary
 
 [GitHub](https://github.com/ljonespwc/100-reactions) backs up this private repository. No Vercel project, linked deployment, production environment, or Supabase resource has been created. Public deployment is a later step: add the server credential to Vercel, set a request/spend limit for the public endpoint, and verify the full flow there before publishing.
