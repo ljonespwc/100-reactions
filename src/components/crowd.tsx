@@ -9,6 +9,7 @@ import CrowdExplorer from "./crowd-explorer";
 import ShareReaction from "./share-reaction";
 import { type ViewMode } from "@/lib/views";
 import { readAllowance, type Allowance } from "@/lib/run-policy";
+import { scoreCrowd } from "@/lib/impact";
 
 const examples = [
   { label: "A three-day weekend", event: "Starting tomorrow, everyone gets a three-day weekend." },
@@ -178,6 +179,7 @@ export default function Crowd() {
             <button type="button" className="history-entry" onClick={() => restore(entry)} aria-label={`Reopen: ${entry.event}`}>
               <time dateTime={entry.savedAt}>{new Date(entry.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>
               <span className="history-event">{entry.event}</span>
+              <span className="history-impact">Crowd Impact · {scoreCrowd(entry).score} / 100</span>
               <span className="history-preview"><span aria-hidden="true">{entry.reactions.slice(0, 6).map((r) => reactionById.get(r.reactionId)!.emoji).join(" ")}</span><span>See It</span></span>
             </button>
           </li>)}</ol>}

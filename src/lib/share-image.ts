@@ -1,5 +1,6 @@
 import { type CrowdResult } from "./crowd";
 import { crowdSections, type ViewMode } from "./views";
+import { IMPACT_VERSION, scoreCrowd } from "./impact";
 
 export type ShareSnapshot = { result: CrowdResult; mode: ViewMode };
 
@@ -30,9 +31,10 @@ export async function renderShareImage(snapshot: ShareSnapshot) {
   const eventLines = lines(ctx, snapshot.result.event, width - margin * 2 - 40);
   const eventHeight = eventLines.length * 38 + 40;
   const sections = crowdSections(snapshot.result, snapshot.mode);
+  const impact = scoreCrowd(snapshot.result);
   const bodyHeight = sections.reduce((sum, s) => sum + (s.name ? 60 : 0) + Math.ceil(s.entries.length / columns) * 166 + 20, 0);
   canvas.width = width;
-  canvas.height = 160 + eventHeight + bodyHeight + 90;
+  canvas.height = 280 + eventHeight + bodyHeight + 90;
   ctx.fillStyle = "#f8f7f2"; ctx.fillRect(0, 0, width, canvas.height);
   ctx.fillStyle = "#252923"; ctx.font = "bold 40px Arial"; ctx.fillText("100 Reactions", margin, 78);
   ctx.font = "18px Arial"; ctx.fillStyle = "#72756c"; ctx.fillText("One event. One hundred different perspectives.", margin, 114);
@@ -40,6 +42,13 @@ export async function renderShareImage(snapshot: ShareSnapshot) {
   ctx.fillStyle = "#252923"; ctx.font = "28px Arial";
   eventLines.forEach((line, i) => ctx.fillText(line, margin + 20, 179 + i * 38));
   let y = 160 + eventHeight;
+  ctx.fillStyle = "#252923"; ctx.font = "bold 32px Arial";
+  ctx.fillText(`Crowd Impact: ${impact.score} / 100`, margin, y + 32);
+  ctx.font = "20px Arial"; ctx.fillStyle = "#626b56";
+  ctx.fillText(`${impact.strong} strong reactions · ${impact.quiet} quiet`, margin, y + 65);
+  ctx.font = "17px Arial";
+  ctx.fillText(`Intensity, not approval · Scoring ${IMPACT_VERSION} · Fixed emoji weights, no extra AI`, margin, y + 94);
+  y += 120;
   for (const section of sections) {
     if (section.name) {
       ctx.fillStyle = "#252923"; ctx.font = "bold 24px Arial";

@@ -1,8 +1,8 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 2.1\
+Version: 2.2\
 Date: September 18, 2026\
-Status: All four views, history/backup, sharing, credits, Gallery, Leaderboard/claps, navigation, About, local generation safeguards, and the paid-pack placeholder are implemented. Accounts, cross-browser history, public storage/enforcement, payments, and outreach remain planned. See CHECKLIST.md for validation and acceptance.\
+Status: All four views, history/backup, sharing, credits, Gallery, Leaderboard/claps, navigation, About, local generation safeguards, paid-pack placeholder, and Crowd Impact scoring are implemented. Accounts, cross-browser history, public storage/enforcement, payments, and outreach remain planned. See CHECKLIST.md for validation and acceptance.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
 Model: **Jev**, from TypeSafe AI.
 
@@ -712,6 +712,18 @@ Implemented locally September 18, 2026 following Lance's authorization. Four rea
 - **Curation:** begin with the smallest owner-controlled workflow that can explicitly publish, order, and remove selected saved crowds. A reviewed data import or script is sufficient initially; a custom admin dashboard is not required. Publication is a deliberate choice by Lance. Removing an entry from the public Gallery also removes it from ranking; preserve its identity/counters if it is later republished so voting limits do not reset.
 - **Implementation boundary:** navigation, Gallery/shared viewer, ranking, local clap enforcement, and About are built. Next comes Supabase-backed publication and public vote enforcement when requested. Public launch remains behind the existing account/quota/security decisions and a separate deployment request.
 - Acceptance: active navigation and browser Back work; phone layout remains uncluttered; original draft/crowd and collection position survive navigation; Gallery order stays editorial while Leaderboard order follows votes; both entry paths share one vote allowance; hidden entries disappear from both public surfaces; About links/copy are verified; viewing performs no Jev calls.
+
+## 20. Crowd Impact scoring
+
+Implemented locally at Lance's request, September 18, 2026. **Crowd Impact v1** assigns each of the 100 defined reaction meanings a fixed intensity from 0–4: quiet, mild, clear, strong, intense. Sum all 100 values, divide by four, and round to a whole score from 0–100. Positive and negative emotions both contribute. Neutral is zero; no negative weights, forced variety, or model calls are involved.
+
+Weights live separately in `src/data/impact-weights.json` so they cannot change the existing Jev prompt, saved-data validation fingerprint, or reaction choices. Every old and new saved crowd is scored on display using the current version; no migration or mutation is needed. [SCORING.md](SCORING.md) records the full weights, interpretation rules, and real saved-crowd baseline for tuning. Weight changes must bump the scoring version. Exported PNGs retain their rendered score and version.
+
+Display the score above completed grids, on History entries and Gallery previews, and in image exports. Include counts of strong reactions (3–4) and quiet reactions (0). Expand **How is this scored?** for the five-tier counts and selected-reaction contributions. Person cards show the selected intensity. Initial waiting faces have no score; pending runs retain the clearly labelled previous crowd score. Grouping, pins, draft edits, and claps do not alter it. Audience claps continue to determine Leaderboard rank.
+
+This is a game score for a fictional crowd, not approval, agreement, or real-world importance. Uncertain and withheld opinions get zero because they express no clear emotional intensity; this does not claim an absence of feelings. Ambiguous meanings get conservative weights. Tuning is an explicit editorial adjustment to the shared weights, never a per-event attempt to inflate a score. An in-app weight editor and a separate division/polarization score are outside this first implementation.
+
+Acceptance: cover all 100 meanings; zero/max and mixed-score arithmetic; deterministic rounding and order independence; reject incomplete results; verify retroactive scoring without storage writes or paid calls; verify the same score in History, Gallery, viewer, and PNG; retain sharing after quota exhaustion and show no score for an unfinished first run.
 
 ## Appendix A — Canonical starting cast
 

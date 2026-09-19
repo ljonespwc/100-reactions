@@ -118,7 +118,17 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 
 Next public-launch work remains M6 and Supabase-backed publication/voting. Milestone numbering records additions to this checklist; it does not require building M9 last.
 
-## Later — Public deployment (separate request)
+## M10 — Crowd Impact scoring
+
+- [x] Assign versioned 0–4 intensity weights to all 100 meanings, separate from Jev/palette data.
+- [x] Calculate 0–100 scores from exact completed crowds, including older History/Gallery entries.
+- [x] Show strong/quiet counts, five-tier distribution, and a transparent contribution breakdown.
+- [x] Include score/version in shared images and intensity in person cards.
+- [x] Preserve original saved results, allowances, and clap-based ranking; no AI calls.
+- [x] Document all weights and first-pass scores for the actual saved crowds.
+- [ ] Lance's hands-on calibration of the initial weights and display.
+
+## Public deployment (separate request)
 
 - [ ] Configure Vercel and Lance's acquired 100reactions.com domain when deployment is requested.
 - [ ] Configure server secret and public endpoint request/spend limits.

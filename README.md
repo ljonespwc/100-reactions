@@ -109,6 +109,10 @@ Server-only controls in `.env.local`, followed by a dev-server restart:
 
 The ledger uses the same atomic file/lock pattern as Gallery. Keep it private and backed up; deleting it resets local allowances. If a crash leaves `.local/runs.json.lock`, stop the dev server and all writers before removing only that empty lock directory. Corrupt ledgers are preserved and block generation. This internal result replay is not cross-browser history UI. The explicit owner diagnostic `npm run test:live` directly calls Jev outside app quotas and requires authorization for paid testing.
 
+## Crowd Impact
+
+**Crowd Impact v1** is implemented locally: an intensity from 0–4 for each reaction meaning, summed across the 100 people, divided by 4, and rounded to 0–100. It automatically scores past and new crowds in Play, History, Gallery/Leaderboard viewers, and shared PNGs. Open **How is this scored?** for the complete breakdown of the current crowd. Fixed weights live in `src/data/impact-weights.json`; [the scoring notes](docs/SCORING.md) document all 100 weights and baseline saved scores. Revisions can rescore old crowds without new Jev calls or changes to saved data. Claps still determine Leaderboard rank.
+
 ## Planned next milestone
 
 Next: Supabase email-code accounts and private cross-browser history, Resend delivery using the verified existing sending domain, and Stripe checkout/credits. Anonymous history stays local; sharing remains available to everyone. The working offer is $10 for 100 additional full-crowd runs. The placeholder is built, but sign-in, synchronized history, checkout, and paid credits are not connected. The planned domain is **100reactions.com**. See [spec section 16](docs/SPEC.md#16-accounts-free-run-allowance-and-launch-safeguards).

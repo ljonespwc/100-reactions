@@ -9,6 +9,7 @@ import type { ViewMode } from "@/lib/views";
 import CrowdExplorer from "./crowd-explorer";
 import ShareReaction from "./share-reaction";
 import ClapButton from "./clap-button";
+import { scoreCrowd } from "@/lib/impact";
 
 function EmojiPreview({ entry }: { entry: GalleryEntry }) {
   return <div className="gallery-mosaic" aria-hidden="true">{entry.result.reactions.filter((_, i) => i % 5 === 0).map((r) => <span key={r.personId}>{reactionById.get(r.reactionId)!.emoji}</span>)}</div>;
@@ -81,6 +82,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
       <div className="gallery-cards">{entries.map((item, i) => <Link className="gallery-card" href={`/gallery?entry=${encodeURIComponent(item.id)}`} scroll={false} key={item.id} onClick={() => { galleryScroll.current = window.scrollY; }} aria-label={`Open crowd: ${item.result.event}`}>
         <div className="gallery-card-top"><span>NO. {String(i + 1).padStart(2, "0")}</span><span className="card-arrow" aria-hidden="true">↗</span></div>
         <h2>{item.result.event}</h2><EmojiPreview entry={item} />
+        <p className="gallery-impact">Crowd Impact <strong>{scoreCrowd(item.result).score} / 100</strong></p>
         <div className="gallery-card-bottom"><span>Open crowd</span><span><span aria-hidden="true">👏</span> {item.claps.toLocaleString()}</span></div>
       </Link>)}</div>
     </>}
