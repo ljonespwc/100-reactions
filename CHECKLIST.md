@@ -66,6 +66,20 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 
 - [ ] Lance’s hands-on review of cards, grouping, Spotlight, and sharing.
 
+## Planned M6 — Email-code accounts and free-run safeguards (not authorized to build yet)
+
+- [ ] Resolve post-limit account access/paid-credit policy and confirm the one-time three-run allowance before implementation.
+- [ ] Adapt Trolley's six-digit email-code experience into an email-only modal; no passwords or social OAuth.
+- [ ] Show account prompt after the third result; add returning-user Sign in, preserving draft and crowd.
+- [ ] Provision Supabase Auth and email delivery only when implementation is requested; verify account identity across browsers.
+- [ ] Enforce three free runs per IP, plus signed-in account allowance; changing email or clearing browser data must not reset it.
+- [ ] Add trusted-IP handling, durable atomic reservations, duplicate-request handling, one active run per IP/account, and failure accounting.
+- [ ] Reduce new-event limit to 500 characters in UI/server; cap request bodies at 8 KiB and preserve longer saved results.
+- [ ] Add proposed 100-run site-wide daily cap and generation pause switch; verify actual billing and any available provider spending cap.
+- [ ] Rate-limit email-code sends/resends and verification attempts; verify expiry and single-use behaviour.
+- [ ] Run section 16 acceptance checks for account flow, quota races/bypasses, failures, input limits, isolation, and cost controls.
+- [ ] Lance's hands-on acceptance before public launch. Cross-browser history and payments remain separate scope.
+
 ## Later — Public deployment (separate request)
 
 - [ ] Confirm Vercel project and deployment scope.

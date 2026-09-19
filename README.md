@@ -73,6 +73,10 @@ Each character's instructions include their own profile. By default, every quest
 
 The shared-glossary experiment is preserved but off by default. To try it again, set `JEV_SHARED_GLOSSARY=true` in `.env.local` and restart the dev server. Set it to `false` (or remove it) and restart to restore the original format. The experiment places the exact emoji meanings once per batch in `state.reaction_definitions`, with null-valued option IDs in each question and an instruction to use those shared meanings.
 
+## Planned next milestone
+
+Email-only accounts with six-digit codes inspired by Trolley, three free runs per IP, and launch safeguards are documented in [spec section 16](docs/SPEC.md#16-planned-accounts-free-run-allowance-and-launch-safeguards). Proposed defaults include 500-character events and a 100-run site-wide daily backstop. These are plans only: current local behaviour is unchanged, Supabase is not provisioned, and access after the free allowance still needs a product decision.
+
 ## Deployment boundary
 
 [GitHub](https://github.com/ljonespwc/100-reactions) backs up this private repository. No Vercel project, linked deployment, production environment, or Supabase resource has been created. Public deployment is a later step: add the server credential to Vercel, set a request/spend limit for the public endpoint, and verify the full flow there before publishing.
