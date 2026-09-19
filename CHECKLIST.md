@@ -188,3 +188,14 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [ ] Lance's review of the cleaned copy; local changes have not been committed, pushed or deployed.
 
 - [x] Lance accepted the current visual/copy baseline and authorized commit, push and production deployment before the next spacing/navigation pass.
+
+## September 19 — Spacing and navigation
+
+- [x] Approved baseline committed, pushed and deployed as `b33a2c0`; production acceptance passed.
+- [x] Reviewed the 15 areas using Product Design audit and current captures.
+- [x] Improved dialog spacing, close targets, form grouping and payment action hierarchy.
+- [x] Grouped collection destinations, ranking/refresh controls and matching top/bottom pagers.
+- [x] 56 unit tests, 82 browser tests, 10-case navigation follow-up, build and 320px checks pass.
+- [x] Lance authorized release of the spacing/navigation pass with reaction highlighting.
+- [x] Shared full grids highlight intensity 3 and 4 using existing scoring weights; saved crowds work without extra generation.
+- [x] Final combined validation: 56 unit tests, 82 desktop/mobile tests, build and saved-crowd visual checks pass. Release evidence: HOSTED-ROLLOUT.md.

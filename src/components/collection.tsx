@@ -17,6 +17,16 @@ function EmojiPreview({ entry }: { entry: GalleryEntry }) {
   return <div className="gallery-mosaic" aria-hidden="true">{entry.result.reactions.filter((_, i) => i % 5 === 0).map((r) => <span key={r.personId}>{reactionById.get(r.reactionId)!.emoji}</span>)}</div>;
 }
 
+function CrowdPager({ index, count, ranked, bottom = false, onNavigate }: {
+  index: number; count: number; ranked: boolean; bottom?: boolean; onNavigate: (delta: number) => void;
+}) {
+  return <nav className="rank-navigation" aria-label={`${ranked ? "Leaderboard" : "Gallery"} navigation${bottom ? " after reactions" : ""}`}>
+    <button type="button" onClick={() => onNavigate(-1)} disabled={index === 0} aria-label="Previous crowd"><span aria-hidden="true">←</span><span>Previous</span></button>
+    <div><span className={bottom ? "pager-position" : "rank-position"}>{ranked ? `#${index + 1}` : String(index + 1).padStart(2, "0")} <small>of {count}</small></span></div>
+    <button type="button" onClick={() => onNavigate(1)} disabled={index === count - 1} aria-label="Next crowd"><span>Next</span><span aria-hidden="true">→</span></button>
+  </nav>;
+}
+
 export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }) {
   const { user } = useAccount();
   const params = useSearchParams();
@@ -83,33 +93,38 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
   return <div className="collection-page">
     {!detail && <section className="collection-intro">
       <div><h1>{ranked ? "Leaderboard" : "Gallery"}</h1></div>
-      <Link className="collection-cta" href={ranked ? "/gallery" : "/leaderboard"}>{ranked ? "Browse the Gallery" : "Explore the Leaderboard"}<span aria-hidden="true">↗</span></Link>
+      <Link className="collection-cta" href={ranked ? "/gallery" : "/leaderboard"}>{ranked ? "Browse the Gallery" : "Explore the Leaderboard"}<span aria-hidden="true">→</span></Link>
     </section>}
     {status === "loading" && <div className="collection-empty" role="status"><span className="collection-spinner" aria-hidden="true">✳</span><p>Loading crowds…</p></div>}
     {status !== "loading" && status !== "ready" && <div className="collection-empty" role="alert"><h2>Couldn’t load crowds.</h2><p>{status}</p><button className="collection-cta" onClick={refresh}>Try again</button></div>}
-    {status === "ready" && !entries.length && !selectedId && <div className="collection-empty"><span aria-hidden="true">🌱</span><h2>No crowds yet.</h2><Link href="/" className="collection-cta">Create a crowd <span aria-hidden="true">↗</span></Link></div>}
+    {status === "ready" && !entries.length && !selectedId && <div className="collection-empty"><span aria-hidden="true">🌱</span><h2>No crowds yet.</h2><Link href="/" className="collection-cta">Create a crowd <span aria-hidden="true">→</span></Link></div>}
     {status === "ready" && selectedId && !entry && <div className="collection-empty"><h2>This crowd has left the collection.</h2><Link className="collection-cta" href={collectionUrl}>Back to {ranked ? "Leaderboard" : "Gallery"}</Link></div>}
     {status === "ready" && !ranked && !selectedId && entries.length > 0 && <>
       <div className="collection-caption"><span>{entries.length} crowds</span><span>Picked by Lance</span></div>
       <div className="gallery-cards">{entries.map((item, i) => <Link className="gallery-card" href={`/gallery?entry=${encodeURIComponent(item.id)}`} scroll={false} key={item.id} onClick={() => { galleryScroll.current = window.scrollY; }} aria-label={`Open crowd: ${item.result.event}`}>
-        <div className="gallery-card-top"><span>NO. {String(i + 1).padStart(2, "0")}</span><span className="card-arrow" aria-hidden="true">↗</span></div>
+        <div className="gallery-card-top"><span>NO. {String(i + 1).padStart(2, "0")}</span><span className="card-arrow" aria-hidden="true">→</span></div>
         <h2>{item.result.event}</h2><EmojiPreview entry={item} />
         <p className="gallery-impact">Crowd Impact <strong>{scoreCrowd(item.result).score} / 100</strong></p>
         <div className="gallery-card-bottom"><span>Open crowd</span><span><span aria-hidden="true">👏</span> {item.claps.toLocaleString()}</span></div>
       </Link>)}</div>
     </>}
     {status === "ready" && detail && <div className="collection-viewer" ref={viewer} tabIndex={-1}>
-      <div className="viewer-topline"><Link href="/gallery">← {ranked ? "Browse Gallery" : "Back to Gallery"}</Link><Link href="/">Back to my crowd</Link></div>
-      {ranked && <div className="leaderboard-controls">
-        <div className="view-switch leaderboard-switch" role="group" aria-label="Leaderboard ranking">
-          <button type="button" aria-pressed={ranking === "claps"} onClick={() => changeRanking("claps")}><span aria-hidden="true">👏</span> Most applauded</button>
-          <button type="button" aria-pressed={ranking === "impact"} onClick={() => changeRanking("impact")}><span aria-hidden="true">⚡</span> Biggest reactions</button>
-        </div>
-      </div>}
-      <div className="rank-navigation" aria-label={ranked ? "Leaderboard navigation" : "Gallery navigation"}>
-        <button type="button" onClick={() => navigate(-1)} disabled={index === 0} aria-label="Previous crowd"><span aria-hidden="true">←</span><span>Previous</span></button>
-        <div><span className="rank-position">{ranked ? `#${index + 1}` : String(index + 1).padStart(2, "0")} <small>of {ordered.length}</small></span></div>
-        <button type="button" onClick={() => navigate(1)} disabled={index === ordered.length - 1} aria-label="Next crowd"><span>Next</span><span aria-hidden="true">→</span></button>
+      <header className="viewer-header">
+        <h2>{ranked ? "Leaderboard" : "Gallery"}</h2>
+        <nav className="viewer-destinations" aria-label="Collection destinations">
+          <Link href="/gallery">{ranked ? "Browse Gallery" : "Back to Gallery"}</Link>
+          <Link href="/">Back to my crowd</Link>
+        </nav>
+      </header>
+      <div className="collection-controls">
+        {ranked && <div className="leaderboard-controls">
+          <div className="view-switch leaderboard-switch" role="group" aria-label="Leaderboard ranking">
+            <button type="button" aria-pressed={ranking === "claps"} onClick={() => changeRanking("claps")}><span aria-hidden="true">👏</span> Most applauded</button>
+            <button type="button" aria-pressed={ranking === "impact"} onClick={() => changeRanking("impact")}><span aria-hidden="true">⚡</span> Biggest reactions</button>
+          </div>
+          <button className="refresh-ranks" type="button" onClick={refresh}>Refresh ranking</button>
+        </div>}
+        <CrowdPager index={index} count={ordered.length} ranked={ranked} onNavigate={navigate} />
       </div>
       <div className="entry-hero" key={entry.id} onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }} onTouchEnd={(e) => {
         const start = touch.current; touch.current = null; if (!start) return;
@@ -123,7 +138,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
         <CrowdExplorer idPrefix="collection" showSpotlight={false} result={entry.result} previousResult={null} pending={false} restored mode={view} onMode={setView} historyButton={<ShareReaction result={entry.result} mode={view} pending={false} />}>{null}</CrowdExplorer>
       </div>
       <ClapButton key={`claps-${entry.id}`} entry={entry} onSaved={onSaved} />
-      <div className="viewer-bottom"><Link href={ranked ? "/gallery" : "/leaderboard"}>{ranked ? "More in the Gallery" : "See the Leaderboard"} ↗</Link>{index < ordered.length - 1 && <button onClick={() => navigate(1)} type="button">Next crowd <span aria-hidden="true">→</span></button>}{ranked && <button className="refresh-ranks" type="button" onClick={refresh}>Refresh ranking</button>}</div>
+      <div className="viewer-bottom"><CrowdPager index={index} count={ordered.length} ranked={ranked} bottom onNavigate={navigate} /></div>
     </div>}
   </div>;
 }

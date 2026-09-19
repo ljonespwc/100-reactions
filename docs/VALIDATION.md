@@ -359,3 +359,33 @@ labels/live statuses; removed the unused clap account subscription. No paid
 Jev calls, commit, push or deployment. Saved park crowd restored in user tab.
 Full screenshot report is in the originating workspace at
 `outputs/copy-sweep/review-checklist.md`.
+
+### Spacing and navigation pass
+
+Approved baseline deployed as `b33a2c0`; evidence in HOSTED-ROLLOUT.md.
+The subsequent local pass improves modal spacing and collection navigation
+without changing backend/request/data logic. Full inventory and limits:
+SPACING-NAVIGATION-REVIEW.md.
+
+Lint, types and 56 tests pass. Full desktop/mobile suite: 82/82. Extended the
+existing Gallery test to navigate both directions from the lower pager and
+verify focus returns to the new crowd; follow-up 10/10 pass. Build and diff
+check pass. Logs: work/spacing-{check,build,e2e,pager-tests}.log.
+
+Inspected desktop share/history/person/limit and Gallery/Leaderboard controls,
+plus 320x740 sharing and leaderboard (no horizontal overflow). Viewport reset.
+Current mobile account/code/report fixture screenshots inspected; remaining
+conditional states covered by source and mocked tests. No real generation,
+charge, email or production data write. Saved local crowd remains intact.
+Lance subsequently authorized this pass for release with intensity highlighting.
+
+### Reaction intensity highlighting and combined release checks
+
+Existing scoring weights now determine full-grid card appearance: white for
+0–2, pale lavender for 3 and richer lavender/stronger border for 4. No scoring,
+ordering, storage, API or provider changes. Saved results work retroactively.
+Extended existing replay coverage verifies highlighted tiers in roster and
+grouped views without generating a new crowd. Fresh combined check: lint,
+types, 56 unit tests, all 82 desktop/mobile browser cases and production build
+pass. Saved Play and Leaderboard visual checks passed, including both tiers.
+Logs: work/highlight-{check,e2e,build}.log. No paid model calls.

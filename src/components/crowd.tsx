@@ -260,7 +260,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
         <p id="limit-description">Viewing and sharing saved crowds stays free.</p>
         <div className="run-pack"><strong>US$10 <span>for 100 more runs</span></strong><p>One-time purchase · 100 events, 100 reactions each.</p></div>
         {account.localCheckout ? <LocalCheckout /> : account.enabled ? <button className="collection-cta" onClick={() => { limitDialog.current?.close(); account.open(); }}>Open my account</button> : <p className="checkout-note">Checkout is unavailable.</p>}
-        <button className="collection-cta" type="button" onClick={() => limitDialog.current?.close()}>Back to my crowd</button>
+        <button className="collection-cta secondary" type="button" onClick={() => limitDialog.current?.close()}>Back to my crowd</button>
       </dialog>
       <dialog ref={historyDialog} className="history-dialog" aria-labelledby="history-title" aria-describedby="history-description">
         <div className="history-heading"><div><h2 id="history-title">Your past crowds</h2></div>
@@ -295,7 +295,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void submit(draft); } }} />
           <div className="composer-bottom"><span id="event-hint" className={count > MAX_EVENT_LENGTH ? "limit-error" : "hint"}>{count.toLocaleString()} / 500 characters</span>
-            <button className="submit" type="submit" disabled={!account.ready || !!pending || count === 0 || count > MAX_EVENT_LENGTH}>{pending ? "Reacting…" : "Show their reactions"}<span aria-hidden="true">↗</span></button>
+            <button className="submit" type="submit" disabled={!account.ready || !!pending || count === 0 || count > MAX_EVENT_LENGTH}>{pending ? "Reacting…" : "Show their reactions"}</button>
           </div>
         </form>
         <div className="run-allowance">{allowanceError ? "Couldn’t check your remaining runs." : allowance ? <>
@@ -310,7 +310,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
       </section>
 
       <CrowdExplorer result={result} previousResult={previousResult} pending={!!pending} restored={restored} mode={mode} onMode={setMode}
-        historyButton={<div className="crowd-actions"><Link className="collection-shortcut" href="/leaderboard"><span aria-hidden="true">↗</span> Leaderboard</Link><button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button></div>}>
+        historyButton={<div className="crowd-actions"><Link className="collection-shortcut" href="/leaderboard">Leaderboard <span aria-hidden="true">→</span></Link><button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button></div>}>
         <div className={pending ? "status" : "status sr-only"} role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored." : result ? "100 reactions ready." : ""}</div>
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
         {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. This crowd is still available on the page.</p>}

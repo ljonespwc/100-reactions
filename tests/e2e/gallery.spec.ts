@@ -46,10 +46,17 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   await page.getByRole("button", { name: "Next crowd", exact: true }).first().click();
   await expect(page.locator(".entry-hero h1")).toHaveText(fixtures()[1].result.event);
   await page.goBack(); await expect(page.locator(".entry-hero h1")).toHaveText(fixtures()[0].result.event);
+  const lowerPager = page.getByRole("navigation", { name: "Gallery navigation after reactions", exact: true });
+  await lowerPager.getByRole("button", { name: "Next crowd", exact: true }).click();
+  await expect(page.locator(".entry-hero h1")).toHaveText(fixtures()[1].result.event);
+  await expect(page.locator(".collection-viewer")).toBeFocused();
+  await expect(lowerPager).toContainText("02 of 3");
+  await lowerPager.getByRole("button", { name: "Previous crowd", exact: true }).click();
+  await expect(page.locator(".entry-hero h1")).toHaveText(fixtures()[0].result.event);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Leaderboard", exact: true }).click();
   await expect(page.locator(".entry-hero h1")).toHaveText(fixtures()[1].result.event);
   await expect(page.locator(".rank-position")).toHaveText("#1 of 3");
-  await expect(page.getByRole("button", { name: "Previous crowd" })).toBeDisabled();
+  await expect(page.getByRole("navigation", { name: "Leaderboard navigation", exact: true }).getByRole("button", { name: "Previous crowd" })).toBeDisabled();
   await page.screenshot({ path: `work/leaderboard-${testInfo.project.name}.png`, fullPage: true });
   await page.getByRole("link", { name: "Back to my crowd" }).click();
   await expect(page.getByRole("textbox")).toHaveValue("My unfinished next event");

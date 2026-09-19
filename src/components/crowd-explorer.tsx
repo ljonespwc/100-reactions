@@ -74,7 +74,7 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
     const rippleStyle = Object.fromEntries([10, 8, 5, 3].map((columns) => [
       `--delay-${columns}`, `${440 * (Math.floor(index / columns) + index % columns) / (Math.floor(99 / columns) + columns - 1)}ms`,
     ])) as CSSProperties;
-    return <article className="person" key={p.id} data-person-id={p.id} aria-label={`${p.role}: ${meaning}`}>
+    return <article className="person" key={p.id} data-person-id={p.id} data-intensity={result ? reactionIntensity(r.id) : undefined} aria-label={`${p.role}: ${meaning}`}>
       <button className="person-open" type="button" onClick={(event) => openPerson(p.id, event.currentTarget)} aria-label={`Meet ${p.role}`} aria-describedby={`${idPrefix}-profile-${p.id}`}>
         <span key={`${result?.requestId ?? "initial"}-${p.id}`} className={`emoji ${result && !restored ? "revealed" : ""}`} style={rippleStyle} data-previous={reactionById.get(previous.get(p.id) ?? "neutral")!.emoji} aria-hidden="true"><span className="emoji-current">{r.emoji}</span></span>
         <span className="person-role">{p.role}</span>

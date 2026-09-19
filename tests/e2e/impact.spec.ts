@@ -25,11 +25,15 @@ test("old history, Gallery, Leaderboard and exports agree without spending a run
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await expect(page.locator(".impact-summary:visible")).toContainText("40 strong reactions");
   await expect(page.locator(".impact-summary:visible")).toContainText("20 quiet");
+  await expect(page.locator('.person[data-intensity="3"]:visible')).toHaveCount(20);
+  await expect(page.locator('.person[data-intensity="4"]:visible')).toHaveCount(20);
   await page.getByText("How is this scored?", { exact: true }).click();
   await expect(page.locator(".impact-details caption:visible")).toHaveText("This crowd’s points: 200 ÷ 4 = 50");
   await expect(page.locator(".impact-details tbody tr:visible")).toHaveCount(5);
   await page.locator(".crowd-impact:visible").screenshot({ path: `work/impact-${info.project.name}.png` });
   await page.getByRole("button", { name: "Group reactions", exact: true }).click();
+  await expect(page.locator('.person[data-intensity="3"]:visible')).toHaveCount(20);
+  await expect(page.locator('.person[data-intensity="4"]:visible')).toHaveCount(20);
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
   await expect(page.getByRole("link", { name: "Save preview image", exact: true })).toBeVisible();

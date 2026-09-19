@@ -71,3 +71,25 @@ Deployed in `d21f18e`: OpenAI moderation before generation/publication; server-b
 The first hosted PNG visual check exposed missing system text fonts on Vercel. The follow-up renderer uses Next.js ImageResponse with its bundled text font and preserves the same fixed emoji assets. API acceptance and final image acceptance are recorded separately.
 
 Final image acceptance: `1b993bf` on `dpl_WfExo39Tv3MHB4AsARb1VKmdPQWj` (`100-reactions-lwfhqpoca-lances-projects-6d1c03d4.vercel.app`) passed the full live share/report/removal check again. The PNG generated on Vercel was visually inspected: event, branding, score and role labels are readable; original emoji artwork is preserved. No system font dependency remains. Follow-up documentation-only commits do not change this tested implementation.
+
+## Approved branding/copy release — September 19
+
+Lance approved the theme, typography and copy checkpoint. `b33a2c0` was
+pushed to main; GitHub's Vercel check succeeded. Production deployment
+`dpl_GCmgnfZoHupjgJVVix4VGWrBej1t` is Ready and aliased to apex/www.
+Read-only checks passed for Play, Gallery, Leaderboard, About, hosted account
+and Gallery APIs, the existing park share and Inter font. The actual production
+homepage was inspected. Runtime-error query found none. No provider settings,
+billing, schema or credential changes.
+
+Subsequent spacing/navigation work was a separate local pass, now authorized
+for the following release. See SPACING-NAVIGATION-REVIEW.md.
+
+## Spacing, navigation and intensity release — September 19
+
+Lance authorized commit, push and production deployment of the combined pass.
+Modal spacing and collection navigation are improved; full crowd grids add
+lavender emphasis for strong/intense reactions using existing scoring weights.
+Local validation: 56 unit tests, 82 desktop/mobile browser cases, production
+build and saved-crowd visual checks pass. No schema, provider settings, paid
+generation, account, payment or sharing-publication changes are involved.
