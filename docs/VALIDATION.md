@@ -1,5 +1,12 @@
 # Milestone 1 validation — September 18, 2026
 
+## September 19 — Unlimited local testing
+
+- Opt-in `LOCAL_UNLIMITED_RUNS=true` is active in the ignored `.env.local`; tracked example defaults to false. Server requires development, loopback and local file mode; Vercel/Supabase ignore it.
+- `npm run check`: lint, types and 51 unit/integration tests passed. Mocked generation completed five unlimited runs after three normal runs were exhausted and with the daily cap set to one. Normal allowance remained exhausted when switched back; unmetered runs did not consume daily quota. Replay, pause, input/origin checks and single-flight enforcement passed.
+- Six desktop/mobile browser checks passed: ordinary third-run offer, same-request retry, unlimited generation and explicit payment-modal preview without a generation. Actual local page also showed the unlimited label and opened the modal; visually inspected.
+- `npm run build` passed. Started that production build with the bypass flag deliberately true: the local API still returned 503 without unlimited allowance. No production settings changed. No real Jev calls, payments or emails used for this task.
+
 ## Local environment
 
 - Next.js 16.3.5, React 19.2.8, TypeScript; Node 22.16.0 for checks and runtime.

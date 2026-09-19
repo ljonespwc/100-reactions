@@ -149,3 +149,8 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Unit, desktop/mobile and real Supabase session/access/removal checks; no paid Jev test needed.
 - [x] Production deployment acceptance for M11: moderation, canonical PNG, reports, access denial, removal and republication checks passed.
 - [ ] Separate security audit and code review requested after this feature set.
+
+## Local testing convenience
+
+- [x] Development-only unlimited runs flag with production/hosted guard; preserve ordinary quota and history.
+- [x] Preview payment modal on demand without generating or charging.

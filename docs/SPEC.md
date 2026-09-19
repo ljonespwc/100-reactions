@@ -634,6 +634,8 @@ Email-code accounts, Supabase, Resend, Stripe, private cross-browser history, IP
 
 ### Local operation and recovery
 
+- Optional `LOCAL_UNLIMITED_RUNS=true` enables unlimited run counts only on loopback development with the local file backend, never production/Vercel/Supabase. A **Preview payment modal** button opens the offer on demand without a run. Unmetered test runs preserve normal allowances and history; disabling the flag restores normal quota behaviour. Moderation, input validation, pause, replay and concurrency protection remain; Jev usage remains billable.
+
 - The daily backstop is implemented in local and hosted storage. `GENERATION_PAUSED=true` pauses new runs after a dev-server restart. Exact completed-request replay remains available. `GENERATION_DAILY_LIMIT` defaults to 10,000 and accepts 1–10,000; invalid settings block generation.
 - All batch workers wait on one durable charge just before the first provider fetch. Failure before that point releases the slot; once charged, failures conservatively retain it. A dropped response can retry the same request ID/event to recover the exact completed result without spending again. Changing that ID's event is rejected.
 - One unfinished run blocks new work for that connection. After 60 seconds, longer than Jev's 15-second deadline, a stale reservation becomes a terminal failure: unstarted slots release, started slots stay charged. Expired IDs never restart paid work. After a crash holding the storage lock, stop all writers before removing only the empty `.local/runs.json.lock` directory. Preserve the ledger.

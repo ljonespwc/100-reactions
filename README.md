@@ -106,6 +106,8 @@ Hosted free runs have a one-time allowance of three per public IP and signed-in 
 
 After the third result, a dismissible **$10 for 100 more runs** modal appears after the ripple. The hosted app offers email sign-in and live Stripe Checkout. Local file mode without Stripe retains a clearly labelled checkout placeholder. Viewing, history, and sharing remain accessible after the allowance is exhausted.
 
+For unlimited local testing, set `LOCAL_UNLIMITED_RUNS=true` in `.env.local` and restart the dev server. This only works with the loopback development server and local file backend; production, Vercel and Supabase mode ignore it. The page shows **Local dev · unlimited runs** and a **Preview payment modal** button that opens the existing offer without a generation or payment. Test runs do not consume the normal free or daily allowance; set the flag to `false` to restore the existing quota. The ledger and saved history are preserved. Moderation, input limits, pause, single-run concurrency and request replay still apply. Real Jev calls still cost money.
+
 Server-only controls: update `.env.local` and restart for local development, or update the Vercel environment and redeploy for hosting:
 
 - `GENERATION_PAUSED=true`: stop new generation; completed-request replay still works.

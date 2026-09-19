@@ -4,7 +4,7 @@ import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { allowance, reserve, startRun, finishRun } from "../src/lib/run-store";
-import { createGenerationHandlers } from "../src/lib/generation-api";
+import { createGenerationHandlers, localUnlimitedAllowed } from "../src/lib/generation-api";
 import { evaluateCrowd } from "../src/lib/jev";
 import { people } from "../src/lib/crowd";
 import { configuredDailyLimit } from "../src/lib/run-policy";
@@ -141,4 +141,45 @@ test("oversized streams stop reading at the byte ceiling without reserving a run
   const r = new Request("http://localhost/api/react", { method: "POST", headers: { origin: "http://localhost", "content-type": "application/json" }, body: stream, duplex: "half" } as RequestInit);
   assert.equal((await createGenerationHandlers({ path, environment: () => "development" }).POST(r)).status, 413);
   assert.ok(cancelled); assert.ok(pulled <= 4); assert.equal((await allowance("local-loopback", 100, path)).remaining, 3);
+});
+
+
+test("unlimited testing is an explicit local-development-only opt-in", () => {
+  const local = { NODE_ENV: "development", LOCAL_UNLIMITED_RUNS: "true" };
+  assert.equal(localUnlimitedAllowed(local), true);
+  for (const env of [{ ...local, NODE_ENV: "production" }, { ...local, NODE_ENV: "test" }, { ...local, VERCEL: "1" }, { ...local, APP_BACKEND: "supabase" }, { ...local, LOCAL_UNLIMITED_RUNS: "false" }, { NODE_ENV: "development" }]) {
+    assert.equal(localUnlimitedAllowed(env), false);
+  }
+});
+
+test("local unlimited runs bypass exhausted quotas without consuming normal allowance; replay, pause and validation remain", async t => {
+  const path = await fixture(t); let calls = 0, checks = 0;
+  const evaluate: typeof evaluateCrowd = (event, options) => evaluateCrowd(event, { ...options, fetcher: async (_url, init) => {
+    calls++; const body = JSON.parse(String(init?.body));
+    return Response.json({ answers: Object.fromEntries(Object.keys(body.questions).map(id => [id, { type: "choice", choice: "happy" }])) });
+  } });
+  const config = { path, environment: () => "development", moderate: async () => { checks++; }, apiKey: () => "test-key", evaluate };
+  const normal = createGenerationHandlers(config);
+  for (let i = 0; i < 3; i++) assert.equal((await normal.POST(request(`normal-${i}`))).status, 200);
+  const dev = createGenerationHandlers({ ...config, dailyLimit: () => 1, localUnlimited: () => true });
+  for (let i = 0; i < 5; i++) {
+    const response = await dev.POST(request(`dev-${i}`)); assert.equal(response.status, 200);
+    const a = (await response.json()).allowance;
+    assert.equal(a.localUnlimited, true); assert.equal(a.available, true); assert.equal(a.remaining, 0);
+  }
+  assert.equal(checks, 8); assert.equal(calls, 40);
+  assert.equal((await dev.POST(request("dev-0"))).status, 200); assert.equal(calls, 40);
+  assert.equal((await normal.POST(request("still-limited"))).status, 429);
+  assert.equal((await allowance("fresh", 4, path)).available, true); // Only three metered runs counted.
+  const status = await dev.status(new Request("http://localhost:3100/api/allowance"));
+  assert.equal((await status.json()).allowance.localUnlimited, true);
+  assert.equal((await dev.POST(request("bad", { event: "x".repeat(501) }))).status, 400);
+  assert.equal((await dev.POST(request("injected", { localUnlimited: true }))).status, 400);
+  const foreign = request("foreign"); foreign.headers.set("host", "example.com");
+  assert.equal((await dev.POST(foreign)).status, 403);
+  assert.equal((await createGenerationHandlers({ ...config, localUnlimited: () => true, environment: () => "production" }).POST(request("production"))).status, 503);
+  assert.equal((await createGenerationHandlers({ ...config, localUnlimited: () => true, paused: () => true }).POST(request("paused"))).status, 503);
+  await reserve("local-loopback", { requestId: "active-dev", event }, 1, false, path, Date.now(), true);
+  assert.equal((await dev.POST(request("parallel-dev"))).status, 409);
+  assert.equal(calls, 40);
 });

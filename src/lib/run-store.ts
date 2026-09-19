@@ -6,7 +6,7 @@ import { FREE_RUNS, type Allowance } from "./run-policy";
 
 export const RUNS_PATH = join(process.cwd(), ".local", "runs.json");
 const LEASE_MS = 60_000; // Provider deadline is 15 seconds; never re-run an expired ID.
-type Run = { owner: string; requestId: string; event: string; createdAt: number; status: "reserved" | "running" | "complete" | "failed"; charged: boolean; result?: CrowdResult };
+type Run = { owner: string; requestId: string; event: string; createdAt: number; status: "reserved" | "running" | "complete" | "failed"; charged: boolean; unmetered?: boolean; result?: CrowdResult };
 type Store = { version: 1; secret: string; runs: Run[] };
 export class RunError extends Error {
   constructor(readonly code: string, message: string, readonly status = 429) { super(message); }
@@ -22,7 +22,7 @@ async function readStore(path: string): Promise<Store> {
   if (!isRecord(value) || value.version !== 1 || typeof value.secret !== "string" || !/^[a-f0-9]{64}$/.test(value.secret) || !Array.isArray(value.runs)) throw new Error("Invalid run storage.");
   const ids = new Set<string>();
   for (const run of value.runs) {
-    if (!isRecord(run) || typeof run.owner !== "string" || !/^[a-f0-9]{64}$/.test(run.owner) || !Number.isSafeInteger(run.createdAt) || (run.createdAt as number) < 0 || typeof run.charged !== "boolean" || !["reserved", "running", "complete", "failed"].includes(String(run.status))) throw new Error("Invalid run storage.");
+    if (!isRecord(run) || typeof run.owner !== "string" || !/^[a-f0-9]{64}$/.test(run.owner) || !Number.isSafeInteger(run.createdAt) || (run.createdAt as number) < 0 || typeof run.charged !== "boolean" || (run.unmetered !== undefined && typeof run.unmetered !== "boolean") || !["reserved", "running", "complete", "failed"].includes(String(run.status))) throw new Error("Invalid run storage.");
     const { requestId, event } = parseSubmission({ requestId: run.requestId, event: run.event });
     const key = `${run.owner}:${requestId}`;
     if (ids.has(key) || (run.status === "reserved" && run.charged) || (["running", "complete"].includes(String(run.status)) && !run.charged)) throw new Error("Invalid run storage.");
@@ -57,37 +57,37 @@ function owner(store: Store, identity: string) { return createHmac("sha256", sto
 function expire(store: Store, now: number) {
   for (const run of store.runs) if (["reserved", "running"].includes(run.status) && now - run.createdAt >= LEASE_MS) run.status = "failed";
 }
-function counts(store: Store, identity: string, dailyLimit: number, now: number): Allowance {
+function counts(store: Store, identity: string, dailyLimit: number, now: number, localUnlimited = false): Allowance {
   const key = owner(store, identity);
-  const counted = store.runs.filter((r) => r.charged || r.status === "reserved");
+  const counted = store.runs.filter((r) => !r.unmetered && (r.charged || r.status === "reserved"));
   const remaining = Math.max(0, FREE_RUNS - counted.filter((r) => r.owner === key).length);
   const day = new Date(now).toISOString().slice(0, 10);
   const daily = counted.filter((r) => new Date(r.createdAt).toISOString().slice(0, 10) === day).length;
-  const reason = remaining === 0 ? "free_limit" : daily >= dailyLimit ? "daily_limit" : store.runs.some((r) => r.owner === key && ["reserved", "running"].includes(r.status)) ? "in_progress" : null;
-  return { remaining, limit: FREE_RUNS, available: reason === null, reason };
+  const reason = !localUnlimited && remaining === 0 ? "free_limit" : !localUnlimited && daily >= dailyLimit ? "daily_limit" : store.runs.some((r) => r.owner === key && ["reserved", "running"].includes(r.status)) ? "in_progress" : null;
+  return { remaining, limit: FREE_RUNS, available: reason === null, reason, ...(localUnlimited ? { localUnlimited: true } : {}) };
 }
 
-export async function allowance(identity: string, dailyLimit: number, path = RUNS_PATH, now = Date.now()) {
-  return update(path, (store) => { expire(store, now); return counts(store, identity, dailyLimit, now); });
+export async function allowance(identity: string, dailyLimit: number, path = RUNS_PATH, now = Date.now(), localUnlimited = false) {
+  return update(path, (store) => { expire(store, now); return counts(store, identity, dailyLimit, now, localUnlimited); });
 }
-export async function reserve(identity: string, submission: { requestId: string; event: string }, dailyLimit: number, paused: boolean, path = RUNS_PATH, now = Date.now()) {
+export async function reserve(identity: string, submission: { requestId: string; event: string }, dailyLimit: number, paused: boolean, path = RUNS_PATH, now = Date.now(), localUnlimited = false) {
   return update(path, (store) => {
     expire(store, now);
     const key = owner(store, identity);
     const previous = store.runs.find((r) => r.owner === key && r.requestId === submission.requestId);
     if (previous) {
       if (previous.event !== submission.event) throw new RunError("id_conflict", "That request ID belongs to another event.", 409);
-      if (previous.status === "complete") return { result: previous.result!, allowance: counts(store, identity, dailyLimit, now) };
+      if (previous.status === "complete") return { result: previous.result!, allowance: counts(store, identity, dailyLimit, now, localUnlimited) };
       if (previous.status === "failed") throw new RunError("finished_failed", previous.charged ? "That run didn’t finish. It used one run because generation had started. A new attempt uses another run." : "That run stopped before generation. No run was used. You can start a new attempt.", 409);
       throw new RunError("in_progress", "This run is still finishing. Check again shortly; it won’t start another run.", 409);
     }
     if (paused) throw new RunError("paused", "New reactions are paused for now. Your saved crowds and sharing are still available.", 503);
-    const available = counts(store, identity, dailyLimit, now);
+    const available = counts(store, identity, dailyLimit, now, localUnlimited);
     if (available.reason === "free_limit") throw new RunError("free_limit", "You’ve used your three free runs.");
     if (available.reason === "daily_limit") throw new RunError("daily_limit", "Today’s generation limit has been reached. Try again after midnight UTC.");
     if (available.reason === "in_progress") throw new RunError("busy", "Another crowd is reacting on this connection. Wait for it to finish.", 409);
-    store.runs.push({ ...submission, owner: key, createdAt: now, status: "reserved", charged: false });
-    return { result: null, allowance: counts(store, identity, dailyLimit, now) };
+    store.runs.push({ ...submission, owner: key, createdAt: now, status: "reserved", charged: false, ...(localUnlimited ? { unmetered: true } : {}) });
+    return { result: null, allowance: counts(store, identity, dailyLimit, now, localUnlimited) };
   });
 }
 export async function startRun(identity: string, requestId: string, path = RUNS_PATH, now = Date.now()) {

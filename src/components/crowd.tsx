@@ -146,7 +146,7 @@ export default function Crowd() {
   async function submit(event: string, retryId?: string) {
     event = event.trim();
     if (!account.ready || inFlight.current || !event || Array.from(event).length > MAX_EVENT_LENGTH) return;
-    if (!retryId && allowance?.remaining === 0 && !allowance.paidRemaining) { if (account.enabled) account.open(); else limitDialog.current?.showModal(); return; }
+    if (!retryId && allowance?.remaining === 0 && !allowance.localUnlimited && !allowance.paidRemaining) { if (account.enabled) account.open(); else limitDialog.current?.showModal(); return; }
     inFlight.current = true;
     setPending(event);
     setFailure(null);
@@ -170,7 +170,7 @@ export default function Crowd() {
       setPreviousResult(result);
       setResult(nextResult);
       setRestored(false);
-      if (a?.remaining === 0 && !a.paidRemaining) setLastFreeResult(requestId);
+      if (a?.remaining === 0 && !a.localUnlimited && !a.paidRemaining) setLastFreeResult(requestId);
       // The server knows which identity owned this request, even if sign-in
       // completed while the request was in flight.
       if (account.user || (isRecord(data) && data.historyScope === "account")) {
@@ -248,12 +248,13 @@ export default function Crowd() {
           </div>
         </form>
         <div className="run-allowance">{allowanceError ? "Run availability couldn’t be checked. The server will verify it before generating." : allowance ? <>
-          <span>{allowance.remaining} of 3 free runs left</span>
+          <span>{allowance.localUnlimited ? "Local dev · unlimited runs" : `${allowance.remaining} of 3 free runs left`}</span>
           {!!allowance.paidRemaining && <span> · {allowance.paidRemaining} paid runs left</span>}
           {allowance.reason === "paused" && <span> · New reactions are paused.</span>}
           {allowance.reason === "daily_limit" && <span> · Today’s generation limit has been reached.</span>}
-          {allowance.remaining === 0 && <button type="button" onClick={() => account.enabled ? account.open() : limitDialog.current?.showModal()}>More runs</button>}
-          <small>{account.enabled ? "Three free runs per connection. Sign-in doesn’t reset the allowance." : "Local preview · browsers on this Mac share this allowance."}</small>
+          {!allowance.localUnlimited && allowance.remaining === 0 && <button type="button" onClick={() => account.enabled ? account.open() : limitDialog.current?.showModal()}>More runs</button>}
+          {allowance.localUnlimited && <button type="button" onClick={() => limitDialog.current?.showModal()}>Preview payment modal</button>}
+          <small>{allowance.localUnlimited ? "Local testing only · normal Jev API costs still apply." : account.enabled ? "Three free runs per connection. Sign-in doesn’t reset the allowance." : "Local preview · browsers on this Mac share this allowance."}</small>
         </> : "Checking free runs…"}</div>
         <div className="examples"><span>Or try</span>{examples.map((example) => <button key={example.label} type="button" onClick={() => { setDraft(example.event); textArea.current?.focus(); }}>{example.label}<span aria-hidden="true"> +</span></button>)}</div>
       </section>
