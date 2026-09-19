@@ -1,6 +1,8 @@
 import { isRecord, parseCrowdResult, parseSavedEvent, type CrowdResult } from "./crowd";
+import { scoreCrowd } from "./impact";
 
 export const CLAP_LIMIT = 50;
+export type LeaderboardRanking = "claps" | "impact";
 export type GalleryEntry = { id: string; publishedAt: string; result: CrowdResult; claps: number; yourClaps: number };
 
 export function parseGallery(value: unknown): GalleryEntry[] {
@@ -19,6 +21,9 @@ export function parseGallery(value: unknown): GalleryEntry[] {
   });
 }
 
-export function rankGallery(entries: GalleryEntry[]) {
-  return [...entries].sort((a, b) => b.claps - a.claps || a.publishedAt.localeCompare(b.publishedAt) || a.id.localeCompare(b.id)).slice(0, 20);
+export function rankGallery(entries: GalleryEntry[], ranking: LeaderboardRanking = "claps") {
+  // Score once per crowd, and keep the two metrics independent, including ties.
+  return entries.map((entry) => ({ entry, value: ranking === "impact" ? scoreCrowd(entry.result).score : entry.claps }))
+    .sort((a, b) => b.value - a.value || Date.parse(a.entry.publishedAt) - Date.parse(b.entry.publishedAt) || a.entry.id.localeCompare(b.entry.id))
+    .slice(0, 20).map(({ entry }) => entry);
 }

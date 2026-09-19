@@ -90,6 +90,7 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Use the authorized ranked browsing flow and applause; start from the curated Gallery rather than public submissions. Public account rules remain deferred.
 - [ ] Store explicitly published, validated full results in Supabase with stable entry IDs; never automatically publish private history.
 - [x] Build Leaderboard button above the grid, opening rank #1 with Previous/Next and Back to my crowd; preserve saved reactions and stable browsing order without Jev calls.
+- [x] Add Most applauded (default) and Biggest reactions rankings over curated Gallery entries, separate metrics and deterministic ties, #1 on view change, and URLs preserving view/entry through refresh and Back.
 - [x] Add prominent applause below the crowd, total claps, and personal `n / 50` progress.
 - [x] Persist local counts with atomic updates and retry deduplication; all loopback browsers share one 50-clap allowance per entry.
 - [ ] Enforce 50 lifetime votes per IP per reaction set, with atomic updates, retry deduplication, and a compatible request throttle.
@@ -124,7 +125,7 @@ Next public-launch work remains M6 and Supabase-backed publication/voting. Miles
 - [x] Calculate 0–100 scores from exact completed crowds, including older History/Gallery entries.
 - [x] Show strong/quiet counts, five-tier distribution, and a transparent contribution breakdown.
 - [x] Include score/version in shared images and intensity in person cards.
-- [x] Preserve original saved results, allowances, and clap-based ranking; no AI calls.
+- [x] Preserve original saved results, allowances, and default clap-based ranking; offer impact as a separate ranking with no AI calls.
 - [x] Document all weights and first-pass scores for the actual saved crowds.
 - [ ] Lance's hands-on calibration of the initial weights and display.
 

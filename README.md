@@ -75,7 +75,7 @@ The shared-glossary experiment is preserved but off by default. To try it again,
 
 ## Gallery, Leaderboard, and claps
 
-The top navigation opens Play, Gallery, Leaderboard, and About. Play stays mounted so exploring the collection preserves the current draft and crowd. Gallery cards show previews of the exact saved reactions in editorial order. Leaderboard opens at #1 and offers Previous/Next (or a swipe across the event on mobile) through up to 20 entries. Rankings stay stable while browsing; **Refresh ranking** updates the order.
+The top navigation opens Play, Gallery, Leaderboard, and About. Play stays mounted so exploring the collection preserves the current draft and crowd. Gallery cards show previews of the exact saved reactions in editorial order. Leaderboard defaults to **👏 Most applauded** (claps); **⚡ Biggest reactions** sorts by the displayed Crowd Impact score. Both rank only curated Gallery entries, show both metrics, and open at #1 with Previous/Next (or a swipe across the event on mobile) through up to 20 entries. Ties use earlier publication, then stable entry ID, without blending metrics. Rankings stay stable while clapping; changing views recalculates the order and opens #1. **Refresh ranking** fetches current counts and opens #1 in the selected view. URL parameters preserve the ranking and entry through reload and browser Back.
 
 Each saved crowd includes person cards, grouping, image export, and a prominent 👏 control below the grid. Every tap gives one clap, up to 50 per entry. Gallery and Leaderboard share the allowance. Counts persist in `.local/gallery.json` on this Mac, including across browser refreshes and server restarts. All local browsers share one allowance; this is explicitly labelled in the UI. Public trusted-IP/account enforcement is deferred until the hosted backend exists. Saved replay and claps make no Jev calls.
 
@@ -111,7 +111,7 @@ The ledger uses the same atomic file/lock pattern as Gallery. Keep it private an
 
 ## Crowd Impact
 
-**Crowd Impact v1** is implemented locally: an intensity from 0–4 for each reaction meaning, summed across the 100 people, divided by 4, and rounded to 0–100. It automatically scores past and new crowds in Play, History, Gallery/Leaderboard viewers, and shared PNGs. Open **How is this scored?** for the complete breakdown of the current crowd. Fixed weights live in `src/data/impact-weights.json`; [the scoring notes](docs/SCORING.md) document all 100 weights and baseline saved scores. Revisions can rescore old crowds without new Jev calls or changes to saved data. Claps still determine Leaderboard rank.
+**Crowd Impact v1** is implemented locally: an intensity from 0–4 for each reaction meaning, summed across the 100 people, divided by 4, and rounded to 0–100. It automatically scores past and new crowds in Play, History, Gallery/Leaderboard viewers, and shared PNGs. Open **How is this scored?** for the complete breakdown of the current crowd. Fixed weights live in `src/data/impact-weights.json`; [the scoring notes](docs/SCORING.md) document all 100 weights and baseline saved scores. Revisions can rescore old crowds without new Jev calls or changes to saved data. The Leaderboard keeps applause and impact as separate rankings.
 
 ## Planned next milestone
 

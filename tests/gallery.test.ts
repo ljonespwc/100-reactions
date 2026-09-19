@@ -57,8 +57,25 @@ test("curation keeps editorial order, hiding/republication keeps votes, and corr
 test("ranking has deterministic ties and a twenty-entry limit; malformed counters/results are rejected", () => {
   const entries = Array.from({ length: 24 }, (_, i) => ({ id: "entry-" + String(i).padStart(2, "0"), result: crowd("entry-" + String(i).padStart(2, "0")), publishedAt: "2026-09-18T00:00:00Z", claps: 0, yourClaps: 0 }));
   assert.deepEqual(rankGallery([...entries].reverse()).map((e) => e.id), entries.slice(0, 20).map((e) => e.id));
+  assert.deepEqual(rankGallery([...entries].reverse(), "impact").map((e) => e.id), entries.slice(0, 20).map((e) => e.id));
   assert.throws(() => parseGallery({ entries: [{ ...entries[0], yourClaps: 51 }] }));
   assert.throws(() => parseGallery({ entries: [{ ...entries[0], result: { ...entries[0].result, reactions: [] } }] }));
+});
+
+test("claps and displayed impact rank independently without changing editorial order or saved results", () => {
+  const entries = ["quiet", "popular", "intense"].map((id, i) => ({
+    id, publishedAt: `2026-09-18T0${i}:00:00Z`, claps: i === 1 ? 100 : 0, yourClaps: 0,
+    result: { ...crowd(id), reactions: people.map((p) => ({ personId: p.id, reactionId: ["neutral", "happy", "heartbroken"][i] })) },
+  }));
+  const original = structuredClone(entries);
+  assert.deepEqual(rankGallery(entries).map((e) => e.id), ["popular", "quiet", "intense"]);
+  assert.deepEqual(rankGallery(entries, "impact").map((e) => e.id), ["intense", "popular", "quiet"]);
+  // A single mild reaction rounds to the same displayed score as a quiet crowd.
+  entries[2].result.reactions = people.map((p, i) => ({ personId: p.id, reactionId: i === 0 ? "watching" : "neutral" }));
+  entries[2].claps = 200;
+  assert.deepEqual(rankGallery(entries, "impact").map((e) => e.id), ["popular", "quiet", "intense"]);
+  entries[2] = original[2];
+  assert.deepEqual(entries, original);
 });
 
 test("gallery endpoint rejects deployed, foreign-origin, invalid and oversized writes before storage access", async () => {

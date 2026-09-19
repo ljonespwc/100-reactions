@@ -79,6 +79,54 @@ test("rapid claps stop at fifty, persist across routes and reload, and ranks sta
   await expect(page.locator(".clap-allowance")).toHaveText("0 / 50 claps given");
 });
 
+test("Leaderboard views reorder saved crowds, preserve URLs and applause, and leave Gallery editorial", async ({ page }, testInfo) => {
+  const state = await mockCollection(page); let jevCalls = 0;
+  await page.route("**/api/react", route => { jevCalls++; return route.abort(); });
+  state.entries.forEach((entry, i) => {
+    entry.result.reactions = people.map(p => ({ personId: p.id, reactionId: ["neutral", "happy", "heartbroken"][i] }));
+  });
+  const originalResults = structuredClone(state.entries.map(entry => entry.result));
+  await page.goto("/leaderboard");
+  const applause = page.getByRole("button", { name: "Most applauded", exact: true });
+  const impact = page.getByRole("button", { name: "Biggest reactions", exact: true });
+  await expect(applause).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".entry-hero h1")).toHaveText(state.entries[1].result.event);
+  await expect(page.locator(".entry-meta")).toContainText("4 claps");
+  await expect(page.locator(".entry-meta")).toContainText("Crowd Impact 50 / 100");
+  await impact.focus(); await page.keyboard.press("Enter");
+  await expect(impact).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".rank-position")).toHaveText("#1 of 3");
+  await expect(page.locator(".entry-hero h1")).toHaveText(state.entries[2].result.event);
+  await expect(page.locator(".entry-meta")).toContainText("0 claps");
+  await expect(page.locator(".entry-meta")).toContainText("Crowd Impact 100 / 100");
+  await page.screenshot({ path: `work/leaderboard-impact-${testInfo.project.name}.png` });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Give a clap" }).click();
+  await expect(page.locator(".clap-allowance")).toHaveText("1 / 50 claps given");
+  await page.getByRole("button", { name: "Next crowd", exact: true }).first().click();
+  await expect(page).toHaveURL(/sort=impact&entry=saved-1/);
+  await expect(page.locator(".rank-position")).toHaveText("#2 of 3");
+  await page.reload();
+  await expect(impact).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".entry-hero h1")).toHaveText(state.entries[1].result.event);
+  await applause.click();
+  await expect(page.locator(".rank-position")).toHaveText("#1 of 3");
+  await expect(page.locator(".entry-hero h1")).toHaveText(state.entries[1].result.event);
+  await page.goBack();
+  await expect(impact).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".rank-position")).toHaveText("#2 of 3");
+  await page.getByRole("button", { name: "Refresh ranking" }).click();
+  await expect(page).toHaveURL(/\/leaderboard\?sort=impact$/);
+  await expect(page.locator(".entry-hero h1")).toHaveText(state.entries[2].result.event);
+  await expect(page.locator(".clap-allowance")).toHaveText("1 / 50 claps given");
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Gallery", exact: true }).click();
+  await expect(page.locator(".gallery-card h2")).toHaveText(state.entries.map(entry => entry.result.event));
+  await page.locator(".gallery-card").last().click();
+  await expect(page.locator(".clap-allowance")).toHaveText("1 / 50 claps given");
+  expect(state.entries.map(entry => entry.result)).toEqual(originalResults);
+  expect(jevCalls).toBe(0);
+});
+
 test("uncertain clap delivery retries the same action without another vote; loading errors recover", async ({ page }) => {
   const state = await mockCollection(page, { failVoteOnce: true, failLoadOnce: true });
   await page.goto("/gallery"); await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible(); state.recoverLoad(); await page.getByRole("button", { name: "Try again", exact: true }).click();
