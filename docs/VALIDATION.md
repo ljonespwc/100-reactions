@@ -201,3 +201,5 @@ Applied migration 202609190003_shares after dry-run: immutable snapshots in app_
 - Hosted deployment checks are recorded separately in HOSTED-ROLLOUT.md. Lance requested a separate security audit/code review after this feature set; it has not been represented as completed here.
 
 - Additional desktop/mobile moderation and owner-review UI checks passed (4 tests). Paid-account fixture retained all 100 credits after rejection; remote cleanup read-back showed zero fixture shares, grants, users or pending reports. Total relevant browser checks: 20 passed.
+
+- Production `d21f18e` acceptance passed: abusive share blocked (422), uploaded-image field rejected (400), approved public PNG generated on Vercel, report persisted, anonymous admin access denied (403), disabled share and image unavailable (404), and exact-event republication rejected (410). Temporary fixture cleaned up; no Jev/payment/email calls. Hosted PNG visually checked.

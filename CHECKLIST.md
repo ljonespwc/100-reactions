@@ -147,5 +147,5 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Anonymous report modal, bounded inputs, report deduplication and hosted throttles.
 - [x] Owner-only pending reports, dismissal and share disabling; exact copies cannot republish.
 - [x] Unit, desktop/mobile and real Supabase session/access/removal checks; no paid Jev test needed.
-- [ ] Production deployment acceptance for M11.
+- [x] Production deployment acceptance for M11: moderation, canonical PNG, reports, access denial, removal and republication checks passed.
 - [ ] Separate security audit and code review requested after this feature set.
