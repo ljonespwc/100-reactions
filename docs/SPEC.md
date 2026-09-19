@@ -1,8 +1,8 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 1.7\
+Version: 1.8\
 Date: September 18, 2026\
-Status: Canonical product specification; all four views, browser history, Desktop backup, and image sharing implemented locally. Accounts, launch safeguards, Top 20 voting, outreach, and footer credits are planned in sections 16–18. See CHECKLIST.md for current validation and acceptance.\
+Status: Canonical product specification; all four views, browser history, Desktop backup, image sharing, and footer credits implemented locally. Accounts, launch safeguards, Leaderboard voting, and outreach are planned in sections 16–18. See CHECKLIST.md for current validation and acceptance.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
 Model: **Jev**, from TypeSafe AI.
 
@@ -641,13 +641,13 @@ Recorded September 18, 2026 at Lance's request. **Planning only:** do not implem
 - Verify 500-character boundaries, Unicode, oversized bodies, and continued viewing/sharing of previously saved 1,000-character events.
 - Verify throttling for email sends and code guesses, trusted IP handling, account isolation, server-only secrets, and the pause switch. Use bounded authorized live email/provider checks only after the implementation is requested.
 
-## 17. Planned Top 20 reaction board and voting
+## 17. Planned Leaderboard and voting
 
 Added September 18, 2026 at Lance's request. **Planning only:** no leaderboard, public storage, voting endpoint, or deployment is implemented by this update. This adds public reaction-set storage to the future Supabase scope; it does not change today's private browser history.
 
-- Starting design: a **Top 20** board ranked by total thumbs-up votes, highest first. Break ties by earlier publication, then stable entry ID. All-time ranking initially, with no weekly resets. Top 20 and thumbs-up only are proposed defaults from Lance's brief; thumbs-down is deferred.
-- Add a Top 20 navigation/menu entry, not a sidebar. Each row shows rank, event, emoji preview, and total votes. Fewer than 20 entries is a normal state.
-- Clicking an entry opens its full event and **exact saved 100 labelled reactions**, with existing person cards/grouping and an easy return to the board. Do not rerun Jev. Preserve the visitor's own draft and crowd when returning.
+- Name the feature **Leaderboard**, allowing the entry count to grow. Start with the top 20 saved crowds ranked by total votes. Break ties by earlier publication, then stable entry ID. All-time ranking initially, with no weekly resets. Thumbs-up remains the existing voting default; applause (👏) is a proposed alternative because repeated claps suit the 50-vote mechanic. Confirm the presentation before implementation; thumbs-down is deferred.
+- Proposed browsing flow: a prominent **Leaderboard** button above the grid, alongside History. Entering loads **#1** into the main crowd area. Show **Previous / #1 of 20 / Next** with left/right arrows above the event and grid; mobile swipe can supplement the buttons. Disable Previous at #1 and Next at the last entry. Fewer than 20 entries and an empty board are normal states.
+- Each entry shows its event and **exact saved 100 labelled reactions**, with existing person cards/grouping. **Back to my crowd** restores the visitor's draft and crowd. Keep the event/rank navigator in view when switching entries. Do not rerun Jev. Keep ranking order stable while browsing even as votes change totals; refresh ranking on re-entry or explicit refresh.
 - Beneath the full crowd, prominently show a **thumbs-up button**, total votes, and **“12 / 50 votes given”** progress. Each deliberate click or keyboard activation adds one vote. Repeated taps express enthusiasm. At 50, disable voting for that entry and show **“All 50 votes used here.”** Label totals as votes, not unique voters.
 - Interpret the maximum as **50 votes per IP per published reaction set**, over that entry's lifetime. This is not a shared pool across the board. The same IP can give another entry its own 50 votes. Refreshing, changing browser or email, and returning later do not refill it. Voting and viewing consume no generation allowance and make no Jev calls.
 - Enforce the allowance server-side using the stable entry ID and a keyed hash of the trusted, normalized IP, following section 16. Signed-in accounts also have a per-account/per-entry ceiling. Do not treat an IP as an account identity. Shared-network and IP-change limitations apply here too.
@@ -659,7 +659,7 @@ Added September 18, 2026 at Lance's request. **Planning only:** no leaderboard, 
 
 ## 18. Planned launch outreach and footer credits
 
-Recorded September 18, 2026. **Planning only:** prepare ideas and implementation notes; do not send DMs, mention anyone publicly, run paid generations, publish boards, or change the app as part of this update.
+Recorded September 18, 2026. Outreach remains **planning only**: do not send DMs, mention anyone publicly, run paid generations, or publish boards. The footer badges were subsequently authorized and implemented locally; see VALIDATION.md.
 
 ### Personal reaction boards as the introduction
 
@@ -681,7 +681,7 @@ Outreach preparation, when requested: one short personal introduction, why their
 
 ### Footer credit badges
 
-- Add two small linked text badges at the bottom of the page: **“Inspired by Pieter Levels”** → `https://levels.io/` and **“Powered by Jev · TypeSafe”** → `https://typesafe.ai/`.
+- Implemented locally: two small linked text badges at the bottom of the page: **“Inspired by Pieter Levels”** → `https://levels.io/` and **“Powered by Jev · TypeSafe”** → `https://typesafe.ai/`.
 - Use the current page's understated typography, spacing, and rounded borders. Put them alongside or just below the existing fictional-crowd note; wrap or stack neatly on mobile and retain readable contrast, touch targets, and visible keyboard focus.
 - These express Lance's inspiration and the actual model powering the app. Keep the wording as credits, without implying a partnership or endorsement. Plain text badges are sufficient; no logo assets, tracking scripts, or additional dependencies are needed.
 - Scope is the page footer. Adding credits to exported images can be considered separately; do not automatically expand the export design.

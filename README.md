@@ -77,9 +77,9 @@ The shared-glossary experiment is preserved but off by default. To try it again,
 
 Email-only accounts with six-digit codes inspired by Trolley, three free runs per IP, and launch safeguards are documented in [spec section 16](docs/SPEC.md#16-planned-accounts-free-run-allowance-and-launch-safeguards). Proposed defaults include 500-character events and a 100-run site-wide daily backstop. These are plans only: current local behaviour is unchanged, Supabase is not provisioned, and access after the free allowance still needs a product decision.
 
-A [Top 20 reaction board](docs/SPEC.md#17-planned-top-20-reaction-board-and-voting) is also planned: open an entry to replay its exact saved crowd, then give it up to 50 thumbs-up votes per IP per entry. Ranking, public opt-in storage, and server-enforced voting are future work; browsing and voting will not call Jev.
+A [Leaderboard](docs/SPEC.md#17-planned-leaderboard-and-voting) is also planned: open rank #1 in the main grid, browse with Previous/Next, and give each entry up to 50 votes per IP. Thumbs-up versus applause remains a design choice. Ranking, public opt-in storage, and server-enforced voting are future work; browsing and voting will not call Jev.
 
-[Marketing and footer credits](docs/SPEC.md#18-planned-launch-outreach-and-footer-credits) are planned too: recipient-specific hypothetical reaction boards for Pieter Levels, TypeSafe, and a small suggested shortlist, plus linked inspiration/model badges. These are notes only; no outreach has been sent and no footer changes are implemented.
+[Marketing and footer credits](docs/SPEC.md#18-planned-launch-outreach-and-footer-credits) include recipient-specific hypothetical reaction boards for Pieter Levels, TypeSafe, and a small suggested shortlist. The linked footer badges are implemented locally; outreach remains notes only and no messages have been sent.
 
 ## Deployment boundary
 

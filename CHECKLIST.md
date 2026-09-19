@@ -80,11 +80,11 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [ ] Run section 16 acceptance checks for account flow, quota races/bypasses, failures, input limits, isolation, and cost controls.
 - [ ] Lance's hands-on acceptance before public launch. Cross-browser history and payments remain separate scope.
 
-## Planned M7 — Top 20 reaction board and voting (not authorized to build yet)
+## Planned M7 — Leaderboard and voting (not authorized to build yet)
 
-- [ ] Confirm Top 20/thumbs-up-only defaults, publication opt-in/account rules, and simple inappropriate-entry removal.
+- [ ] Confirm ranked browsing flow, thumbs-up versus applause, publication opt-in/account rules, and simple inappropriate-entry removal.
 - [ ] Store explicitly published, validated full results in Supabase with stable entry IDs; never automatically publish private history.
-- [ ] Build ranked board with event/emoji previews and exact saved-crowd viewing; no Jev calls for replay.
+- [ ] Build Leaderboard button above the grid, opening rank #1 with Previous/Next and Back to my crowd; preserve saved reactions and stable browsing order without Jev calls.
 - [ ] Add prominent thumbs-up voting below the crowd, total votes, and personal `n / 50` progress.
 - [ ] Enforce 50 lifetime votes per IP per reaction set, with atomic updates, retry deduplication, and a compatible request throttle.
 - [ ] Preserve votes across browser/email changes and enforce signed-in account ceilings; document shared-IP limitations.
@@ -93,7 +93,7 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 
 ## Planned M8 — Footer credits and personal launch outreach
 
-- [ ] Add linked footer badges: Inspired by Pieter Levels; Powered by Jev · TypeSafe. Verify mobile/keyboard layout and destinations.
+- [x] Add linked footer badges: Inspired by Pieter Levels; Powered by Jev · TypeSafe. Verify mobile/keyboard layout and destinations.
 - [ ] Review the section 18 shortlist, starting with Pieter Levels and TypeSafe; pick from two hypothetical event ideas per recipient.
 - [ ] When authorized, generate and inspect real boards, preserve “What if” wording, and export one selected image per recipient.
 - [ ] Prepare short individual DM/X drafts and verify current recipient handles and any public demo links.

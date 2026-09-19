@@ -107,3 +107,9 @@ Checks passed: lint, types, 19 unit/integration tests, 30 mocked desktop/mobile 
 Rendered desktop/mobile person cards and exported PNGs were visually inspected; the image text wrapping was corrected during that review. The real Codex in-app browser retained all four saved crowds. Reopening the saved park campaign, selecting Environmental activist, advancing to Farmer, grouping its 100 reactions, and preparing its full image preview worked. The browser was left on that saved crowd in people order. Actual operating-system share-sheet delivery was not exercised; its availability depends on browser/device support, and PNG download is the fallback.
 
 The canonical spec and checklist now reflect the implemented scope. Lance's hands-on acceptance of these new features is still pending. No public deployment was made.
+
+## Footer credits — September 18, 2026
+
+Added the authorized linked badges, Inspired by Pieter Levels and Powered by Jev · TypeSafe, beside the existing footer copy. Links open their official sites in a separate tab, with explicit keyboard focus styling and 44px touch targets. Desktop rendering and keyboard focus were inspected in the local browser; at 390px width both links fit within the page without horizontal overflow. The temporary viewport override was reset. Existing saved crowd state remained intact.
+
+Lint, types, 19 unit/integration tests, 10 existing desktop/mobile crowd browser checks, and production build passed. No paid calls or deployment. The spec also records the proposed Leaderboard name and rank-by-rank browsing flow; leaderboard implementation remains pending discussion.

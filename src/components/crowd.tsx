@@ -169,7 +169,13 @@ export default function Crowd() {
         {failure && <div className="error" role="alert"><div><strong>{failure.message}</strong><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event)}>Try this event again</button></div>}
         {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : restored ? "FROM HISTORY" : "REACTING TO"}</span><p>“{result.event}”</p><ShareReaction result={result} mode={mode} pending={!!pending} /></div>}
       </CrowdExplorer>
-      <footer><span>Same world. Different points of view.</span><span>A fictional crowd, imagined with AI. Not a poll.</span></footer>
+      <footer>
+        <div className="footer-copy"><span>Same world. Different points of view.</span><span>A fictional crowd, imagined with AI. Not a poll.</span></div>
+        <nav className="footer-credits" aria-label="Inspiration and technology">
+          <a href="https://levels.io/" target="_blank" rel="noopener noreferrer">Inspired by Pieter Levels</a>
+          <a href="https://typesafe.ai/" target="_blank" rel="noopener noreferrer">Powered by Jev · TypeSafe</a>
+        </nav>
+      </footer>
     </main>
   );
 }
