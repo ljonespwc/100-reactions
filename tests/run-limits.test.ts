@@ -1,0 +1,119 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { allowance, reserve, startRun, finishRun } from "../src/lib/run-store";
+import { createGenerationHandlers } from "../src/lib/generation-api";
+import { evaluateCrowd } from "../src/lib/jev";
+import { people } from "../src/lib/crowd";
+
+const event = "Everyone gets a three-day weekend.";
+const result = (requestId: string) => ({ requestId, event, reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })) });
+async function fixture(t: test.TestContext) { const dir = await mkdtemp(join(tmpdir(), "reaction-limits-")); t.after(() => rm(dir, { recursive: true, force: true })); return join(dir, "runs.json"); }
+const request = (id: string, changes: Record<string, unknown> = {}) => new Request("http://localhost:3100/api/react", { method: "POST", headers: { host: "127.0.0.1:3100", origin: "http://127.0.0.1:3100", "content-type": "application/json" }, body: JSON.stringify({ requestId: id, event, ...changes }) });
+
+test("atomic reservations cap lifetime and daily runs; retries replay and identities stay isolated", async t => {
+  const path = await fixture(t), now = Date.parse("2026-09-18T23:59:00Z");
+  for (let i = 0; i < 2; i++) { await reserve("one", { requestId: `run-${i}`, event }, 100, false, path, now); await startRun("one", `run-${i}`, path, now); await finishRun("one", `run-${i}`, result(`run-${i}`), path); }
+  const race = await Promise.allSettled([reserve("one", { requestId: "last-a", event }, 100, false, path, now), reserve("one", { requestId: "last-b", event }, 100, false, path, now)]);
+  assert.equal(race.filter(r => r.status === "fulfilled").length, 1);
+  assert.equal((await allowance("one", 100, path, now)).remaining, 0);
+  assert.equal((await allowance("two", 100, path, now)).remaining, 3);
+  const replay = await reserve("one", { requestId: "run-0", event }, 100, true, path, now);
+  assert.deepEqual(replay.result, result("run-0"));
+  await assert.rejects(reserve("one", { requestId: "run-0", event: "Different" }, 100, false, path, now), /another event/);
+  await assert.rejects(reserve("two", { requestId: "daily", event }, 3, false, path, now), /Today/);
+  // New UTC day resets only the global cap; consumed lifetime runs persist.
+  await reserve("two", { requestId: "tomorrow", event }, 3, false, path, now + 86400000);
+  assert.equal((await allowance("one", 100, path, now + 86400000)).remaining, 1); // expired unstarted final reservation released
+  const raw = await readFile(path, "utf8"); assert.ok(!raw.includes('"owner":"one"'));
+});
+
+test("pre-provider failures release slots; started/expired runs retain them; corrupt stores fail closed", async t => {
+  const path = await fixture(t), now = Date.now();
+  await reserve("one", { requestId: "unstarted", event }, 100, false, path, now);
+  await finishRun("one", "unstarted", null, path);
+  assert.equal((await allowance("one", 100, path, now)).remaining, 3);
+  await reserve("one", { requestId: "started", event }, 100, false, path, now);
+  await startRun("one", "started", path, now);
+  await assert.rejects(reserve("one", { requestId: "parallel", event }, 100, false, path, now), /Another crowd/);
+  assert.equal((await allowance("one", 100, path, now + 61000)).remaining, 2);
+  await assert.rejects(reserve("one", { requestId: "started", event }, 100, false, path, now + 61000), /used one run/);
+  await assert.rejects(reserve("one", { requestId: "paused", event }, 100, true, path, now), /paused/);
+  await writeFile(path, "broken");
+  await assert.rejects(reserve("one", { requestId: "broken", event }, 100, false, path));
+  assert.equal(await readFile(path, "utf8"), "broken");
+});
+
+test("HTTP pipeline meters three real-shaped evaluations and zero calls for fourth/replay/invalid input", async t => {
+  const path = await fixture(t); let calls = 0;
+  const evaluate: typeof evaluateCrowd = (event, options) => evaluateCrowd(event, { ...options, fetcher: async (_url, init) => {
+    calls++; const body = JSON.parse(String(init?.body));
+    return Response.json({ answers: Object.fromEntries(Object.keys(body.questions).map(id => [id, { type: "choice", choice: "happy" }])) });
+  } });
+  const config = { path, environment: () => "development", apiKey: () => "test-key", evaluate };
+  const { POST } = createGenerationHandlers(config);
+  for (let i = 0; i < 3; i++) { const response = await POST(request(`http-${i}`)); assert.equal(response.status, 200); assert.equal((await response.json()).allowance.remaining, 2 - i); }
+  assert.equal(calls, 15);
+  assert.equal((await createGenerationHandlers(config).POST(request("fourth", { email: "different@example.com" }))).status, 400);
+  const blocked = await createGenerationHandlers(config).POST(request("fourth")); assert.equal(blocked.status, 429); assert.equal((await blocked.json()).code, "free_limit");
+  assert.equal((await POST(request("http-0"))).status, 200); assert.equal(calls, 15);
+  for (const changes of [{ event: "😀".repeat(501) }, { model: "anything" }, { event: " " }]) assert.equal((await POST(request("invalid", changes))).status, 400);
+  const large = request("large", { event: "x".repeat(10000) }); assert.equal((await POST(large)).status, 413);
+  assert.equal((await POST(new Request("http://localhost:3100/api/react", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }))).status, 403);
+  assert.equal(calls, 15);
+});
+
+test("production, pause, missing key and corrupt ledger admit no paid work", async t => {
+  const path = await fixture(t); let calls = 0;
+  const evaluate: typeof evaluateCrowd = (event, options) => evaluateCrowd(event, { ...options, fetcher: async () => { calls++; throw new Error("must not run"); } });
+  const base = { path, environment: () => "development", apiKey: () => "", evaluate };
+  assert.equal((await createGenerationHandlers({ ...base, environment: () => "production" }).POST(request("production"))).status, 503);
+  assert.equal((await createGenerationHandlers({ ...base, paused: () => true }).POST(request("paused"))).status, 503);
+  const missing = await createGenerationHandlers(base).POST(request("missing")); assert.equal(missing.status, 503); assert.equal((await missing.json()).allowance.remaining, 3);
+  await writeFile(path, "corrupt");
+  assert.equal((await createGenerationHandlers({ ...base, apiKey: () => "key" }).POST(request("corrupt"))).status, 503);
+  assert.equal(calls, 0); assert.equal(await readFile(path, "utf8"), "corrupt");
+});
+
+test("one durable provider-start callback covers concurrent batches and retries", async () => {
+  let starts = 0, calls = 0;
+  await evaluateCrowd(event, { apiKey: "test", onProviderStart: async () => { starts++; }, fetcher: async (_url, init) => {
+    assert.equal(starts, 1); calls++;
+    if (calls === 1) return new Response(null, { status: 429, headers: { "retry-after": "0" } });
+    const body = JSON.parse(String(init?.body)); return Response.json({ answers: Object.fromEntries(Object.keys(body.questions).map(id => [id, { type: "choice", choice: "happy" }])) });
+  } });
+  assert.equal(starts, 1); assert.equal(calls, 6);
+});
+
+test("the last daily slot is atomic across connections and forwarding headers cannot reset local quota", async t => {
+  const path = await fixture(t);
+  const race = await Promise.allSettled([reserve("a", { requestId: "a", event }, 1, false, path), reserve("b", { requestId: "b", event }, 1, false, path)]);
+  assert.equal(race.filter(r => r.status === "fulfilled").length, 1);
+  const localPath = join(await mkdtemp(join(tmpdir(), "reaction-local-")), "runs.json");
+  t.after(() => rm(join(localPath, ".."), { recursive: true, force: true }));
+  for (let i = 0; i < 3; i++) { await reserve("local-loopback", { requestId: `used-${i}`, event }, 100, false, localPath); await startRun("local-loopback", `used-${i}`, localPath); await finishRun("local-loopback", `used-${i}`, result(`used-${i}`), localPath); }
+  const r = request("spoofed"); r.headers.set("x-forwarded-for", "203.0.113.42"); r.headers.set("x-real-ip", "198.51.100.1"); r.headers.set("cookie", "new-browser=true");
+  const response = await createGenerationHandlers({ path: localPath, environment: () => "development" }).POST(r);
+  assert.equal(response.status, 429); assert.equal((await response.json()).code, "free_limit");
+});
+
+test("provider failures consume a run once and storage-start failure sends nothing upstream", async t => {
+  const path = await fixture(t); let calls = 0;
+  const evaluate: typeof evaluateCrowd = (event, options) => evaluateCrowd(event, { ...options, fetcher: async () => { calls++; return new Response(null, { status: 401 }); } });
+  const { POST } = createGenerationHandlers({ path, environment: () => "development", apiKey: () => "test-key", evaluate });
+  const response = await POST(request("failed"));
+  assert.equal(response.status, 503); const data = await response.json(); assert.equal(data.allowance.remaining, 2); assert.match(data.error, /used one run/);
+  const before = calls; assert.equal((await POST(request("failed"))).status, 409); assert.equal(calls, before);
+  await assert.rejects(evaluateCrowd(event, { apiKey: "test", onProviderStart: async () => { throw new Error("disk unavailable"); }, fetcher: async () => { calls++; throw new Error("must not fetch"); } }));
+  assert.equal(calls, before);
+});
+
+test("oversized streams stop reading at the byte ceiling without reserving a run", async t => {
+  const path = await fixture(t); let pulled = 0, cancelled = false;
+  const stream = new ReadableStream({ pull(controller) { pulled++; controller.enqueue(new Uint8Array(4096)); }, cancel() { cancelled = true; } });
+  const r = new Request("http://localhost/api/react", { method: "POST", headers: { origin: "http://localhost", "content-type": "application/json" }, body: stream, duplex: "half" } as RequestInit);
+  assert.equal((await createGenerationHandlers({ path, environment: () => "development" }).POST(r)).status, 413);
+  assert.ok(cancelled); assert.ok(pulled <= 4); assert.equal((await allowance("local-loopback", 100, path)).remaining, 3);
+});

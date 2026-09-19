@@ -94,9 +94,24 @@ npm run gallery -- order FIRST_ID,SECOND_ID,THIRD_ID
 
 About links to Trolley Game, its AI research microsite, Mondo Clock, and The Abundance Trap, as selected by Lance.
 
+## Local generation safeguards
+
+New events accept **500 trimmed Unicode code points**, with a visible counter. The server rejects extra input fields and reads at most **8 KiB** before parsing. Older saved 1,000-character events still open and export unchanged.
+
+Three one-time free runs are shared across this Mac's browsers and persisted in ignored `.local/runs.json`; earlier history is not retroactively counted. One active run is allowed per connection. Reservations atomically check that allowance and the **100-run UTC daily cap**. Repeating the same request ID/event recovers the completed result without Jev calls; changing its event is rejected. Network failures offer **Check this request again**. Failures before provider startup release the slot; once charged just before provider fetch, it stays consumed even if generation fails. Abandoned runs expire after 60 seconds without restarting paid work.
+
+After the third result, a dismissible **$10 for 100 more runs** modal appears after the ripple. It states that checkout is coming soon. Viewing, history, and sharing remain accessible. Public trusted-IP/account enforcement comes with Supabase; production generation is disabled until then.
+
+Server-only controls in `.env.local`, followed by a dev-server restart:
+
+- `GENERATION_PAUSED=true`: stop new generation; completed-request replay still works.
+- `GENERATION_DAILY_LIMIT=100`: accepts 1–100, defaults to 100. Invalid values block generation.
+
+The ledger uses the same atomic file/lock pattern as Gallery. Keep it private and backed up; deleting it resets local allowances. If a crash leaves `.local/runs.json.lock`, stop the dev server and all writers before removing only that empty lock directory. Corrupt ledgers are preserved and block generation. This internal result replay is not cross-browser history UI. The explicit owner diagnostic `npm run test:live` directly calls Jev outside app quotas and requires authorization for paid testing.
+
 ## Planned next milestone
 
-Email-only accounts with six-digit codes inspired by Trolley, three free runs per IP, and launch safeguards are documented in [spec section 16](docs/SPEC.md#16-planned-accounts-free-run-allowance-and-launch-safeguards). Proposed defaults include 500-character events and a 100-run site-wide daily backstop. These are plans only: current local behaviour is unchanged, Supabase is not provisioned, and access after the free allowance still needs a product decision.
+Next: Supabase email-code accounts and private cross-browser history, Resend delivery using the verified existing sending domain, and Stripe checkout/credits. Anonymous history stays local; sharing remains available to everyone. The working offer is $10 for 100 additional full-crowd runs. The placeholder is built, but sign-in, synchronized history, checkout, and paid credits are not connected. The planned domain is **100reactions.com**. See [spec section 16](docs/SPEC.md#16-accounts-free-run-allowance-and-launch-safeguards).
 
 A [Leaderboard](docs/SPEC.md#17-leaderboard-and-claps) is implemented locally with applause. Supabase-backed publication, durable public-IP/account limits, and compatible request throttling remain future work.
 
@@ -108,4 +123,4 @@ A [Leaderboard](docs/SPEC.md#17-leaderboard-and-claps) is implemented locally wi
 
 [GitHub](https://github.com/ljonespwc/100-reactions) backs up this private repository. No Vercel project, linked deployment, production environment, or Supabase resource has been created. Public deployment is a later step: add the server credential to Vercel, set a request/spend limit for the public endpoint, and verify the full flow there before publishing.
 
-The current application is deliberately local. The API has validation and a same-origin browser check; those are not a public authentication or abuse-control system.
+The app refuses production generation until the hosted quota backend and trusted-IP handling are connected. Local controls are not a public authentication or abuse-control system.

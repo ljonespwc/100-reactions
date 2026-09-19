@@ -41,3 +41,8 @@ test("backup failure does not discard a completed crowd or its browser history",
   await expect(page.locator(".emoji-current").filter({ hasText: "😀" })).toHaveCount(100);
   expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).entries.length, HISTORY_KEY)).toBe(1);
 });
+
+// UI fixtures never consume or depend on the owner’s local allowance.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+});

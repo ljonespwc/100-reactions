@@ -8,22 +8,30 @@ export type CrowdResult = { requestId: string; event: string; reactions: PersonR
 export const people: Person[] = peopleData;
 export const reactions: Reaction[] = reactionData;
 export const reactionById = new Map(reactions.map((reaction) => [reaction.id, reaction]));
-export const MAX_EVENT_LENGTH = 1_000;
+export const MAX_EVENT_LENGTH = 500;
+const MAX_SAVED_EVENT_LENGTH = 1_000;
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function parseSubmission(value: unknown): { requestId: string; event: string } {
+export function parseSavedEvent(value: unknown): { requestId: string; event: string } {
   if (!isRecord(value) || typeof value.event !== "string" ||
       typeof value.requestId !== "string" || !/^[a-zA-Z0-9-]{1,80}$/.test(value.requestId)) {
     throw new Error("Please send an event and a valid request ID.");
   }
   const event = value.event.trim();
-  if (!event || Array.from(event).length > MAX_EVENT_LENGTH) {
+  if (!event || Array.from(event).length > MAX_SAVED_EVENT_LENGTH) {
     throw new Error("Please write an event between 1 and 1,000 characters.");
   }
   return { requestId: value.requestId, event };
+}
+
+export function parseSubmission(value: unknown): { requestId: string; event: string } {
+  if (isRecord(value) && typeof value.event === "string" && Array.from(value.event.trim()).length > MAX_EVENT_LENGTH) throw new Error("Please write an event between 1 and 500 characters.");
+  const submission = parseSavedEvent(value);
+  if (Object.keys(value as object).length !== 2) throw new Error("Send only the event and request ID.");
+  return submission;
 }
 
 export function parseCrowdResult(value: unknown, requestId: string, event: string): CrowdResult {

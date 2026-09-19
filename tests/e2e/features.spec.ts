@@ -89,12 +89,15 @@ test("PNG includes every role, full long event, chosen ordering, and uses the co
       return original.call(this, text, ...args);
     };
   });
-  await page.goto("/");
   const event = "A very long event with details. ".repeat(40).slice(0, 1000).trim();
   expect(Array.from(event)).toHaveLength(1000);
-  await page.getByRole("textbox").fill(event);
-  await page.getByRole("button", { name: "Show their reactions" }).click();
-  await expect(page.getByRole("status")).toContainText("100 reactions ready");
+  await page.addInitScript(({ event, people, palette }) => {
+    localStorage.setItem("100-reactions:history:v1", JSON.stringify({ version: 1, entries: [{ requestId: "legacy-long", event, savedAt: new Date().toISOString(), reactions: people.map((p, i) => ({ personId: p.id, reactionId: palette[i].id })) }] }));
+  }, { event, people, palette });
+  await page.goto("/");
+  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: `Reopen: ${event}`, exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Saved reactions restored");
   await page.getByRole("textbox").fill("An unsent draft that must not appear");
   for (const mode of ["people", "groups"]) {
     if (mode === "groups") await page.getByRole("button", { name: "Group reactions", exact: true }).click();
@@ -115,7 +118,7 @@ test("PNG includes every role, full long event, chosen ordering, and uses the co
     await download.saveAs(`work/share-${mode}-${testInfo.project.name}.png`);
     await page.getByRole("button", { name: "Close sharing" }).click();
   }
-  expect(calls).toBe(1);
+  expect(calls).toBe(0);
 });
 
 test("export failure retries and native-share cancellation preserves the image", async ({ page }) => {
@@ -151,4 +154,9 @@ test("Spotlight still works when browser storage is blocked", async ({ page }) =
   await expect(page.locator(".person-dialog")).toContainText("Your pins will last for this visit");
   await page.getByRole("button", { name: "Close person" }).click();
   await expect(page.locator(".spotlight-person")).toHaveCount(1);
+});
+
+// UI fixtures never consume or depend on the owner’s local allowance.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
 });

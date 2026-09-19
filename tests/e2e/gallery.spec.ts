@@ -98,3 +98,8 @@ test("empty and missing entries are clear; About contains the four selected proj
   expect(await page.locator(".project-cards a").evaluateAll((links) => links.map((a) => a.getAttribute("href")))).toEqual(["https://trolleygame.com/", "https://trolleygame.com/study", "https://mondoclock.com/", "https://the-abundance-trap.com/"]);
   await page.screenshot({ path: `work/about-${testInfo.project.name}.png`, fullPage: true });
 });
+
+// UI fixtures never consume or depend on the owner’s local allowance.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+});

@@ -65,7 +65,7 @@ export function retryDelay(value: string | null): number {
   return Number.isFinite(ms) ? Math.max(0, ms) : 300;
 }
 
-type Options = { apiKey: string; fetcher?: typeof fetch; signal?: AbortSignal; deadlineMs?: number };
+type Options = { apiKey: string; fetcher?: typeof fetch; signal?: AbortSignal; deadlineMs?: number; onProviderStart?: () => Promise<void> };
 
 export async function evaluateCrowd(event: string, options: Options) {
   if (!options.apiKey.trim()) throw new JevError("Jev isn't configured yet. Add the server API key to get started.", 503);
@@ -83,10 +83,14 @@ export async function evaluateCrowd(event: string, options: Options) {
   const usage: number[] = [];
   const models = new Set<string>();
   let cursor = 0;
+  let providerStart: Promise<void> | undefined;
 
   async function query(batch: Person[]) {
     const body = JSON.stringify(buildJevRequest(event, batch));
     for (let attempt = 0; attempt < 2; attempt++) {
+      signal.throwIfAborted();
+      // All workers wait for the same durable charge before any paid request.
+      await (providerStart ??= options.onProviderStart?.() ?? Promise.resolve());
       signal.throwIfAborted();
       let response: Response;
       try {

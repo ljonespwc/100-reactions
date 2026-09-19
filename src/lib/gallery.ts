@@ -1,4 +1,4 @@
-import { isRecord, parseCrowdResult, parseSubmission, type CrowdResult } from "./crowd";
+import { isRecord, parseCrowdResult, parseSavedEvent, type CrowdResult } from "./crowd";
 
 export const CLAP_LIMIT = 50;
 export type GalleryEntry = { id: string; publishedAt: string; result: CrowdResult; claps: number; yourClaps: number };
@@ -12,7 +12,7 @@ export function parseGallery(value: unknown): GalleryEntry[] {
       !Number.isSafeInteger(entry.claps) || (entry.claps as number) < 0 ||
       !Number.isInteger(entry.yourClaps) || (entry.yourClaps as number) < 0 ||
       (entry.yourClaps as number) > CLAP_LIMIT || (entry.claps as number) < (entry.yourClaps as number)) throw new Error("Invalid collection entry.");
-    const { requestId, event } = parseSubmission(entry.result);
+    const { requestId, event } = parseSavedEvent(entry.result);
     if (requestId !== entry.id) throw new Error("Invalid collection identity.");
     seen.add(entry.id);
     return { id: entry.id, publishedAt: entry.publishedAt, result: parseCrowdResult(entry.result, requestId, event), claps: entry.claps as number, yourClaps: entry.yourClaps as number };

@@ -1,0 +1,9 @@
+export const FREE_RUNS = 3;
+export const DEFAULT_DAILY_RUNS = 100;
+export type Allowance = { remaining: number; limit: number; available: boolean; reason: string | null };
+
+export function readAllowance(value: unknown): Allowance | null {
+  if (!value || typeof value !== "object") return null;
+  const a = value as Allowance;
+  return Number.isInteger(a.remaining) && a.remaining >= 0 && a.remaining <= FREE_RUNS && a.limit === FREE_RUNS && typeof a.available === "boolean" && (a.reason === null || typeof a.reason === "string") ? a : null;
+}

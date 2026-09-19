@@ -144,6 +144,19 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .share-action { text-decoration: none; display: inline-block; }
 .share-action.secondary { background: transparent; border-color: var(--line); }
 [hidden] { display: none !important; }
+.run-allowance { margin: 12px 0 0; color: #66705b; font-size: 12px; }
+.run-allowance small { display: block; margin-top: 5px; font-size: 10px; color: #7a826f; }
+.run-allowance button { background: transparent; border: 0; text-decoration: underline; color: var(--ink); padding: 8px 12px; }
+.limit-dialog { max-width: 520px; text-align: center; }
+.limit-dialog .history-heading { text-align: left; }
+.limit-dialog h2 { font-size: 30px; line-height: 1.2; }
+.limit-dialog p { line-height: 1.7; }
+.limit-emoji { display: block; font-size: 44px; margin: 12px 0 22px; }
+.run-pack { background: #eef1e3; border: 1px solid #dae1c8; border-radius: 16px; padding: 25px 20px 15px; margin: 25px 0 15px; }
+.run-pack strong { display: block; font-size: 36px; letter-spacing: -1px; }
+.run-pack strong span { display: block; font-size: 18px; letter-spacing: -.3px; margin-top: 8px; }
+.run-pack p, .checkout-note, .limit-sharing { font-size: 12px; color: #68735c; }
+.limit-dialog .collection-cta { margin: 10px 0; }
 .masthead { gap: 24px; }
 .site-nav { display: flex; align-items: center; gap: 5px; }
 .site-nav a { padding: 12px 15px; border-radius: 999px; text-decoration: none; color: #666d5e; font-size: 12px; line-height: 20px; transition: background .18s, color .18s; }
@@ -261,6 +274,14 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   .entry-hero { padding: 25px 22px; }
 }
 @media (max-width: 540px) {
+  .limit-dialog { padding: 20px; }
+  .limit-dialog .history-heading { margin-bottom: 12px; }
+  .limit-dialog .eyebrow { font-size: 8px; }
+  .limit-dialog h2 { font-size: 25px; }
+  .limit-dialog > p { font-size: 12px; }
+  .limit-emoji { font-size: 32px; margin: 0 0 12px; }
+  .run-pack { padding: 15px; margin: 16px 0 10px; }
+  .run-pack strong { font-size: 30px; }
   .gallery-cards { grid-template-columns: 1fr; }
   .gallery-card { padding: 23px; }
   .gallery-card h2 { font-size: 22px; }

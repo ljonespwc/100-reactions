@@ -1,4 +1,4 @@
-import { isRecord, parseCrowdResult, parseSubmission, type CrowdResult } from "./crowd";
+import { isRecord, parseCrowdResult, parseSavedEvent, type CrowdResult } from "./crowd";
 
 export const HISTORY_KEY = "100-reactions:history:v1";
 export type SavedCrowd = CrowdResult & { savedAt: string };
@@ -14,7 +14,7 @@ export function parseHistory(raw: string | null): SavedCrowd[] {
     if (!isRecord(entry) || typeof entry.savedAt !== "string" || !Number.isFinite(Date.parse(entry.savedAt))) {
       throw new Error("Invalid saved crowd.");
     }
-    const { requestId, event } = parseSubmission(entry);
+    const { requestId, event } = parseSavedEvent(entry);
     return { ...parseCrowdResult(entry, requestId, event), savedAt: entry.savedAt };
   });
 }

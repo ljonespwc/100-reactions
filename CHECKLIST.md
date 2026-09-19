@@ -66,19 +66,24 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 
 - [ ] Lance’s hands-on review of cards, grouping, Spotlight, and sharing.
 
-## Planned M6 — Email-code accounts and free-run safeguards (not authorized to build yet)
+## M6 — Local safeguards implemented; accounts and public enforcement next
 
-- [ ] Resolve post-limit account access/paid-credit policy and confirm the one-time three-run allowance before implementation.
+- [x] Working offer: three one-time free runs, then $10 for 100 additional full-crowd runs. Honest checkout placeholder; no payment integration yet.
+- [x] Persistent local allowance, one active run, exact request replay, atomic daily cap, and failure accounting. Local browsers share one connection; production generation disabled until hosted enforcement exists.
 - [ ] Adapt Trolley's six-digit email-code experience into an email-only modal; no passwords or social OAuth.
 - [ ] Show account prompt after the third result; add returning-user Sign in, preserving draft and crowd.
 - [ ] Provision Supabase Auth and email delivery only when implementation is requested; verify account identity across browsers.
 - [ ] Enforce three free runs per IP, plus signed-in account allowance; changing email or clearing browser data must not reset it.
 - [ ] Add trusted-IP handling, durable atomic reservations, duplicate-request handling, one active run per IP/account, and failure accounting.
-- [ ] Reduce new-event limit to 500 characters in UI/server; cap request bodies at 8 KiB and preserve longer saved results.
-- [ ] Add proposed 100-run site-wide daily cap and generation pause switch; verify actual billing and any available provider spending cap.
+- [x] Reduce new-event limit to 500 characters in UI/server; cap streamed request bodies at 8 KiB and preserve longer saved results.
+- [x] Add local 100-run UTC daily cap and generation pause switch.
+- [ ] Port safeguards to durable hosted storage and verify actual billing/provider spending-cap availability.
 - [ ] Rate-limit email-code sends/resends and verification attempts; verify expiry and single-use behaviour.
 - [ ] Run section 16 acceptance checks for account flow, quota races/bypasses, failures, input limits, isolation, and cost controls.
-- [ ] Lance's hands-on acceptance before public launch. Cross-browser history and payments remain separate scope.
+- [ ] Add private cross-browser history for every signed-in email account, with safe local-history import; anonymous history stays local.
+- [ ] Connect Resend using the verified existing sending domain and test six-digit email delivery.
+- [ ] Connect Stripe checkout and webhook-confirmed paid credits; sign-in alone does not reset free runs.
+- [ ] Lance's hands-on acceptance before public launch. Sharing remains available to everybody.
 
 ## M7 — Leaderboard and claps (local implementation)
 
@@ -115,6 +120,6 @@ Next public-launch work remains M6 and Supabase-backed publication/voting. Miles
 
 ## Later — Public deployment (separate request)
 
-- [ ] Confirm Vercel project and deployment scope.
+- [ ] Configure Vercel and Lance's acquired 100reactions.com domain when deployment is requested.
 - [ ] Configure server secret and public endpoint request/spend limits.
 - [ ] Verify hosted behaviour and publish only when requested.

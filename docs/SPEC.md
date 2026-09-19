@@ -1,8 +1,8 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 2.0\
+Version: 2.1\
 Date: September 18, 2026\
-Status: All four views, browser history, Desktop backup, image sharing, footer credits, Gallery, Leaderboard/claps, navigation, and About implemented locally. Accounts, public storage and abuse controls, and outreach remain planned. See CHECKLIST.md for validation and acceptance.\
+Status: All four views, history/backup, sharing, credits, Gallery, Leaderboard/claps, navigation, About, local generation safeguards, and the paid-pack placeholder are implemented. Accounts, cross-browser history, public storage/enforcement, payments, and outreach remain planned. See CHECKLIST.md for validation and acceptance.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
 Model: **Jev**, from TypeSafe AI.
 
@@ -472,7 +472,7 @@ The server uses its own canonical cast and palette; the visitor cannot replace p
 
 ### Input and submission
 
-- Current implementation: accept 1–1,000 trimmed Unicode code points, with a visible character counter near the limit. Planned public-launch limit: 500 characters with an always-visible counter (section 16); the current app is unchanged.
+- Current implementation: accept 1–500 trimmed Unicode code points with an always-visible counter. Older saved events up to 1,000 characters remain readable/exportable. New requests accept only event/requestId and at most 8 KiB of streamed body bytes.
 - Allow multiline text. Provide a visible submit button and Cmd/Ctrl+Enter; Enter alone can insert a line break.
 - Validate the same limit on the server.
 - Allow one in-flight submission per page. The visitor may edit the next draft while waiting; disable duplicate submission.
@@ -598,9 +598,11 @@ The first sharing milestone exports the event and full crowd only. Separate sing
 - Cancellation and export failure preserve the current crowd and allow retry.
 - Visually inspect exported files, not only the on-page preview.
 
-## 16. Planned accounts, free-run allowance, and launch safeguards
+## 16. Accounts, free-run allowance, and launch safeguards
 
-Recorded September 18, 2026 at Lance's request. **Planning only:** do not implement authentication, change local limits, provision Supabase, configure email delivery, add payments, or deploy as part of this documentation update. Preserve the original Jev prompt and reaction quality.
+Updated September 18, 2026: Lance authorized input/cost safeguards and a paid-pack placeholder now. Implemented locally: 500-character/8-KiB limits, persistent three-run allowance, one active run, idempotent result replay, daily backstop, pause switch, and failure accounting. The ignored `.local/runs.json` ledger uses atomic writes and a cross-process lock. All local browsers share one loopback allowance; historical runs are not retroactively counted. Unsafe/unavailable storage blocks generation. Production generation is disabled until durable hosted storage and trusted IP handling exist. The original Jev prompt is unchanged.
+
+Accounts, Supabase, Resend, Stripe, cross-browser history, public IP/account enforcement, and deployment are the following phase, not implemented here. Lance acquired **100reactions.com** for later Vercel/domain setup; no DNS changes or deployment have been made.
 
 ### Email-code accounts
 
@@ -608,25 +610,26 @@ Recorded September 18, 2026 at Lance's request. **Planning only:** do not implem
 - When the third free run completes, show the result first, then offer a dismissible email modal. Further generation attempts open the limit/account modal before any Jev call. Preserve the event draft, current crowd, history access, and image sharing when it closes.
 - Add a small Sign in entry point for returning users on another browser; they should not have to use three runs to find it.
 - Flow: email → Send code → six-digit entry → Verify → return to the crowd. Include masked destination, change-email action, resend cooldown, paste/autofill, numeric keyboard, accessible labels, focus management, and clear expired/incorrect-code states. Do not require a name.
-- Use Supabase Auth when this milestone is authorized. Provisioning, sender/domain configuration, and real delivery testing are later implementation tasks. Use the provider's code generation/verification; do not build a custom OTP service.
+- Use Supabase Auth and its code generation/verification. Plan Resend delivery using Lance's existing sending domain if verified suitable during configuration; inspect the existing Sweat Receipts/tool setup rather than guessing the domain or reusing unrelated credentials. Provisioning, sender verification, and real delivery tests are later tasks.
 - Take visual and interaction inspiration from the existing Trolley Game implementation, inspected in `/Users/lancejones/Desktop/Trolley Game`: `src/components/trolley/verification-code-input.tsx`, `src/app/auth/confirm/page.tsx`, `src/app/sign-in/page.tsx`, and `src/app/auth/actions.ts`. Reuse the six-cell input, paste/keyboard behaviour, and restrained copy in a modal suited to this app. Trolley's name field, invitations, and game-specific data flows do not belong here.
-- Signing in restores account identity and its allowance across browsers. It does **not** automatically synchronize today's local history or Spotlight pins. Cross-browser history would require a separately scoped persistence/import feature; do not promise it in account copy yet.
+- **Cross-browser history is an account benefit:** anyone who signs into an email-code account gets private saved history across browsers, whether paid or free. Anonymous visitors retain local history. Build account-owned storage, deduplicate by run ID, and offer an explicit way to bring existing local history into the account. Signing out must remove account-history access without exposing it to another account. Spotlight synchronization remains outside scope. This account/history work is planned, not available in the current UI.
+- **Sharing is available to everyone:** anonymous, signed-in, free, paid, and exhausted-allowance visitors can view and export/share available saved results. Never gate image sharing on an account or purchase.
 
 ### Three free runs
 
-- Requested policy: **three free full-crowd runs per public IP address**, shared across browsers and email addresses. Planning default is a one-time allowance, not three per day; confirm this interpretation before implementation.
+- Requested policy: **three free full-crowd runs per public IP address**, shared across browsers and email addresses. Use a one-time allowance, not three per day. The local implementation starts at three across this Mac's browsers; migrate to trusted public IP and account records before launch.
 - Creating an account, switching email, signing out, clearing cookies, or reopening the browser must not reset that IP allowance. Signing in alone does not grant another three runs.
 - Also track the verified account's used free allowance across IP changes. Check both account and IP allowances for signed-in free requests, and carry the current visitor's used allowance forward on verification without duplicating it. IP records remain network counters, not proof that everyone sharing that IP is the same person; do not merge accounts or expose another person's data from an IP match.
 - Enforce quotas on the server before starting any provider request, including direct API requests. Use durable, atomic reservations in the planned Supabase database so concurrent tabs and multiple server instances cannot each spend the last slot. Local storage is only a display convenience. If quota checks fail, pause new runs rather than allowing unmetered calls.
 - One run means one admitted 100-person evaluation, including its bounded internal retries. Reject invalid input without consuming a run. Release reservations if nothing was sent upstream; once provider work begins, retain the used slot even if completion fails, with clear failure copy, so repeated failures cannot become unlimited paid retries. Retry clicks that start new provider work require remaining allowance.
 - Derive the client IP only from the deployment's verified trusted proxy path; ignore client-supplied IP fields and untrusted forwarded headers. Verify the host's behaviour during implementation. Store a server-keyed hash of the normalized address rather than a raw IP in quota records; use a stable key so routine deployments do not reset allowances.
 - Limitation: households, offices, and carrier networks can share a public IP; VPNs, mobile networks, and address changes can obtain another IP. This is a modest deterrent, not a guarantee of three runs per human. Do not add fingerprinting or aggressive network-wide bans for the first release.
-- **Decision before building:** what does a verified account unlock once the free allowance is exhausted? A paid allowance was discussed, but price, credits, and checkout are not specified. Keep it pending; neither silently add more free runs nor imply that email verification unlocks generation. Define any future paid-credit policy separately from the free-IP allowance.
+- **Post-limit access is paid:** the working offer is **$10 for 100 additional full-crowd runs**. One run means one event evaluated for all 100 people, not one emoji. The current dismissible placeholder appears after the third result's ripple and on subsequent attempts; it says checkout is unavailable and preserves the draft, crowd, history, and sharing. Stripe checkout and webhook-confirmed credits come later. Email verification grants history synchronization, not more free generation. Paid credits are separate from the exhausted free-IP allowance; paid accounts must be able to spend those credits. Confirm checkout currency/payment details during Stripe setup.
 
 ### Short events and bounded costs
 
-- Proposed launch input cap: **500 trimmed Unicode code points**, approximately 80–100 English words. Characters are the enforced rule, not a language-dependent word count. Show `n / 500`, reject over-limit input in both UI and server, and never silently truncate. Existing saved longer events remain readable/exportable; validate the new limit only for new generation requests.
-- Reject oversized request bodies before parsing them (proposed ceiling: 8 KiB, measured on the actual bytes read). Accept only the expected event/request-ID fields; the server continues to own roster, palette, model, and prompt.
+- Implemented input cap: **500 trimmed Unicode code points**, approximately 80–100 English words. Show `n / 500`, reject over-limit input in both UI and server, and never silently truncate. Existing saved longer events remain readable/exportable; apply the new limit only to new requests.
+- Reject oversized request bodies before parsing them (implemented ceiling: 8 KiB of actual bytes read). Accept only event/request-ID fields; the server owns roster, palette, model, and prompt.
 - Keep explicit submission and existing bounded Jev batching, retries, and deadline. Permit at most one active evaluation per IP/account. Do not regenerate on refresh, card browsing, grouping, pinning, history replay, or export.
 - Make duplicate delivery of the same submission idempotent on the server, scoped to its visitor/account and event. Return its existing status/result where available; never restart paid work just because a request was retried. Reuse the quota reservation record for this bounded purpose rather than adding a queue or cache service.
 - Proposed launch backstop: **100 admitted runs across the whole site per UTC day**, counting failed runs once upstream work starts, plus a simple server-side switch to pause generation. Reserve this global allowance atomically alongside the visitor allowance. At Lance's observed billing of about $0.02 per run, this is roughly $2/day for Jev, not a guaranteed invoice ceiling; retries, event length, provider pricing, email, and hosting can affect cost. Review actual billing before raising it. Use a provider-enforced spending cap if one is available and verified at implementation time.
@@ -640,6 +643,14 @@ Recorded September 18, 2026 at Lance's request. **Planning only:** do not implem
 - Verify duplicate submissions, failures before/after upstream work, bounded retries, and global-cap enforcement without paid traffic in automated tests.
 - Verify 500-character boundaries, Unicode, oversized bodies, and continued viewing/sharing of previously saved 1,000-character events.
 - Verify throttling for email sends and code guesses, trusted IP handling, account isolation, server-only secrets, and the pause switch. Use bounded authorized live email/provider checks only after the implementation is requested.
+
+### Local operation and recovery
+
+- The daily backstop described above is implemented locally and must be ported to hosted storage. `GENERATION_PAUSED=true` pauses new runs after a dev-server restart. Exact completed-request replay remains available. `GENERATION_DAILY_LIMIT` defaults to 100 and accepts 1–100; invalid settings block generation.
+- All batch workers wait on one durable charge just before the first provider fetch. Failure before that point releases the slot; once charged, failures conservatively retain it. A dropped response can retry the same request ID/event to recover the exact completed result without spending again. Changing that ID's event is rejected.
+- One unfinished run blocks new work for that connection. After 60 seconds, longer than Jev's 15-second deadline, a stale reservation becomes a terminal failure: unstarted slots release, started slots stay charged. Expired IDs never restart paid work. After a crash holding the storage lock, stop all writers before removing only the empty `.local/runs.json.lock` directory. Preserve the ledger.
+- This internal allowance/retry ledger is not cross-browser history UI. Browsing and sharing never call Jev. Owner-invoked `npm run test:live` remains an explicit paid diagnostic outside app quotas, never invoked by the website.
+- Email-code send/resend/guess limits remain future work alongside Supabase/Resend. Stripe must grant credits only from verified, idempotently processed payment events; no working purchase button is exposed before that integration exists.
 
 ## 17. Leaderboard and claps
 

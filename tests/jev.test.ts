@@ -4,7 +4,10 @@ import { readFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import { people, reactions, parseSubmission, parseCrowdResult } from "../src/lib/crowd";
 import { buildJevRequest, parseAnswers, evaluateCrowd, JevError, retryDelay } from "../src/lib/jev";
-import { POST } from "../src/app/api/react/route";
+import { createGenerationHandlers } from "../src/lib/generation-api";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const example = "Starting tomorrow, everyone gets a three-day weekend.";
 const responseFor = (body: string) => {
@@ -55,8 +58,8 @@ test("optional shared glossary preserves all meanings and individual profiles", 
 
 test("input validation counts Unicode code points and trims the event", () => {
   assert.equal(parseSubmission({ requestId: "test-1", event: "  hello  " }).event, "hello");
-  assert.equal(parseSubmission({ requestId: "test-1", event: "😀".repeat(1000) }).event.length, 2000);
-  for (const event of ["", "  ", "😀".repeat(1001), null, 12]) {
+  assert.equal(parseSubmission({ requestId: "test-1", event: "😀".repeat(500) }).event.length, 1000);
+  for (const event of ["", "  ", "😀".repeat(501), null, 12]) {
     assert.throws(() => parseSubmission({ requestId: "test-1", event }));
   }
 });
@@ -120,13 +123,16 @@ test("retry delay respects both seconds and HTTP-date formats", () => {
 });
 
 test("route rejects invalid input and unrelated browser origins before calling Jev", async () => {
-  const invalid = await POST(new Request("http://localhost/api/react", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ requestId: "one", event: " " }) }));
+  const { POST } = createGenerationHandlers({ environment: () => "development" });
+  const invalid = await POST(new Request("http://localhost/api/react", { method: "POST", headers: { origin: "http://localhost", "content-type": "application/json" }, body: JSON.stringify({ requestId: "one", event: " " }) }));
   assert.equal(invalid.status, 400);
   const crossOrigin = await POST(new Request("http://localhost/api/react", { method: "POST", headers: { origin: "https://unrelated.example", "content-type": "application/json" }, body: JSON.stringify({ requestId: "one", event: example }) }));
   assert.equal(crossOrigin.status, 403);
 });
 
 test("real route accepts the browser Host when Next normalizes its internal URL", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "reaction-route-"));
+  const { POST } = createGenerationHandlers({ path: join(directory, "runs.json"), environment: () => "development" });
   const previous = process.env.TYPESAFE_API_KEY;
   process.env.TYPESAFE_API_KEY = "test-key";
   t.mock.method(globalThis, "fetch", async (_url: unknown, init: RequestInit) => responseFor(String(init.body)));
@@ -140,6 +146,7 @@ test("real route accepts the browser Host when Next normalizes its internal URL"
     assert.equal(result.reactions.length, 100);
     assert.ok(!JSON.stringify(result).includes("test-key"));
   } finally {
+    await rm(directory, { recursive: true, force: true });
     if (previous === undefined) delete process.env.TYPESAFE_API_KEY;
     else process.env.TYPESAFE_API_KEY = previous;
   }

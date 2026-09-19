@@ -8,6 +8,7 @@ import { HISTORY_KEY, mergeHistory, parseHistory, persistHistory, type SavedCrow
 import CrowdExplorer from "./crowd-explorer";
 import ShareReaction from "./share-reaction";
 import { type ViewMode } from "@/lib/views";
+import { readAllowance, type Allowance } from "@/lib/run-policy";
 
 const examples = [
   { label: "A three-day weekend", event: "Starting tomorrow, everyone gets a three-day weekend." },
@@ -32,7 +33,11 @@ export default function Crowd() {
   const [result, setResult] = useState<CrowdResult | null>(null);
   const [previousResult, setPreviousResult] = useState<CrowdResult | null>(null);
   const [pending, setPending] = useState<string | null>(null);
-  const [failure, setFailure] = useState<{ event: string; message: string } | null>(null);
+  const [failure, setFailure] = useState<{ event: string; message: string; requestId?: string } | null>(null);
+  const [allowance, setAllowance] = useState<Allowance | null>(null);
+  const [allowanceError, setAllowanceError] = useState(false);
+  const [lastFreeResult, setLastFreeResult] = useState<string | null>(null);
+  const limitDialog = useRef<HTMLDialogElement>(null);
   const [history, setHistory] = useState<SavedCrowd[]>([]);
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<ViewMode>("people");
@@ -42,6 +47,28 @@ export default function Crowd() {
   const inFlight = useRef(false);
   const textArea = useRef<HTMLTextAreaElement>(null);
   const count = Array.from(draft.trim()).length;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function refreshAllowance() {
+      try {
+        const response = await fetch("/api/allowance", { cache: "no-store", signal: controller.signal });
+        const a = readAllowance((await response.json()).allowance);
+        if (!response.ok || !a) throw new Error("Unavailable");
+        setAllowance(a); setAllowanceError(false);
+      } catch { if (!controller.signal.aborted) setAllowanceError(true); }
+    }
+    void refreshAllowance();
+    window.addEventListener("focus", refreshAllowance);
+    return () => { controller.abort(); window.removeEventListener("focus", refreshAllowance); };
+  }, []);
+
+  useEffect(() => {
+    if (!lastFreeResult) return;
+    // Let the full ripple finish before offering the next step.
+    const timer = setTimeout(() => { if (textArea.current?.checkVisibility() && !document.querySelector("dialog[open]")) limitDialog.current?.showModal(); }, 1400);
+    return () => clearTimeout(timer);
+  }, [lastFreeResult]);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
@@ -78,25 +105,34 @@ export default function Crowd() {
     historyDialog.current?.close();
   }
 
-  async function submit(event: string) {
+  async function submit(event: string, retryId?: string) {
     event = event.trim();
     if (inFlight.current || !event || Array.from(event).length > MAX_EVENT_LENGTH) return;
+    if (!retryId && allowance?.remaining === 0) { limitDialog.current?.showModal(); return; }
     inFlight.current = true;
     setPending(event);
     setFailure(null);
-    const requestId = crypto.randomUUID();
+    const requestId = retryId ?? crypto.randomUUID();
+    let uncertain = true;
     try {
       const response = await fetch("/api/react", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ event, requestId }), signal: AbortSignal.timeout(20_000),
       });
       const data: unknown = await response.json();
-      if (!response.ok) throw new Error(isRecord(data) && typeof data.error === "string"
-        ? data.error : "The crowd couldn't finish reacting. Please try again.");
+      const a = isRecord(data) ? readAllowance(data.allowance) : null;
+      if (a) { setAllowance(a); setAllowanceError(false); }
+      if (!response.ok) {
+        const code = isRecord(data) ? data.code : null;
+        uncertain = code === "in_progress" || code === "uncertain" || code === "unavailable";
+        if (code === "free_limit") { limitDialog.current?.showModal(); return; }
+        throw new Error(isRecord(data) && typeof data.error === "string" ? data.error : "The crowd couldn't finish reacting. Please try again.");
+      }
       const nextResult = parseCrowdResult(data, requestId, event);
       setPreviousResult(result);
       setResult(nextResult);
       setRestored(false);
+      if (a?.remaining === 0) setLastFreeResult(requestId);
       const sessionHistory = mergeHistory([{ ...nextResult, savedAt: new Date().toISOString() }], history);
       setHistory(sessionHistory);
       let backupEntries = sessionHistory;
@@ -111,8 +147,8 @@ export default function Crowd() {
         void saveDesktopBackup(backupEntries).then(setDesktopBackup);
       }
     } catch (error) {
-      setFailure({ event, message: error instanceof Error && error.name === "Error"
-        ? error.message : "The crowd couldn't finish reacting. Please try again." });
+      setFailure({ event, requestId: uncertain ? requestId : undefined, message: error instanceof Error && error.name === "Error"
+        ? error.message : "The response didn’t arrive. Check this request again to recover it without starting another run." });
     } finally {
       inFlight.current = false;
       setPending(null);
@@ -121,6 +157,16 @@ export default function Crowd() {
 
   return (
     <>
+      <dialog ref={limitDialog} className="history-dialog limit-dialog" aria-labelledby="limit-title" aria-describedby="limit-description">
+        <div className="history-heading"><p className="eyebrow">KEEP THE PERSPECTIVES COMING</p><button type="button" className="history-close" aria-label="Close run limit" onClick={() => limitDialog.current?.close()}>×</button></div>
+        <span className="limit-emoji" aria-hidden="true">👏</span>
+        <h2 id="limit-title">That’s your three free runs.</h2>
+        <p id="limit-description">Your crowds are yours to revisit and share. Want to see what happens next?</p>
+        <div className="run-pack"><strong>$10 <span>for 100 more runs</span></strong><p>Each run gives you all 100 people’s reactions to one event.</p></div>
+        <p className="checkout-note">Paid packs are coming soon. Checkout isn’t available yet.</p>
+        <button className="collection-cta" type="button" onClick={() => limitDialog.current?.close()}>Back to my crowd</button>
+        <p className="limit-sharing">Viewing and sharing your saved crowds stays free. No account required.</p>
+      </dialog>
       <dialog ref={historyDialog} className="history-dialog" aria-labelledby="history-title" aria-describedby="history-description">
         <div className="history-heading"><div><p className="eyebrow">PREVIOUS PERSPECTIVES</p><h2 id="history-title">Your past crowds</h2></div>
           <button type="button" className="history-close" aria-label="Close history" onClick={() => historyDialog.current?.close()}>×</button>
@@ -150,10 +196,17 @@ export default function Crowd() {
             aria-describedby="event-hint" aria-invalid={count > MAX_EVENT_LENGTH}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void submit(draft); } }} />
-          <div className="composer-bottom"><span id="event-hint" className={count > MAX_EVENT_LENGTH ? "limit-error" : "hint"}>{count > 800 ? `${count.toLocaleString()} / 1,000 characters` : "Real news. Wild hypotheticals. Anything that happens."}</span>
+          <div className="composer-bottom"><span id="event-hint" className={count > MAX_EVENT_LENGTH ? "limit-error" : "hint"}>{count.toLocaleString()} / 500 characters</span>
             <button className="submit" type="submit" disabled={!!pending || count === 0 || count > MAX_EVENT_LENGTH}>{pending ? "Reacting…" : "Show their reactions"}<span aria-hidden="true">↗</span></button>
           </div>
         </form>
+        <div className="run-allowance">{allowanceError ? "Run availability couldn’t be checked. The server will verify it before generating." : allowance ? <>
+          <span>{allowance.remaining} of 3 free runs left</span>
+          {allowance.reason === "paused" && <span> · New reactions are paused.</span>}
+          {allowance.reason === "daily_limit" && <span> · Today’s generation limit has been reached.</span>}
+          {allowance.remaining === 0 && <button type="button" onClick={() => limitDialog.current?.showModal()}>More runs</button>}
+          <small>Local preview · browsers on this Mac share this allowance.</small>
+        </> : "Checking free runs…"}</div>
         <div className="examples"><span>Or try</span>{examples.map((example) => <button key={example.label} type="button" onClick={() => { setDraft(example.event); textArea.current?.focus(); }}>{example.label}<span aria-hidden="true"> +</span></button>)}</div>
       </section>
 
@@ -163,7 +216,7 @@ export default function Crowd() {
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
         {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. This crowd is still available on the page.</p>}
         {pending && <p className="pending-event">Reacting to: “{pending}”</p>}
-        {failure && <div className="error" role="alert"><div><strong>{failure.message}</strong><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event)}>Try this event again</button></div>}
+        {failure && <div className="error" role="alert"><div><strong>{failure.message}</strong><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event, failure.requestId)}>{failure.requestId ? "Check this request again" : "Try this event again"}</button></div>}
         {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : restored ? "FROM HISTORY" : "REACTING TO"}</span><p>“{result.event}”</p><ShareReaction result={result} mode={mode} pending={!!pending} /></div>}
       </CrowdExplorer>
     </>
