@@ -167,3 +167,4 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Shared bounded body reader; prompt oversized rejection and intact Stripe signature bytes.
 - [x] Unit/integration, desktop/mobile, production-build and read-only hosted query checks.
 - [ ] Lance's local acceptance. Production deployment is separate.
+- [x] Lance authorized push/deployment after the fresh smoke pass; `447a08e` deployed with live route, browser, share-preview and access-boundary checks. See hosted rollout evidence.
