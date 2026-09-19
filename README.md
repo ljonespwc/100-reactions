@@ -81,6 +81,8 @@ A [Leaderboard](docs/SPEC.md#17-planned-leaderboard-and-voting) is also planned:
 
 [Marketing and footer credits](docs/SPEC.md#18-planned-launch-outreach-and-footer-credits) include recipient-specific hypothetical reaction boards for Pieter Levels, TypeSafe, and a small suggested shortlist. The linked footer badges are implemented locally; outreach remains notes only and no messages have been sent.
 
+[Gallery, About, and navigation](docs/SPEC.md#19-planned-gallery-about-and-light-site-navigation) are planned: Play / Gallery / Leaderboard / About. Lance curates Gallery entries; the Leaderboard ranks that same collection by audience votes, sharing entry IDs and voting limits. Public submissions are deferred. About copy and project links will be agreed with Lance before implementation.
+
 ## Deployment boundary
 
 [GitHub](https://github.com/ljonespwc/100-reactions) backs up this private repository. No Vercel project, linked deployment, production environment, or Supabase resource has been created. Public deployment is a later step: add the server credential to Vercel, set a request/spend limit for the public endpoint, and verify the full flow there before publishing.
