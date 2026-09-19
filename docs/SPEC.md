@@ -1,8 +1,8 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 2.3\
+Version: 2.4\
 Date: September 18, 2026\
-Status: All four views, history/backup, sharing, credits, Gallery, Leaderboard/claps, navigation, About, local generation safeguards, paid-pack placeholder, and Crowd Impact scoring are implemented. Accounts, cross-browser history, public storage/enforcement, payments, and outreach remain planned. See CHECKLIST.md for validation and acceptance.\
+Status: The local experiences remain implemented. Supabase accounts, private cross-browser history, Resend six-digit login, durable quotas, and hosted Gallery/claps are now implemented and undergoing protected deployment acceptance. Stripe Checkout and webhook fulfillment are implemented; provider validation and public launch remain in progress. See docs/HOSTED-ROLLOUT.md for current setup and remaining gates. Outreach remains planning only.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
 Model: **Jev**, from TypeSafe AI.
 
@@ -19,6 +19,8 @@ These are fictional interpretations, not survey results or predictions about rea
 ## 2. Scope and authority
 
 This file consolidates the product direction agreed in the originating conversation. It is the source of truth for a subsequent implementation task.
+
+September 18 hosted authorization supersedes earlier local-only sequencing: provision Supabase Micro, Vercel, Resend using the existing verified sending domain, and Stripe for a one-time **US$10 / 100 full-crowd runs**. Verify protected hosting/accounts first, payments next, and then connect **100reactions.com**. Anonymous history stays in the browser; signed-in history is private and cross-browser, with explicit local import. Signing in does not reset the IP allowance. Sharing is available to everyone. No social OAuth, new marketing segment, automatic private-history publication, or outreach sends.
 
 ### Required product decisions
 

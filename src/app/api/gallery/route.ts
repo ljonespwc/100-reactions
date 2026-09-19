@@ -1,5 +1,7 @@
 import { giveClap, readGallery } from "@/lib/gallery-store";
 import { isRecord } from "@/lib/crowd";
+import { isHosted } from "@/lib/hosted";
+import { hostedGallery } from "@/lib/hosted-gallery";
 
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "no-store" };
@@ -15,12 +17,14 @@ function guard(request: Request, write = false) {
 }
 
 export async function GET(request: Request) {
+  if (isHosted()) return hostedGallery(request);
   const blocked = guard(request); if (blocked) return blocked;
   try { return Response.json({ entries: await readGallery(identity) }, { headers }); }
   catch { return Response.json({ error: "The collection couldn't be loaded. Your saved data has been kept." }, { status: 503, headers }); }
 }
 
 export async function POST(request: Request) {
+  if (isHosted()) return hostedGallery(request);
   const blocked = guard(request, true); if (blocked) return blocked;
   if (!request.headers.get("content-type")?.startsWith("application/json")) return Response.json({ error: "Expected JSON." }, { status: 415, headers });
   let data: unknown;

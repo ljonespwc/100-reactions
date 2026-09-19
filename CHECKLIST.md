@@ -66,35 +66,35 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 
 - [ ] Lance’s hands-on review of cards, grouping, Spotlight, and sharing.
 
-## M6 — Local safeguards implemented; accounts and public enforcement next
+## M6 — Accounts and hosted safeguards implemented; hosted acceptance in progress
 
 - [x] Working offer: three one-time free runs, then $10 for 100 additional full-crowd runs. Honest checkout placeholder; no payment integration yet.
 - [x] Persistent local allowance, one active run, exact request replay, atomic daily cap, and failure accounting. Local browsers share one connection; production generation disabled until hosted enforcement exists.
-- [ ] Adapt Trolley's six-digit email-code experience into an email-only modal; no passwords or social OAuth.
-- [ ] Show account prompt after the third result; add returning-user Sign in, preserving draft and crowd.
-- [ ] Provision Supabase Auth and email delivery only when implementation is requested; verify account identity across browsers.
-- [ ] Enforce three free runs per IP, plus signed-in account allowance; changing email or clearing browser data must not reset it.
-- [ ] Add trusted-IP handling, durable atomic reservations, duplicate-request handling, one active run per IP/account, and failure accounting.
+- [x] Adapt Trolley's six-digit email-code experience into an email-only modal; no passwords or social OAuth.
+- [x] Show account prompt after the third result; add returning-user Sign in, preserving draft and crowd.
+- [x] Provision Supabase Auth and email delivery on Lance's September 18 authorization; verify independent account sessions.
+- [x] Enforce three free runs per IP, plus signed-in account allowance; changing email or clearing browser data does not reset the stored IP quota.
+- [x] Add trusted-IP handling, durable atomic reservations, duplicate-request handling, one active run per IP/account, and failure accounting; Vercel edge acceptance remains below.
 - [x] Reduce new-event limit to 500 characters in UI/server; cap streamed request bodies at 8 KiB and preserve longer saved results.
 - [x] Add local 100-run UTC daily cap and generation pause switch.
 - [ ] Port safeguards to durable hosted storage and verify actual billing/provider spending-cap availability.
 - [ ] Rate-limit email-code sends/resends and verification attempts; verify expiry and single-use behaviour.
 - [ ] Run section 16 acceptance checks for account flow, quota races/bypasses, failures, input limits, isolation, and cost controls.
-- [ ] Add private cross-browser history for every signed-in email account, with safe local-history import; anonymous history stays local.
-- [ ] Connect Resend using the verified existing sending domain and test six-digit email delivery.
+- [x] Add private cross-browser history for every signed-in email account, with explicit local-history import; anonymous history stays local.
+- [x] Connect Resend using the verified existing sending domain and test real six-digit email delivery and sign-in.
 - [ ] Connect Stripe checkout and webhook-confirmed paid credits; sign-in alone does not reset free runs.
 - [ ] Lance's hands-on acceptance before public launch. Sharing remains available to everybody.
 
 ## M7 — Leaderboard and claps (local implementation)
 
 - [x] Use the authorized ranked browsing flow and applause; start from the curated Gallery rather than public submissions. Public account rules remain deferred.
-- [ ] Store explicitly published, validated full results in Supabase with stable entry IDs; never automatically publish private history.
+- [x] Store explicitly published, validated full results in Supabase with stable entry IDs; never automatically publish private history.
 - [x] Build Leaderboard button above the grid, opening rank #1 with Previous/Next and Back to my crowd; preserve saved reactions and stable browsing order without Jev calls.
 - [x] Add Most applauded (default) and Biggest reactions rankings over curated Gallery entries, separate metrics and deterministic ties, #1 on view change, and URLs preserving view/entry through refresh and Back.
 - [x] Add prominent applause below the crowd, total claps, and personal `n / 50` progress.
 - [x] Persist local counts with atomic updates and retry deduplication; all loopback browsers share one 50-clap allowance per entry.
-- [ ] Enforce 50 lifetime votes per IP per reaction set, with atomic updates, retry deduplication, and a compatible request throttle.
-- [ ] Preserve votes across browser/email changes and enforce signed-in account ceilings; document shared-IP limitations.
+- [x] Enforce 50 lifetime votes per IP per reaction set, with atomic updates, retry deduplication, and a compatible request throttle.
+- [x] Preserve votes across browser/email changes and enforce signed-in account ceilings; document shared-IP limitations.
 - [x] Test local ranking, replay, 50/51 boundaries, two-entry allowances, concurrent votes, failure recovery, privacy, and desktop/mobile use.
 - [ ] Lance's hands-on acceptance before publication.
 
@@ -129,8 +129,11 @@ Next public-launch work remains M6 and Supabase-backed publication/voting. Miles
 - [x] Document all weights and first-pass scores for the actual saved crowds.
 - [ ] Lance's hands-on calibration of the initial weights and display.
 
-## Public deployment (separate request)
+## Public deployment (authorized September 18; in progress)
 
-- [ ] Configure Vercel and Lance's acquired 100reactions.com domain when deployment is requested.
-- [ ] Configure server secret and public endpoint request/spend limits.
+- [x] Provision protected Vercel project, connect GitHub, and provision Supabase Micro.
+- [x] Configure server environment and durable endpoint request/spend limits; generation paused during acceptance.
+- [ ] Connect and verify Lance's acquired 100reactions.com domain after protected/payment checks.
 - [ ] Verify hosted behaviour and publish only when requested.
+
+Current provider identifiers, test evidence, and outstanding gates: [Hosted rollout](docs/HOSTED-ROLLOUT.md).

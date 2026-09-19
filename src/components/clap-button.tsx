@@ -2,8 +2,10 @@
 
 import { useRef, useState } from "react";
 import { CLAP_LIMIT, parseGallery, type GalleryEntry } from "@/lib/gallery";
+import { useAccount } from "./account";
 
 export default function ClapButton({ entry, onSaved }: { entry: GalleryEntry; onSaved: (entry: GalleryEntry) => void }) {
+  const account = useAccount();
   const queue = useRef<string[]>([]);
   const running = useRef(false);
   const confirmed = useRef(entry.yourClaps);
@@ -48,6 +50,6 @@ export default function ClapButton({ entry, onSaved }: { entry: GalleryEntry; on
     <div className="clap-meter" aria-hidden="true"><span style={{ width: `${given / CLAP_LIMIT * 100}%` }} /></div>
     <p className="clap-allowance" role="status">{entry.yourClaps >= CLAP_LIMIT ? "All 50 claps given. A standing ovation." : `${given} / 50 claps given`}{pending > 0 && !error ? " · Saving…" : ""}</p>
     {error && <div className="clap-error" role="alert"><p>{error}</p><button type="button" onClick={() => void drain()}>Retry saving claps</button></div>}
-    <p className="local-clap-note">Local preview · browsers on this Mac share the 50-clap allowance.</p>
+    <p className="local-clap-note">{account.enabled ? "Up to 50 claps per crowd, shared across your connection and signed-in account." : "Local preview · browsers on this Mac share the 50-clap allowance."}</p>
   </section>;
 }

@@ -103,6 +103,22 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .crowd-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0; }
 .crowd-toolbar p { font-size: 11px; color: var(--muted); line-height: 1.6; }
 .view-switch { display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 10px; flex-shrink: 0; }
+.account-nav { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 10px 15px; font-size: 12px; }
+.account-dialog { max-width: 480px; }
+.account-dialog h2 { font-size: 30px; margin: 10px 0 20px; }
+.account-dialog p { line-height: 1.65; }
+.account-label { display: block; margin: 24px 0 8px; font-size: 13px; }
+.account-dialog input[type="email"] { width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+.account-dialog .collection-cta { margin-top: 20px; }
+.code-field { border: 0; margin: 24px 0; padding: 0; }
+.code-field legend { font-size: 13px; margin-bottom: 12px; }
+.code-digits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.code-digits input { width: 100%; text-align: center; font: inherit; font-size: 26px; padding: 14px 0; border: 1px solid #b4bea2; border-radius: 8px; background: #fff; color: var(--ink); }
+.account-secondary { display: flex; justify-content: space-between; margin-top: 22px; gap: 12px; }
+.account-secondary button, .account-text-button { border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; padding: 10px 0; text-decoration: underline; }
+.account-text-button { display: block; margin-top: 16px; }
+.history-account-tools { padding: 14px; margin: 16px 0; background: #edf0e5; border-radius: 10px; }
+.history-account-tools button { border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); padding: 10px 12px; }
 .view-switch button { border: 0; border-radius: 7px; padding: 10px 12px; background: transparent; color: #626854; font-size: 12px; }
 .view-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 5px #2221; }
 .group-heading { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 22px 0 6px; font-size: 16px; font-weight: 500; }
@@ -345,3 +361,9 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 }
 @media (prefers-reduced-motion: reduce) { .clap-burst { display: none; } }
 @media (max-width: 540px) { .crowd-toolbar { align-items: flex-start; flex-direction: column; gap: 0; } .person-role { font-size: 11px; } .person-dialog { width: 100%; max-width: none; max-height: 94dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; padding: 22px; } .spotlight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.payment-notice { margin: 0 0 24px; padding: 16px 20px; background: #edf3eb; border: 1px solid #ccd9c9; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.payment-notice p { margin: 0; }
+.payment-notice > div { display: flex; gap: 16px; flex-shrink: 0; }
+.payment-notice button { border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; }
+@media(max-width: 600px) { .payment-notice { align-items: flex-start; flex-direction: column; gap: 12px; } }

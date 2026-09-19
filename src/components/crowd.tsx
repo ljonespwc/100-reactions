@@ -10,6 +10,7 @@ import ShareReaction from "./share-reaction";
 import { type ViewMode } from "@/lib/views";
 import { readAllowance, type Allowance } from "@/lib/run-policy";
 import { scoreCrowd } from "@/lib/impact";
+import { useAccount } from "./account";
 
 const examples = [
   { label: "A three-day weekend", event: "Starting tomorrow, everyone gets a three-day weekend." },
@@ -30,6 +31,8 @@ async function saveDesktopBackup(entries: SavedCrowd[]): Promise<"saved" | "fail
 }
 
 export default function Crowd() {
+  const account = useAccount();
+  const { enabled: accountsEnabled, open: openAccount } = account;
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<CrowdResult | null>(null);
   const [previousResult, setPreviousResult] = useState<CrowdResult | null>(null);
@@ -40,6 +43,9 @@ export default function Crowd() {
   const [lastFreeResult, setLastFreeResult] = useState<string | null>(null);
   const limitDialog = useRef<HTMLDialogElement>(null);
   const [history, setHistory] = useState<SavedCrowd[]>([]);
+  const [accountHistory, setAccountHistory] = useState<SavedCrowd[]>([]);
+  const [historyBusy, setHistoryBusy] = useState(false);
+  const visibleHistory = account.user ? accountHistory : history;
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<ViewMode>("people");
   const [restored, setRestored] = useState(false);
@@ -61,15 +67,19 @@ export default function Crowd() {
     }
     void refreshAllowance();
     window.addEventListener("focus", refreshAllowance);
-    return () => { controller.abort(); window.removeEventListener("focus", refreshAllowance); };
+    window.addEventListener("reactions-account-change", refreshAllowance);
+    return () => { controller.abort(); window.removeEventListener("focus", refreshAllowance); window.removeEventListener("reactions-account-change", refreshAllowance); };
   }, []);
 
   useEffect(() => {
     if (!lastFreeResult) return;
     // Let the full ripple finish before offering the next step.
-    const timer = setTimeout(() => { if (textArea.current?.checkVisibility() && !document.querySelector("dialog[open]")) limitDialog.current?.showModal(); }, 1400);
+    const timer = setTimeout(() => {
+      if (textArea.current?.checkVisibility() && !document.querySelector("dialog[open]")) { if (accountsEnabled) openAccount(); else limitDialog.current?.showModal(); }
+      setLastFreeResult(null);
+    }, 1400);
     return () => clearTimeout(timer);
-  }, [lastFreeResult]);
+  }, [lastFreeResult, accountsEnabled, openAccount]);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
@@ -88,17 +98,44 @@ export default function Crowd() {
     return () => { active = false; };
   }, []);
 
-  function openHistory() {
+  async function loadAccountHistory() {
+    const response = await fetch("/api/history", { cache: "no-store" });
+    if (!response.ok) throw new Error("Your account history couldn’t load. Please try again.");
+    const entries = parseHistory(await response.text());
+    setAccountHistory(entries);
+  }
+  async function importHistory() {
+    setHistoryBusy(true); setHistoryNotice(null);
+    try {
+      const entries = parseHistory(localStorage.getItem(HISTORY_KEY));
+      for (let start = 0; start < entries.length; start += 50) {
+        const response = await fetch("/api/history", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ version: 1, entries: entries.slice(start, start + 50) }) });
+        if (!response.ok) throw new Error("The import couldn’t finish. Your browser history is unchanged; it’s safe to retry.");
+      }
+      await loadAccountHistory();
+      setHistoryNotice(entries.length ? "Browser history copied to your account. The originals are still on this device." : "There are no saved crowds in this browser to import.");
+    } catch (error) { setHistoryNotice(error instanceof Error ? error.message : "History couldn’t be imported."); }
+    finally { setHistoryBusy(false); }
+  }
+  async function openHistory() {
+    historyDialog.current?.showModal();
+    setHistoryNotice(null);
+    if (account.user) {
+      setHistoryBusy(true);
+      try { await loadAccountHistory(); }
+      catch (error) { setHistoryNotice(error instanceof Error ? error.message : "History couldn’t load."); }
+      finally { setHistoryBusy(false); }
+      return;
+    }
     try {
       setHistory(mergeHistory(history, parseHistory(localStorage.getItem(HISTORY_KEY))));
     } catch {
       setHistoryNotice("Saved history couldn't be read. Results from this visit are still available below.");
     }
-    historyDialog.current?.showModal();
   }
 
   function restore(entry: SavedCrowd) {
-    if (inFlight.current) return;
+    if (!account.ready || inFlight.current) return;
     setResult(entry);
     setDraft(entry.event);
     setFailure(null);
@@ -108,8 +145,8 @@ export default function Crowd() {
 
   async function submit(event: string, retryId?: string) {
     event = event.trim();
-    if (inFlight.current || !event || Array.from(event).length > MAX_EVENT_LENGTH) return;
-    if (!retryId && allowance?.remaining === 0) { limitDialog.current?.showModal(); return; }
+    if (!account.ready || inFlight.current || !event || Array.from(event).length > MAX_EVENT_LENGTH) return;
+    if (!retryId && allowance?.remaining === 0 && !allowance.paidRemaining) { if (account.enabled) account.open(); else limitDialog.current?.showModal(); return; }
     inFlight.current = true;
     setPending(event);
     setFailure(null);
@@ -126,14 +163,20 @@ export default function Crowd() {
       if (!response.ok) {
         const code = isRecord(data) ? data.code : null;
         uncertain = code === "in_progress" || code === "uncertain" || code === "unavailable";
-        if (code === "free_limit") { limitDialog.current?.showModal(); return; }
+        if (code === "free_limit") { if (account.enabled) account.open(); else limitDialog.current?.showModal(); return; }
         throw new Error(isRecord(data) && typeof data.error === "string" ? data.error : "The crowd couldn't finish reacting. Please try again.");
       }
       const nextResult = parseCrowdResult(data, requestId, event);
       setPreviousResult(result);
       setResult(nextResult);
       setRestored(false);
-      if (a?.remaining === 0) setLastFreeResult(requestId);
+      if (a?.remaining === 0 && !a.paidRemaining) setLastFreeResult(requestId);
+      // The server knows which identity owned this request, even if sign-in
+      // completed while the request was in flight.
+      if (account.user || (isRecord(data) && data.historyScope === "account")) {
+        setAccountHistory(current => mergeHistory([{ ...nextResult, savedAt: new Date().toISOString() }], current));
+        return;
+      }
       const sessionHistory = mergeHistory([{ ...nextResult, savedAt: new Date().toISOString() }], history);
       setHistory(sessionHistory);
       let backupEntries = sessionHistory;
@@ -163,8 +206,8 @@ export default function Crowd() {
         <span className="limit-emoji" aria-hidden="true">👏</span>
         <h2 id="limit-title">That’s your three free runs.</h2>
         <p id="limit-description">Your crowds are yours to revisit and share. Want to see what happens next?</p>
-        <div className="run-pack"><strong>$10 <span>for 100 more runs</span></strong><p>Each run gives you all 100 people’s reactions to one event.</p></div>
-        <p className="checkout-note">Paid packs are coming soon. Checkout isn’t available yet.</p>
+        <div className="run-pack"><strong>US$10 <span>for 100 more runs</span></strong><p>Each run gives you all 100 people’s reactions to one event.</p></div>
+        {account.enabled ? <button className="collection-cta" onClick={() => { limitDialog.current?.close(); account.open(); }}>Open my account</button> : <p className="checkout-note">Paid packs are coming soon. Checkout isn’t available yet.</p>}
         <button className="collection-cta" type="button" onClick={() => limitDialog.current?.close()}>Back to my crowd</button>
         <p className="limit-sharing">Viewing and sharing your saved crowds stays free. No account required.</p>
       </dialog>
@@ -172,10 +215,12 @@ export default function Crowd() {
         <div className="history-heading"><div><p className="eyebrow">PREVIOUS PERSPECTIVES</p><h2 id="history-title">Your past crowds</h2></div>
           <button type="button" className="history-close" aria-label="Close history" onClick={() => historyDialog.current?.close()}>×</button>
         </div>
-        <p id="history-description">Saved in this browser. Reopen a crowd without running it again.</p>
+        <p id="history-description">{account.user ? "Private history saved to your account, available in every browser where you sign in." : "Saved in this browser. Reopen a crowd without running it again."}</p>
+        {account.user && <div className="history-account-tools"><p>Have older crowds saved on this device?</p><button disabled={historyBusy} onClick={() => void importHistory()}>Import this browser’s history</button></div>}
+        {historyBusy && <p role="status">Loading your history…</p>}
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
-        {history.length === 0 ? <p className="history-empty">Your next crowd starts your history.</p> :
-          <ol className="history-list">{history.map((entry) => <li key={entry.requestId}>
+        {visibleHistory.length === 0 ? <p className="history-empty">Your next crowd starts your history.</p> :
+          <ol className="history-list">{visibleHistory.map((entry) => <li key={entry.requestId}>
             <button type="button" className="history-entry" onClick={() => restore(entry)} aria-label={`Reopen: ${entry.event}`}>
               <time dateTime={entry.savedAt}>{new Date(entry.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>
               <span className="history-event">{entry.event}</span>
@@ -183,7 +228,7 @@ export default function Crowd() {
               <span className="history-preview"><span aria-hidden="true">{entry.reactions.slice(0, 6).map((r) => reactionById.get(r.reactionId)!.emoji).join(" ")}</span><span>See It</span></span>
             </button>
           </li>)}</ol>}
-        <p className="history-footnote">History stays on this device. Clearing this site’s browser data removes it.</p>
+        <p className="history-footnote">{account.user ? "Your account history remains saved when you sign out." : "History stays on this device. Clearing this site’s browser data removes it."}</p>
         {desktopBackup === "saved" && <p className="history-footnote">Desktop backup updated: <strong>100-reactions-history.json</strong></p>}
         {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. Existing backup files have been kept.</p>}
       </dialog>
@@ -199,15 +244,16 @@ export default function Crowd() {
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void submit(draft); } }} />
           <div className="composer-bottom"><span id="event-hint" className={count > MAX_EVENT_LENGTH ? "limit-error" : "hint"}>{count.toLocaleString()} / 500 characters</span>
-            <button className="submit" type="submit" disabled={!!pending || count === 0 || count > MAX_EVENT_LENGTH}>{pending ? "Reacting…" : "Show their reactions"}<span aria-hidden="true">↗</span></button>
+            <button className="submit" type="submit" disabled={!account.ready || !!pending || count === 0 || count > MAX_EVENT_LENGTH}>{pending ? "Reacting…" : "Show their reactions"}<span aria-hidden="true">↗</span></button>
           </div>
         </form>
         <div className="run-allowance">{allowanceError ? "Run availability couldn’t be checked. The server will verify it before generating." : allowance ? <>
           <span>{allowance.remaining} of 3 free runs left</span>
+          {!!allowance.paidRemaining && <span> · {allowance.paidRemaining} paid runs left</span>}
           {allowance.reason === "paused" && <span> · New reactions are paused.</span>}
           {allowance.reason === "daily_limit" && <span> · Today’s generation limit has been reached.</span>}
-          {allowance.remaining === 0 && <button type="button" onClick={() => limitDialog.current?.showModal()}>More runs</button>}
-          <small>Local preview · browsers on this Mac share this allowance.</small>
+          {allowance.remaining === 0 && <button type="button" onClick={() => account.enabled ? account.open() : limitDialog.current?.showModal()}>More runs</button>}
+          <small>{account.enabled ? "Three free runs per connection. Sign-in doesn’t reset the allowance." : "Local preview · browsers on this Mac share this allowance."}</small>
         </> : "Checking free runs…"}</div>
         <div className="examples"><span>Or try</span>{examples.map((example) => <button key={example.label} type="button" onClick={() => { setDraft(example.event); textArea.current?.focus(); }}>{example.label}<span aria-hidden="true"> +</span></button>)}</div>
       </section>

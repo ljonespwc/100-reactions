@@ -1,0 +1,13 @@
+.git
+.env*
+.local
+.next
+.next-hosted
+node_modules
+work
+test-results
+playwright-report
+outputs
+supabase/.temp
+supabase/.branches
+*.tsbuildinfo

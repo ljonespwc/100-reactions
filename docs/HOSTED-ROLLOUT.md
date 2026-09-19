@@ -1,0 +1,45 @@
+# Hosted rollout — September 18, 2026
+
+Authorized sequence: protected hosting and database → accounts/durable safeguards/history → email verification → Stripe → 100reactions.com. Existing local history and backups remain intact. No marketing sends or new Resend segment.
+
+- [x] Create Supabase `100-reactions`, Micro, us-west-1, in ljonespwc's Pro organization (ref `vxtrwkdgzdhsbzhajgdk`).
+- [x] Create/link Vercel `100-reactions` in Lance's projects. Deployment protection is enabled.
+- [x] Connect `ljonespwc/100-reactions` to Vercel after Lance selected the repo in the existing GitHub installation.
+- [x] Provision backend server environment and verify read-back without exposing values; production generation remains paused.
+- [x] Apply migrations `202609190001_hosted` and `202609190002_payments`: private history, atomic quotas, curated Gallery/claps, auth throttles, and paid ledger.
+- [x] Build six-digit email-only modal inspired by Trolley, plus returning sign-in and sign-out.
+- [x] Configure Resend SMTP with existing verified send.sweatreceipts.com and verify real email-code sign-in. Configure 10-minute expiry, 60-second resend spacing, and bounded attempts/sends.
+- [x] Verify private cross-browser history and account isolation with real Supabase sessions; browser tests cover explicit import, sign-out, anonymous history, and sharing.
+- [x] Verify durable quota races, retries, failure accounting, clap caps, auth attempt limits, and purchase/refund idempotency against real Supabase in rolled-back SQL tests. Verify trusted-IP normalization and origin rejection in unit tests.
+- [ ] Verify Vercel edge/header behavior and complete hosted generation acceptance (within authorized paid-call budget).
+- [ ] Deploy protected preview and verify rendered desktop/mobile flow.
+- [x] Connect real Stripe test Checkout for **USD 10.00 / 100 full-crowd runs** through the local hosted app. Verify declined card, successful browser payment, signed webhook, exactly 100 credits, duplicate notifications, full test refund and out-of-order success after refund.
+- [ ] Configure live Stripe only with verified account/products/webhook setup.
+- [ ] Connect apex and www domain using Vercel's actual DNS requirements; verify TLS and canonical redirects.
+- [ ] Complete public-launch acceptance, then enable production generation and indexing.
+- [ ] Commit/push code, migration, setup instructions, and validation evidence.
+
+Secrets remain in ignored owner-only files/provider environments. Supabase compute is approximately US$10/month for Micro; shared organization credits apply at organization level. Resend observed at 4/3,000 transactional emails this month, 0/100 today, 3/3 marketing segments, and 1/3 verified domains. Login emails require no segment. Keep email sends bounded; no plan upgrade requested.
+
+## Provider state
+
+- Vercel project `prj_zetvJex9iitA1xY7dlSZJ1EXpDzb`, scope `lances-projects-6d1c03d4`, Node 24, sfo1. Protected deployment `dpl_GSLGQzf98SjKG3GP9Ahh3MV9CPCP` rendered the four curated Gallery crowds; this deployment predates final payment/account changes. Unauthenticated access redirects to Vercel authentication. No custom domain connected yet.
+- Supabase `vxtrwkdgzdhsbzhajgdk`, us-west-1, Micro. App tables have RLS and service-role-only access; browser clients use app routes. `SUPABASE_SERVICE_ROLE_KEY`, `APP_SECRET`, and `TYPESAFE_API_KEY` stay server-side.
+- Real Resend-delivered code verified against the local hosted app on port 3101. Original file-mode app remains on port 3100. The sending identity is `100reactions@send.sweatreceipts.com`; no new marketing segment was created.
+- Stripe account `acct_1TLyvN3RMDElG6PY`: explicitly approved restricted key `100 Reactions` created after email verification and saved directly as Vercel Production Secret `STRIPE_SECRET_KEY`. Product `prod_VHrAbEa5756cBU`, one-time USD 10.00 price `price_1UHHRv3RMDElG6PYOkUlp1dN`; production `STRIPE_PRICE_ID` saved. Webhook configuration and real test-mode payment acceptance are outstanding; checkout remains unavailable without the webhook secret.
+- Stripe test product `prod_VHrES6yYNZdSww`, price `price_1UHHWC3RMDElG6PYnyWRDVGb`. Existing test-mode key is stored in Vercel Development and ignored owner-only `.env.hosted.local`, separate from the restricted production key. Stripe CLI forwards signed test events to local port 3101. Test purchase was fully refunded in test mode; no real money moved and its credits are revoked.
+- Zero Jev calls during hosted provisioning so far. Automated browser tests intercept `/api/react`.
+
+## Run and verify
+
+Use `.env.example` for environment names; keep `.env.hosted.local` ignored and owner-only. Do not replace `.env.local`, which preserves the original local preview. Load hosted variables into a child process before starting Next on port 3101; do not pass Node's `--env-file` through Next's worker `NODE_OPTIONS`. `APP_BACKEND=supabase` uses `.next-hosted` only in development.
+
+`npm run check:hosted` targets the local hosted server, creates temporary test-only Supabase users without sending email, checks private history across independent sessions and concurrent quota reservations, and removes its own user/run fixtures. `supabase/tests/hosted.sql` performs transactional checks and rolls back. `npm run gallery:publish` is an explicit publication action for the local curated collection.
+
+Keep generation paused during provisioning. Configure four Stripe events at `/api/stripe/webhook`: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, and `charge.dispute.created`. Validate successful test Checkout, duplicate delivery, cancellation/decline, and revoked credits before enabling paid public use.
+
+For explicit test-only payment acceptance, complete a Checkout with a Stripe test card while the CLI listener is forwarding events. Run `node --env-file=.env.hosted.local --import tsx scripts/check-stripe-purchase.ts cs_test_...`. This replays signed HTTP events and **fully refunds that specific test purchase**. It rejects live keys/sessions. Production credentials cannot run this test.
+
+## Packaging correction
+
+The first protected CLI upload accidentally included ignored local testing files. It was deleted before custom-domain publication. Added `.vercelignore`, checked a clean dry-run, and inspected the replacement provider source manifest: zero local stores, environment files, scratch files, or development output. Git ignore rules alone are not the CLI deployment exclusion policy. Recheck the upload manifest when deployment inputs change.

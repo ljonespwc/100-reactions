@@ -12,12 +12,18 @@
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm test",
     "test:live": "node --env-file=.env.local --import tsx scripts/live-jev.ts",
-    "gallery": "tsx scripts/curate-gallery.ts"
+    "gallery": "tsx scripts/curate-gallery.ts",
+    "gallery:publish": "node --env-file=.env.hosted.local --import tsx scripts/publish-gallery.ts",
+    "check:hosted": "node --env-file=.env.hosted.local --import tsx scripts/check-hosted.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.116.0",
+    "ipaddr.js": "^2.5.0",
     "next": "16.3.5",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "stripe": "^22.6.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

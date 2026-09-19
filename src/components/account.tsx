@@ -1,0 +1,118 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+
+type User = { id: string; email: string };
+type Account = { ready: boolean; enabled: boolean; user: User | null; epoch: number; open: () => void; refresh: () => Promise<void>; checkout: boolean };
+const AccountContext = createContext<Account>({ ready: false, enabled: false, user: null, epoch: 0, open: () => {}, refresh: async () => {}, checkout: false });
+export const useAccount = () => useContext(AccountContext);
+
+export async function accountAction(body: Record<string, unknown>) {
+  const response = await fetch("/api/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error ?? "Please try again.");
+  return data;
+}
+function CodeInput({ value, onChange }: { value: string[]; onChange: (digits: string[]) => void }) {
+  const inputs = useRef<Array<HTMLInputElement | null>>([]);
+  function focus(index: number) { inputs.current[Math.max(0, Math.min(5, index))]?.focus(); }
+  function update(index: number, raw: string) {
+    const digits = raw.replace(/\D/g, "").slice(0, 6 - index); const next = [...value];
+    if (!digits) next[index] = "";
+    else [...digits].forEach((digit, offset) => { next[index + offset] = digit; });
+    onChange(next); if (digits) focus(index + digits.length);
+  }
+  return <fieldset className="code-field"><legend>Six-digit code</legend><div className="code-digits">{value.map((digit, i) => <input key={i} ref={el => { inputs.current[i] = el; }} aria-label={`Digit ${i + 1} of 6`} value={digit} type="text" inputMode="numeric" autoComplete={i === 0 ? "one-time-code" : "off"} maxLength={6} required
+    onFocus={event => event.currentTarget.select()} onChange={event => update(i, event.target.value)}
+    onPaste={event => { event.preventDefault(); update(i, event.clipboardData.getData("text")); }}
+    onKeyDown={event => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); focus(i + (event.key === "ArrowLeft" ? -1 : 1)); }
+      if (event.key === "Backspace" && !digit && i > 0) { event.preventDefault(); const next = [...value]; next[i - 1] = ""; onChange(next); focus(i - 1); }
+    }} />)}</div></fieldset>;
+}
+
+export default function AccountProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState({ ready: false, enabled: false, user: null as User | null, epoch: 0, checkout: false });
+  const dialog = useRef<HTMLDialogElement>(null);
+  const checkoutRequest = useRef<string | null>(null);
+  const refreshVersion = useRef(0);
+  const [email, setEmail] = useState(""); const [destination, setDestination] = useState("");
+  const [digits, setDigits] = useState(Array<string>(6).fill(""));
+  const [cooldown, setCooldown] = useState(0); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  const open = useCallback(() => { setError(""); dialog.current?.showModal(); }, []);
+  const refresh = useCallback(async () => {
+    const version = ++refreshVersion.current;
+    const response = await fetch("/api/account", { cache: "no-store" });
+    if (version !== refreshVersion.current) return;
+    if (response.status === 401) {
+      setState(previous => ({ ...previous, ready: true, enabled: true, user: null, epoch: previous.epoch + (previous.user ? 1 : 0) }));
+      return;
+    }
+    if (!response.ok) throw new Error("Your account couldn’t be checked. Please try again.");
+    const data = await response.json();
+    if (version !== refreshVersion.current) return;
+    setState(previous => ({ ready: true, enabled: data.enabled === true, user: data.user ?? null, checkout: data.checkout === true,
+      epoch: previous.epoch + (previous.user && previous.user.id !== data.user?.id ? 1 : 0) }));
+  }, []);
+  useEffect(() => {
+    const sync = () => { void refresh().catch(() => {}); };
+    sync(); window.addEventListener("focus", sync);
+    return () => window.removeEventListener("focus", sync);
+  }, [refresh]);
+  useEffect(() => {
+    if (!cooldown) return;
+    const timer = setTimeout(() => setCooldown(value => Math.max(0, value - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
+  async function send() {
+    setBusy(true); setError("");
+    try { const data = await accountAction({ action: "send", email }); setDestination(data.destination); setDigits(Array<string>(6).fill("")); setCooldown(data.cooldown); }
+    catch (error) { setError(error instanceof Error ? error.message : "Please try again."); }
+    finally { setBusy(false); }
+  }
+  async function verify() {
+    setBusy(true); setError("");
+    try { await accountAction({ action: "verify", code: digits.join("") }); await refresh(); setDestination(""); dialog.current?.close(); window.dispatchEvent(new Event("reactions-account-change")); }
+    catch (error) { setError(error instanceof Error ? error.message : "Please try again."); }
+    finally { setBusy(false); }
+  }
+  async function signout() {
+    setBusy(true); setError("");
+    try { await accountAction({ action: "signout" }); await refresh(); setEmail(""); setDestination(""); dialog.current?.close(); window.dispatchEvent(new Event("reactions-account-change")); }
+    catch (error) { setError(error instanceof Error ? error.message : "Please try again."); }
+    finally { setBusy(false); }
+  }
+  async function buy() {
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestId: checkoutRequest.current ??= crypto.randomUUID() }) });
+      const data = await response.json();
+      if (!response.ok || typeof data.url !== "string" || new URL(data.url).origin !== "https://checkout.stripe.com") throw new Error(data.error ?? "Checkout couldn’t open. Please try again.");
+      window.location.assign(data.url);
+    } catch (error) { setError(error instanceof Error ? error.message : "Please try again."); setBusy(false); }
+  }
+  return <AccountContext.Provider value={{ ...state, refresh, open }}>
+    {children}
+    <dialog ref={dialog} className="history-dialog account-dialog" aria-labelledby="account-title">
+      <div className="history-heading"><p className="eyebrow">YOUR HUNDRED PERSPECTIVES</p><button type="button" className="history-close" aria-label="Close account" onClick={() => dialog.current?.close()}>×</button></div>
+      <h2 id="account-title">{state.user ? "Your account" : destination ? "Check your inbox" : "Keep your crowds close."}</h2>
+      {state.user ? <>
+        <p>Signed in as <strong>{state.user.email}</strong></p><p>Your account history follows you between browsers.</p>
+        <div className="run-pack"><strong>US$10 <span>for 100 more runs</span></strong><p>One event. All 100 reactions. A one-time purchase.</p></div>
+        {state.checkout ? <button className="collection-cta" disabled={busy} onClick={() => void buy()}>Get 100 more runs</button> : <p>Checkout is coming soon.</p>}
+        <button className="account-text-button" disabled={busy} onClick={() => void signout()}>Sign out</button>
+      </> : destination ? <form onSubmit={event => { event.preventDefault(); void verify(); }}>
+        <p>Enter the code sent to <strong>{destination}</strong>. It expires in 10 minutes.</p>
+        <CodeInput value={digits} onChange={setDigits} />
+        <button className="collection-cta" disabled={busy || digits.join("").length !== 6}>{busy ? "Checking…" : "Verify and continue"}</button>
+        <div className="account-secondary"><button type="button" disabled={busy || cooldown > 0} onClick={() => void send()}>{cooldown ? `Resend in ${cooldown}s` : "Resend code"}</button><button type="button" disabled={busy} onClick={() => setDestination("")}>Change email</button></div>
+      </form> : <form onSubmit={event => { event.preventDefault(); void send(); }}>
+        <p>Sign in or create an account with your email. Save your history across browsers, with no password to remember.</p>
+        <label className="account-label" htmlFor="account-email">Email address</label><input id="account-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} />
+        <button className="collection-cta" disabled={busy || cooldown > 0}>{busy ? "Sending…" : cooldown ? `Send in ${cooldown}s` : "Send code"}</button>
+        <p className="history-footnote">Signing in saves your history; it doesn’t reset your three free runs. Sharing stays free for everyone.</p>
+      </form>}
+      {error && <p className="history-notice" role="alert">{error}</p>}
+    </dialog>
+  </AccountContext.Provider>;
+}

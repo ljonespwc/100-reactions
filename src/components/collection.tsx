@@ -10,12 +10,14 @@ import CrowdExplorer from "./crowd-explorer";
 import ShareReaction from "./share-reaction";
 import ClapButton from "./clap-button";
 import { scoreCrowd } from "@/lib/impact";
+import { useAccount } from "./account";
 
 function EmojiPreview({ entry }: { entry: GalleryEntry }) {
   return <div className="gallery-mosaic" aria-hidden="true">{entry.result.reactions.filter((_, i) => i % 5 === 0).map((r) => <span key={r.personId}>{reactionById.get(r.reactionId)!.emoji}</span>)}</div>;
 }
 
 export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }) {
+  const { user } = useAccount();
   const params = useSearchParams();
   const router = useRouter();
   const selectedId = params.get("entry");
@@ -51,7 +53,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     const controller = new AbortController(); void load(controller.signal);
     return () => controller.abort();
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     if (detail) {

@@ -2,7 +2,7 @@
 
 Tell 100 fictional people what just happened. Watch their reactions change.
 
-A local Next.js/React app using TypeSafe's Jev for 100 independent choices from a 100-emoji palette. No accounts or database. People, personalities, emoji meanings, and display groups are static JSON.
+A Next.js/React app using TypeSafe's Jev for 100 independent choices from a 100-emoji palette. Local file storage and a Supabase hosted backend are available. People, personalities, emoji meanings, and display groups remain static JSON.
 
 ## Current scope
 
@@ -113,11 +113,15 @@ The ledger uses the same atomic file/lock pattern as Gallery. Keep it private an
 
 **Crowd Impact v1** is implemented locally: an intensity from 0–4 for each reaction meaning, summed across the 100 people, divided by 4, and rounded to 0–100. It automatically scores past and new crowds in Play, History, Gallery/Leaderboard viewers, and shared PNGs. Open **How is this scored?** for the complete breakdown of the current crowd. Fixed weights live in `src/data/impact-weights.json`; [the scoring notes](docs/SCORING.md) document all 100 weights and baseline saved scores. Revisions can rescore old crowds without new Jev calls or changes to saved data. The Leaderboard keeps applause and impact as separate rankings.
 
-## Planned next milestone
+## Hosted accounts and payments
 
-Next: Supabase email-code accounts and private cross-browser history, Resend delivery using the verified existing sending domain, and Stripe checkout/credits. Anonymous history stays local; sharing remains available to everyone. The working offer is $10 for 100 additional full-crowd runs. The placeholder is built, but sign-in, synchronized history, checkout, and paid credits are not connected. The planned domain is **100reactions.com**. See [spec section 16](docs/SPEC.md#16-accounts-free-run-allowance-and-launch-safeguards).
+With `APP_BACKEND=supabase`, six-digit email sign-in, private account history, explicit browser-history import, and durable IP/account quotas replace the local-only backend. Resend SMTP uses the existing verified sending domain. Anonymous history stays local; sharing remains available to everyone. Signing out clears the private crowd from the screen. Production does not write Desktop backups. Local file-mode instructions above still apply when `APP_BACKEND` is unset.
 
-A [Leaderboard](docs/SPEC.md#17-leaderboard-and-claps) is implemented locally with applause. Supabase-backed publication, durable public-IP/account limits, and compatible request throttling remain future work.
+Stripe Checkout sells **US$10 for 100 additional full-crowd runs**. It is available only when all three Stripe environment variables are configured. Only a verified webhook can grant credits; a success redirect cannot. The server validates the exact price, currency, amount, quantity, account identity, and payment, with atomic duplicate handling. Full refunds and disputes revoke the pack without a later payment event restoring it. Provider checkout and webhook acceptance are tracked separately from implementation.
+
+Follow [the hosted rollout](docs/HOSTED-ROLLOUT.md) for current provider state and remaining launch gates. [Spec section 16](docs/SPEC.md#16-accounts-free-run-allowance-and-launch-safeguards) records product requirements.
+
+A [Leaderboard](docs/SPEC.md#17-leaderboard-and-claps) uses the same curated results in both backends. Hosted voting enforces 50 claps per IP/account per entry with retry deduplication and request throttling. `npm run gallery:publish` explicitly publishes the current curated local collection to the configured Supabase project; it never imports private history and preserves existing hosted vote records.
 
 [Marketing and footer credits](docs/SPEC.md#18-planned-launch-outreach-and-footer-credits) include recipient-specific hypothetical reaction boards for Pieter Levels, TypeSafe, and a small suggested shortlist. The linked footer badges are implemented locally; outreach remains notes only and no messages have been sent.
 
@@ -125,6 +129,6 @@ A [Leaderboard](docs/SPEC.md#17-leaderboard-and-claps) is implemented locally wi
 
 ## Deployment boundary
 
-[GitHub](https://github.com/ljonespwc/100-reactions) backs up this private repository. No Vercel project, linked deployment, production environment, or Supabase resource has been created. Public deployment is a later step: add the server credential to Vercel, set a request/spend limit for the public endpoint, and verify the full flow there before publishing.
+[GitHub](https://github.com/ljonespwc/100-reactions) backs up this private repository and is connected to the Vercel `100-reactions` project. Supabase Micro and protected hosting are provisioned. Public-domain launch remains gated on the checks in the rollout document.
 
-The app refuses production generation until the hosted quota backend and trusted-IP handling are connected. Local controls are not a public authentication or abuse-control system.
+Hosted generation uses Vercel's trusted client-IP header, HMAC identifiers, durable atomic reservations, and a maximum 100-run UTC daily cap. `GENERATION_PAUSED=true` stops new provider work while allowing completed-request replay. IP limits are a practical deterrent: shared networks share free runs and claps, while VPNs or changed public addresses can still evade an IP-only identity. The daily cap bounds exposure. `.vercelignore` excludes all environment files, local stores, backups, scratch files, and development output from CLI deployments.
