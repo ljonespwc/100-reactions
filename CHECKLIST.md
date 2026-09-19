@@ -66,7 +66,7 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 
 - [ ] Lance’s hands-on review of cards, grouping, Spotlight, and sharing.
 
-## M6 — Accounts and hosted safeguards implemented; hosted acceptance in progress
+## M6 — Accounts and hosted safeguards live
 
 - [x] Working offer: three one-time free runs, then $10 for 100 additional full-crowd runs. Honest checkout placeholder; no payment integration yet.
 - [x] Persistent local allowance, one active run, exact request replay, atomic daily cap, and failure accounting. Local browsers share one connection; production generation disabled until hosted enforcement exists.
@@ -77,13 +77,14 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Add trusted-IP handling, durable atomic reservations, duplicate-request handling, one active run per IP/account, and failure accounting; Vercel edge acceptance remains below.
 - [x] Reduce new-event limit to 500 characters in UI/server; cap streamed request bodies at 8 KiB and preserve longer saved results.
 - [x] Add local 100-run UTC daily cap and generation pause switch.
-- [ ] Port safeguards to durable hosted storage and verify actual billing/provider spending-cap availability.
-- [ ] Rate-limit email-code sends/resends and verification attempts; verify expiry and single-use behaviour.
-- [ ] Run section 16 acceptance checks for account flow, quota races/bypasses, failures, input limits, isolation, and cost controls.
+- [x] Port safeguards to durable hosted storage; enforce the app's global 100-run UTC daily cap.
+- [ ] Verify whether TypeSafe offers an additional provider-side hard spending cap; do not assume one exists.
+- [x] Rate-limit email-code sends/resends and verification attempts; configure ten-minute expiry and test single-use attempt enforcement.
+- [x] Run account, quota, failure, input, isolation and cost-control checks; verify real Vercel IP handling and one hosted Jev run.
 - [x] Add private cross-browser history for every signed-in email account, with explicit local-history import; anonymous history stays local.
 - [x] Connect Resend using the verified existing sending domain and test real six-digit email delivery and sign-in.
-- [ ] Connect Stripe checkout and webhook-confirmed paid credits; sign-in alone does not reset free runs.
-- [ ] Lance's hands-on acceptance before public launch. Sharing remains available to everybody.
+- [x] Connect Stripe checkout and webhook-confirmed paid credits; sign-in alone does not reset free runs. Test-mode fulfillment/refunds passed; live USD Checkout and cancellation verified.
+- [x] Lance explicitly approved webhook activation and public domain connection. Sharing remains available to everybody.
 
 ## M7 — Leaderboard and claps (local implementation)
 
@@ -117,7 +118,7 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Verify phone layout, navigation, local-only boundaries, shared voting limits, and zero-cost saved replay.
 - [ ] Lance's hands-on review of Gallery, Leaderboard, claps, and About copy.
 
-Next public-launch work remains M6 and Supabase-backed publication/voting. Milestone numbering records additions to this checklist; it does not require building M9 last.
+Supabase-backed publication/voting and M6 are live. Remaining owner-review and outreach items are independent of the completed hosted rollout.
 
 ## M10 — Crowd Impact scoring
 
@@ -129,11 +130,11 @@ Next public-launch work remains M6 and Supabase-backed publication/voting. Miles
 - [x] Document all weights and first-pass scores for the actual saved crowds.
 - [ ] Lance's hands-on calibration of the initial weights and display.
 
-## Public deployment (authorized September 18; in progress)
+## Public deployment (authorized September 18; live)
 
 - [x] Provision protected Vercel project, connect GitHub, and provision Supabase Micro.
 - [x] Configure server environment and durable endpoint request/spend limits; generation paused during acceptance.
-- [ ] Connect and verify Lance's acquired 100reactions.com domain after protected/payment checks.
-- [ ] Verify hosted behaviour and publish only when requested.
+- [x] Connect and verify Lance's acquired 100reactions.com domain after protected/payment checks; valid TLS and www → apex redirect.
+- [x] Verify hosted behaviour and publish on explicit authorization; production generation enabled after account/payment checks.
 
 Current provider identifiers, test evidence, and outstanding gates: [Hosted rollout](docs/HOSTED-ROLLOUT.md).

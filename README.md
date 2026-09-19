@@ -2,6 +2,8 @@
 
 Tell 100 fictional people what just happened. Watch their reactions change.
 
+**Live:** https://100reactions.com — email-code accounts, private account history, three free runs per connection/account, and US$10 for 100 more runs. See [hosted rollout evidence](docs/HOSTED-ROLLOUT.md). The local file-mode instructions below preserve the original development workflow; their local-only limitations do not apply to the Supabase backend.
+
 A Next.js/React app using TypeSafe's Jev for 100 independent choices from a 100-emoji palette. Local file storage and a Supabase hosted backend are available. People, personalities, emoji meanings, and display groups remain static JSON.
 
 ## Current scope
@@ -129,6 +131,6 @@ A [Leaderboard](docs/SPEC.md#17-leaderboard-and-claps) uses the same curated res
 
 ## Deployment boundary
 
-[GitHub](https://github.com/ljonespwc/100-reactions) backs up this private repository and is connected to the Vercel `100-reactions` project. Supabase Micro and protected hosting are provisioned. Public-domain launch remains gated on the checks in the rollout document.
+[GitHub](https://github.com/ljonespwc/100-reactions) backs up this private repository and is connected to the Vercel `100-reactions` project. Supabase Micro and Vercel production serve https://100reactions.com. Deployment URLs remain protected. The rollout document records hosted acceptance and payment-test boundaries.
 
 Hosted generation uses Vercel's trusted client-IP header, HMAC identifiers, durable atomic reservations, and a maximum 100-run UTC daily cap. `GENERATION_PAUSED=true` stops new provider work while allowing completed-request replay. IP limits are a practical deterrent: shared networks share free runs and claps, while VPNs or changed public addresses can still evade an IP-only identity. The daily cap bounds exposure. `.vercelignore` excludes all environment files, local stores, backups, scratch files, and development output from CLI deployments.

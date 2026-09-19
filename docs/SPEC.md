@@ -1,8 +1,8 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 2.4\
+Version: 2.5\
 Date: September 18, 2026\
-Status: The local experiences remain implemented. Supabase accounts, private cross-browser history, Resend six-digit login, durable quotas, and hosted Gallery/claps are now implemented and undergoing protected deployment acceptance. Stripe Checkout and webhook fulfillment are implemented; provider validation and public launch remain in progress. See docs/HOSTED-ROLLOUT.md for current setup and remaining gates. Outreach remains planning only.\
+Status: Live at https://100reactions.com with Supabase accounts, private cross-browser history, Resend six-digit login, durable quotas, Gallery/claps, and Stripe USD 10/100-run packs. Hosted generation and history replay passed live acceptance. Stripe fulfillment/refunds passed in test mode; live Checkout price and cancellation were verified without a real-money purchase. See docs/HOSTED-ROLLOUT.md for evidence. Outreach remains planning only.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
 Model: **Jev**, from TypeSafe AI.
 
@@ -51,7 +51,7 @@ The following are concrete implementation defaults, rather than additional produ
 
 ### Work outside this specification
 
-The current local app needs no accounts or database. Gallery results and claps use an ignored local file; browser history remains private. Email-code accounts using Supabase and public-launch safeguards are planned in section 16; hosted Gallery/Leaderboard storage and public vote enforcement in section 17 remain deferred. Generated dialogue, character creation tools, news fetching, automatic social publishing, hosted social-share result URLs, historical analytics, payment implementation, and persistent narrative memory remain outside the current build. Visitor-initiated image export runs in the browser.
+Local file mode needs no accounts or database. The authorized hosted mode now uses Supabase for accounts, private history, quotas, Gallery and clap enforcement, with Stripe payment fulfillment. Generated dialogue, character creation tools, news fetching, automatic social publishing, hosted social-share result URLs, historical analytics, and persistent narrative memory remain outside the current build. Visitor-initiated image export runs in the browser.
 
 Writing this document does not authorize building, deploying, purchasing access, or making paid model calls.
 

@@ -6,7 +6,7 @@ import AccountProvider from "@/components/account";
 export const metadata: Metadata = {
   title: "100 Reactions — One event. A hundred perspectives.",
   description: "Tell a fictional crowd what just happened. Discover who surprises you.",
-  robots: { index: false, follow: false },
+  robots: { index: process.env.VERCEL_ENV === "production", follow: process.env.VERCEL_ENV === "production" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

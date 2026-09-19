@@ -5,7 +5,8 @@ import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import people from "../src/data/people.json";
 
-const base = "http://127.0.0.1:3101";
+const base = process.env.CHECK_HOSTED_URL ?? "http://127.0.0.1:3101";
+if (base !== "http://127.0.0.1:3101" && base !== "https://100reactions.com" && !/^https:\/\/100-reactions-[a-z0-9]+-lances-projects-6d1c03d4\.vercel\.app$/.test(base)) throw new Error("Unexpected test destination");
 const prefix = `check-${randomUUID()}`;
 const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
 const users: string[] = [];
@@ -23,7 +24,9 @@ async function session(email: string): Promise<Jar> {
   return jar;
 }
 async function request(path: string, jar: Jar, body?: unknown) {
-  const response = await fetch(base + path, { method: body ? "POST" : "GET", headers: { Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; "), Origin: base, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const headers: Record<string, string> = { Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; "), Origin: base, "Content-Type": "application/json" };
+  if (process.env.VERCEL_AUTOMATION_BYPASS_SECRET) headers["x-vercel-protection-bypass"] = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  const response = await fetch(base + path, { method: body ? "POST" : "GET", headers, body: body ? JSON.stringify(body) : undefined });
   for (const cookie of response.headers.getSetCookie()) {
     const pair = cookie.split(";")[0]; const i = pair.indexOf("=");
     if (/max-age=0/i.test(cookie)) jar.delete(pair.slice(0, i)); else jar.set(pair.slice(0, i), pair.slice(i + 1));

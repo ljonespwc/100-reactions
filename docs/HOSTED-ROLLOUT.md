@@ -1,4 +1,18 @@
-# Hosted rollout — September 18, 2026
+# Hosted rollout — September 18–19, 2026
+
+## Current release
+
+**Live at https://100reactions.com.** The owner explicitly approved the live webhook and public DNS change. Apex HTTPS returns 200; www redirects to the apex with 308 and valid TLS. Generation is enabled in Production; Preview remains paused. The three-run IP/account allowance, 500-character event limit, and global 100-run UTC daily cap are active.
+
+The production owner signed in using a real Resend-delivered six-digit email code. Live Stripe Checkout displayed the correct one-time USD 10.00 / 100-run pack; it was cancelled without payment. Webhook `we_1UHHi33RMDElG6PYF0PjA2GH` is active for the four events below, with its signing secret stored as a Vercel Production Secret. Unsigned public webhook requests return HTTP 400. A real-money payment has not been made; fulfillment/refunds were exercised in Stripe test mode.
+
+One real hosted Jev run completed with all 100 reactions (community-garden event, Crowd Impact 36). Supabase contained exactly one charged completed run and one identical private history entry. Refresh and History → See It restored the full crowd without another run; the owner has two free runs left. Desktop and mobile account/result layouts were inspected.
+
+GoDaddy apex A records: `216.150.1.1`, `216.150.16.1`. www CNAME: `7fa8c4c50ce6b0a1.vercel-dns-016.com`. Existing nameservers and unrelated DNS records were preserved. Deployment URLs remain Vercel-protected; the custom domain is public.
+
+The actual Vercel deployment passed `check-hosted.ts` with independent Supabase sessions and temporary fixture cleanup. Three requests carrying different spoofed forwarding headers shared one durable rate-limit identity at the real Vercel edge. A paused-generation request was rejected before provider startup. Initial committed hosted release: `2584ea8`; subsequent environment redeploy enabled generation at `dpl_GVQ33io68DqBCyV4MBuWKJ8gKnAC`.
+
+The provisioning record below captures the earlier sequence; this current-release section supersedes its intermediate status notes.
 
 Authorized sequence: protected hosting and database → accounts/durable safeguards/history → email verification → Stripe → 100reactions.com. Existing local history and backups remain intact. No marketing sends or new Resend segment.
 
@@ -11,13 +25,13 @@ Authorized sequence: protected hosting and database → accounts/durable safegua
 - [x] Configure Resend SMTP with existing verified send.sweatreceipts.com and verify real email-code sign-in. Configure 10-minute expiry, 60-second resend spacing, and bounded attempts/sends.
 - [x] Verify private cross-browser history and account isolation with real Supabase sessions; browser tests cover explicit import, sign-out, anonymous history, and sharing.
 - [x] Verify durable quota races, retries, failure accounting, clap caps, auth attempt limits, and purchase/refund idempotency against real Supabase in rolled-back SQL tests. Verify trusted-IP normalization and origin rejection in unit tests.
-- [ ] Verify Vercel edge/header behavior and complete hosted generation acceptance (within authorized paid-call budget).
-- [ ] Deploy protected preview and verify rendered desktop/mobile flow.
+- [x] Verify Vercel edge/header behavior and complete hosted generation acceptance (one paid crowd run).
+- [x] Deploy protected hosting and verify rendered desktop/mobile flow; final domain checked publicly.
 - [x] Connect real Stripe test Checkout for **USD 10.00 / 100 full-crowd runs** through the local hosted app. Verify declined card, successful browser payment, signed webhook, exactly 100 credits, duplicate notifications, full test refund and out-of-order success after refund.
-- [ ] Configure live Stripe only with verified account/products/webhook setup.
-- [ ] Connect apex and www domain using Vercel's actual DNS requirements; verify TLS and canonical redirects.
-- [ ] Complete public-launch acceptance, then enable production generation and indexing.
-- [ ] Commit/push code, migration, setup instructions, and validation evidence.
+- [x] Configure live Stripe with verified account/products/webhook setup and inspect the live Checkout price without paying.
+- [x] Connect apex and www domain using Vercel's actual DNS requirements; verify TLS and canonical redirects.
+- [x] Complete public-launch acceptance, enable production generation and production-only indexing.
+- [x] Commit/push code, migrations, setup instructions, and validation evidence; GitHub auto-deployment verified.
 
 Secrets remain in ignored owner-only files/provider environments. Supabase compute is approximately US$10/month for Micro; shared organization credits apply at organization level. Resend observed at 4/3,000 transactional emails this month, 0/100 today, 3/3 marketing segments, and 1/3 verified domains. Login emails require no segment. Keep email sends bounded; no plan upgrade requested.
 
@@ -34,7 +48,7 @@ Secrets remain in ignored owner-only files/provider environments. Supabase compu
 
 Use `.env.example` for environment names; keep `.env.hosted.local` ignored and owner-only. Do not replace `.env.local`, which preserves the original local preview. Load hosted variables into a child process before starting Next on port 3101; do not pass Node's `--env-file` through Next's worker `NODE_OPTIONS`. `APP_BACKEND=supabase` uses `.next-hosted` only in development.
 
-`npm run check:hosted` targets the local hosted server, creates temporary test-only Supabase users without sending email, checks private history across independent sessions and concurrent quota reservations, and removes its own user/run fixtures. `supabase/tests/hosted.sql` performs transactional checks and rolls back. `npm run gallery:publish` is an explicit publication action for the local curated collection.
+`npm run check:hosted` targets the local hosted server, or an explicitly allowed `CHECK_HOSTED_URL`. It creates temporary test-only Supabase users without sending email, checks private history across independent sessions and concurrent quota reservations, and removes its own user/run fixtures. An optional `VERCEL_AUTOMATION_BYPASS_SECRET` supports protected-deployment acceptance. `supabase/tests/hosted.sql` performs transactional checks and rolls back. `npm run gallery:publish` is an explicit publication action for the local curated collection.
 
 Keep generation paused during provisioning. Configure four Stripe events at `/api/stripe/webhook`: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, and `charge.dispute.created`. Validate successful test Checkout, duplicate delivery, cancellation/decline, and revoked credits before enabling paid public use.
 
