@@ -1,18 +1,11 @@
 import { parseCrowdResult, parseSubmission } from "./crowd";
 import { evaluateCrowd, JevError } from "./jev";
 import { allowance, reserve, startRun, finishRun, RunError, RUNS_PATH } from "./run-store";
-import { DEFAULT_DAILY_RUNS } from "./run-policy";
+import { configuredDailyLimit } from "./run-policy";
 
 const headers = { "Cache-Control": "no-store" };
 const identity = "local-loopback";
 type Config = { path?: string; environment?: () => string | undefined; apiKey?: () => string; paused?: () => boolean; dailyLimit?: () => number; evaluate?: typeof evaluateCrowd };
-function configuredDailyLimit() {
-  const raw = process.env.GENERATION_DAILY_LIMIT;
-  if (raw === undefined || raw === "") return DEFAULT_DAILY_RUNS;
-  const limit = Number(raw);
-  if (!Number.isSafeInteger(limit) || limit < 1 || limit > DEFAULT_DAILY_RUNS) throw new Error("Invalid daily limit.");
-  return limit;
-}
 function guard(request: Request, environment: string | undefined, write: boolean) {
   // This local ledger cannot protect a multi-instance deployment. Fail closed.
   if (environment !== "development") return Response.json({ code: "unavailable", error: "Generation is unavailable until the hosted safeguards are connected." }, { status: 503, headers });
@@ -39,7 +32,7 @@ export function createGenerationHandlers(config: Config = {}) {
   const environment = config.environment ?? (() => process.env.NODE_ENV);
   const apiKey = config.apiKey ?? (() => process.env.TYPESAFE_API_KEY ?? "");
   const paused = config.paused ?? (() => process.env.GENERATION_PAUSED === "true");
-  const dailyLimit = config.dailyLimit ?? configuredDailyLimit;
+  const dailyLimit = config.dailyLimit ?? (() => configuredDailyLimit(process.env.GENERATION_DAILY_LIMIT));
   const evaluate = config.evaluate ?? evaluateCrowd;
   async function status(request: Request) {
     const blocked = guard(request, environment(), false); if (blocked) return blocked;

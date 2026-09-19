@@ -2,24 +2,24 @@
 
 ## Current release
 
-**Live at https://100reactions.com.** The owner explicitly approved the live webhook and public DNS change. Apex HTTPS returns 200; www redirects to the apex with 308 and valid TLS. Generation is enabled in Production; Preview remains paused. The three-run IP/account allowance, 500-character event limit, and global 100-run UTC daily cap are active.
+**Live at https://100reactions.com.** The owner explicitly approved the live webhook and public DNS change. Apex HTTPS returns 200; www redirects to the apex with 308 and valid TLS. Generation is enabled in Production; Preview remains paused. The three-run IP/account allowance, 500-character event limit, and global 10,000-run UTC daily cap (raised from 100 on Lance’s explicit approval) are active.
 
 The production owner signed in using a real Resend-delivered six-digit email code. Live Stripe Checkout displayed the correct one-time USD 10.00 / 100-run pack; it was cancelled without payment. Webhook `we_1UHHi33RMDElG6PYF0PjA2GH` is active for the four events below, with its signing secret stored as a Vercel Production Secret. Unsigned public webhook requests return HTTP 400. A real-money payment has not been made; fulfillment/refunds were exercised in Stripe test mode.
 
-One real hosted Jev run completed with all 100 reactions (community-garden event, Crowd Impact 36). Supabase contained exactly one charged completed run and one identical private history entry. Refresh and History → See It restored the full crowd without another run; the owner has two free runs left. Desktop and mobile account/result layouts were inspected.
+One real hosted Jev run completed with all 100 reactions (community-garden event, Crowd Impact 36). Supabase contained exactly one charged completed run and one identical private history entry. Refresh and History → See It restored the full crowd without another run; the owner had two free runs left at that check. Desktop and mobile account/result layouts were inspected.
 
 GoDaddy apex A records: `216.150.1.1`, `216.150.16.1`. www CNAME: `7fa8c4c50ce6b0a1.vercel-dns-016.com`. Existing nameservers and unrelated DNS records were preserved. Deployment URLs remain Vercel-protected; the custom domain is public.
 
 The actual Vercel deployment passed `check-hosted.ts` with independent Supabase sessions and temporary fixture cleanup. Three requests carrying different spoofed forwarding headers shared one durable rate-limit identity at the real Vercel edge. A paused-generation request was rejected before provider startup. Initial committed hosted release: `2584ea8`; subsequent environment redeploy enabled generation at `dpl_GVQ33io68DqBCyV4MBuWKJ8gKnAC`.
 
-The provisioning record below captures the earlier sequence; this current-release section supersedes its intermediate status notes.
+The checklist below records completed provisioning. Historical test observations remain in VALIDATION.md; this document describes the active setup.
 
 Authorized sequence: protected hosting and database → accounts/durable safeguards/history → email verification → Stripe → 100reactions.com. Existing local history and backups remain intact. No marketing sends or new Resend segment.
 
 - [x] Create Supabase `100-reactions`, Micro, us-west-1, in ljonespwc's Pro organization (ref `vxtrwkdgzdhsbzhajgdk`).
 - [x] Create/link Vercel `100-reactions` in Lance's projects. Deployment protection is enabled.
 - [x] Connect `ljonespwc/100-reactions` to Vercel after Lance selected the repo in the existing GitHub installation.
-- [x] Provision backend server environment and verify read-back without exposing values; production generation remains paused.
+- [x] Provision backend server environment and verify read-back without exposing values; Production generation is enabled and Preview remains paused.
 - [x] Apply migrations `202609190001_hosted` and `202609190002_payments`: private history, atomic quotas, curated Gallery/claps, auth throttles, and paid ledger.
 - [x] Build six-digit email-only modal inspired by Trolley, plus returning sign-in and sign-out.
 - [x] Configure Resend SMTP with existing verified send.sweatreceipts.com and verify real email-code sign-in. Configure 10-minute expiry, 60-second resend spacing, and bounded attempts/sends.
@@ -33,16 +33,16 @@ Authorized sequence: protected hosting and database → accounts/durable safegua
 - [x] Complete public-launch acceptance, enable production generation and production-only indexing.
 - [x] Commit/push code, migrations, setup instructions, and validation evidence; GitHub auto-deployment verified.
 
-Secrets remain in ignored owner-only files/provider environments. Supabase compute is approximately US$10/month for Micro; shared organization credits apply at organization level. Resend observed at 4/3,000 transactional emails this month, 0/100 today, 3/3 marketing segments, and 1/3 verified domains. Login emails require no segment. Keep email sends bounded; no plan upgrade requested.
+Secrets remain in ignored owner-only files/provider environments. At provisioning, Supabase compute was quoted at approximately US$10/month for Micro; shared organization credits apply at organization level. Resend’s provisioning snapshot showed 4/3,000 transactional emails for that month and 0/100 for that day before the acceptance emails, 3/3 marketing segments, and 1/3 verified domains. Login emails require no segment. Keep email sends bounded; no plan upgrade requested.
 
 ## Provider state
 
-- Vercel project `prj_zetvJex9iitA1xY7dlSZJ1EXpDzb`, scope `lances-projects-6d1c03d4`, Node 24, sfo1. Protected deployment `dpl_GSLGQzf98SjKG3GP9Ahh3MV9CPCP` rendered the four curated Gallery crowds; this deployment predates final payment/account changes. Unauthenticated access redirects to Vercel authentication. No custom domain connected yet.
+- Vercel project `prj_zetvJex9iitA1xY7dlSZJ1EXpDzb`, scope `lances-projects-6d1c03d4`, Node 24, sfo1. GitHub main deploys to the public apex and www domain; deployment URLs require Vercel authentication. Commit `957aa99` completed the initial domain launch and indexing checks.
 - Supabase `vxtrwkdgzdhsbzhajgdk`, us-west-1, Micro. App tables have RLS and service-role-only access; browser clients use app routes. `SUPABASE_SERVICE_ROLE_KEY`, `APP_SECRET`, and `TYPESAFE_API_KEY` stay server-side.
-- Real Resend-delivered code verified against the local hosted app on port 3101. Original file-mode app remains on port 3100. The sending identity is `100reactions@send.sweatreceipts.com`; no new marketing segment was created.
-- Stripe account `acct_1TLyvN3RMDElG6PY`: explicitly approved restricted key `100 Reactions` created after email verification and saved directly as Vercel Production Secret `STRIPE_SECRET_KEY`. Product `prod_VHrAbEa5756cBU`, one-time USD 10.00 price `price_1UHHRv3RMDElG6PYOkUlp1dN`; production `STRIPE_PRICE_ID` saved. Webhook configuration and real test-mode payment acceptance are outstanding; checkout remains unavailable without the webhook secret.
-- Stripe test product `prod_VHrES6yYNZdSww`, price `price_1UHHWC3RMDElG6PYnyWRDVGb`. Existing test-mode key is stored in Vercel Development and ignored owner-only `.env.hosted.local`, separate from the restricted production key. Stripe CLI forwards signed test events to local port 3101. Test purchase was fully refunded in test mode; no real money moved and its credits are revoked.
-- Zero Jev calls during hosted provisioning so far. Automated browser tests intercept `/api/react`.
+- Real Resend-delivered codes verified against the local hosted app and public domain. Original file-mode app remains on port 3100. The sending identity is `100reactions@send.sweatreceipts.com`; no new marketing segment was created.
+- Stripe account `acct_1TLyvN3RMDElG6PY`: explicitly approved restricted key `100 Reactions` created after email verification and saved directly as Vercel Production Secret `STRIPE_SECRET_KEY`. Product `prod_VHrAbEa5756cBU`, one-time USD 10.00 price `price_1UHHRv3RMDElG6PYOkUlp1dN`; production `STRIPE_PRICE_ID` saved. Live webhook `we_1UHHi33RMDElG6PYF0PjA2GH` is active and its signing secret is stored as Vercel Production Secret `STRIPE_WEBHOOK_SECRET`. Live price/cancellation and test-mode payment/refund acceptance passed.
+- Stripe test product `prod_VHrES6yYNZdSww`, price `price_1UHHWC3RMDElG6PYnyWRDVGb`. Existing test-mode key is stored in Vercel Development and ignored owner-only `.env.hosted.local`, separate from the restricted production key. Stripe CLI forwarded signed test events to local port 3101 during acceptance; the temporary listener and hosted dev server were stopped afterward. Test purchase was fully refunded in test mode; no real money moved and its credits are revoked.
+- One real full-crowd Jev call was used during hosted rollout acceptance. Automated browser tests intercept `/api/react`.
 
 ## Run and verify
 
@@ -50,7 +50,7 @@ Use `.env.example` for environment names; keep `.env.hosted.local` ignored and o
 
 `npm run check:hosted` targets the local hosted server, or an explicitly allowed `CHECK_HOSTED_URL`. It creates temporary test-only Supabase users without sending email, checks private history across independent sessions and concurrent quota reservations, and removes its own user/run fixtures. An optional `VERCEL_AUTOMATION_BYPASS_SECRET` supports protected-deployment acceptance. `supabase/tests/hosted.sql` performs transactional checks and rolls back. `npm run gallery:publish` is an explicit publication action for the local curated collection.
 
-Keep generation paused during provisioning. Configure four Stripe events at `/api/stripe/webhook`: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, and `charge.dispute.created`. Validate successful test Checkout, duplicate delivery, cancellation/decline, and revoked credits before enabling paid public use.
+For future reprovisioning, keep generation paused until acceptance. The active webhook uses four Stripe events at `/api/stripe/webhook`: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, and `charge.dispute.created`. Validate successful test Checkout, duplicate delivery, cancellation/decline, and revoked credits before enabling paid public use.
 
 For explicit test-only payment acceptance, complete a Checkout with a Stripe test card while the CLI listener is forwarding events. Run `node --env-file=.env.hosted.local --import tsx scripts/check-stripe-purchase.ts cs_test_...`. This replays signed HTTP events and **fully refunds that specific test purchase**. It rejects live keys/sessions. Production credentials cannot run this test.
 

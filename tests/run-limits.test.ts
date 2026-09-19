@@ -7,11 +7,36 @@ import { allowance, reserve, startRun, finishRun } from "../src/lib/run-store";
 import { createGenerationHandlers } from "../src/lib/generation-api";
 import { evaluateCrowd } from "../src/lib/jev";
 import { people } from "../src/lib/crowd";
+import { configuredDailyLimit } from "../src/lib/run-policy";
 
 const event = "Everyone gets a three-day weekend.";
 const result = (requestId: string) => ({ requestId, event, reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })) });
 async function fixture(t: test.TestContext) { const dir = await mkdtemp(join(tmpdir(), "reaction-limits-")); t.after(() => rm(dir, { recursive: true, force: true })); return join(dir, "runs.json"); }
 const request = (id: string, changes: Record<string, unknown> = {}) => new Request("http://localhost:3100/api/react", { method: "POST", headers: { host: "127.0.0.1:3100", origin: "http://127.0.0.1:3100", "content-type": "application/json" }, body: JSON.stringify({ requestId: id, event, ...changes }) });
+
+test("daily policy accepts the 10000-run setting and fails closed on invalid settings", () => {
+  assert.equal(configuredDailyLimit(undefined), 10000);
+  assert.equal(configuredDailyLimit("10000"), 10000);
+  assert.equal(configuredDailyLimit("100"), 100);
+  assert.equal(configuredDailyLimit("1"), 1);
+  for (const raw of ["", " ", "0", "-1", "1.5", "10001", "Infinity", "NaN", "unlimited"]) assert.throws(() => configuredDailyLimit(raw));
+});
+
+test("the larger daily cap admits work beyond 100 but still serializes the final slot", async t => {
+  const path = await fixture(t), now = Date.now();
+  await reserve("seed", { requestId: "seed", event }, 10000, false, path, now);
+  await startRun("seed", "seed", path, now);
+  await finishRun("seed", "seed", null, path);
+  const store = JSON.parse(await readFile(path, "utf8"));
+  const seed = store.runs[0];
+  store.runs = Array.from({ length: 9999 }, (_, i) => ({ ...seed, requestId: `seed-${i}` }));
+  await writeFile(path, JSON.stringify(store));
+  assert.equal((await allowance("fresh", 10000, path, now)).available, true);
+  const race = await Promise.allSettled([reserve("fresh-a", { requestId: "final-a", event }, 10000, false, path, now), reserve("fresh-b", { requestId: "final-b", event }, 10000, false, path, now)]);
+  assert.equal(race.filter(r => r.status === "fulfilled").length, 1);
+  assert.equal((await allowance("another", 10000, path, now)).reason, "daily_limit");
+  assert.equal((await allowance("seed", 10000, path, now)).remaining, 0);
+});
 
 test("atomic reservations cap lifetime and daily runs; retries replay and identities stay isolated", async t => {
   const path = await fixture(t), now = Date.parse("2026-09-18T23:59:00Z");

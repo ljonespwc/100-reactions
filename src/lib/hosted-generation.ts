@@ -2,12 +2,10 @@ import { parseSubmission, parseCrowdResult, type CrowdResult } from "./crowd";
 import { evaluateCrowd, JevError } from "./jev";
 import { assertOrigin, context, rpc, readJson, privateHeaders, apiFailure, throttle } from "./hosted";
 import { RunError } from "./run-store";
-import type { Allowance } from "./run-policy";
+import { configuredDailyLimit, type Allowance } from "./run-policy";
 
 function dailyLimit() {
-  const n = Number(process.env.GENERATION_DAILY_LIMIT ?? 100);
-  if (!Number.isSafeInteger(n) || n < 1 || n > 100) throw new Error("Invalid daily limit");
-  return n;
+  return configuredDailyLimit(process.env.GENERATION_DAILY_LIMIT);
 }
 const errors: Record<string, [string, number]> = {
   free_limit: ["You’ve used your three free runs. Sign in to add more.", 429],

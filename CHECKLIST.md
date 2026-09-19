@@ -68,16 +68,16 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 
 ## M6 — Accounts and hosted safeguards live
 
-- [x] Working offer: three one-time free runs, then $10 for 100 additional full-crowd runs. Honest checkout placeholder; no payment integration yet.
-- [x] Persistent local allowance, one active run, exact request replay, atomic daily cap, and failure accounting. Local browsers share one connection; production generation disabled until hosted enforcement exists.
+- [x] Live offer: three one-time free runs, then US$10 for 100 additional full-crowd runs through Stripe Checkout.
+- [x] Persistent local allowance, one active run, exact request replay, atomic daily cap, and failure accounting. Local browsers share one connection; production uses the durable hosted backend.
 - [x] Adapt Trolley's six-digit email-code experience into an email-only modal; no passwords or social OAuth.
 - [x] Show account prompt after the third result; add returning-user Sign in, preserving draft and crowd.
 - [x] Provision Supabase Auth and email delivery on Lance's September 18 authorization; verify independent account sessions.
 - [x] Enforce three free runs per IP, plus signed-in account allowance; changing email or clearing browser data does not reset the stored IP quota.
-- [x] Add trusted-IP handling, durable atomic reservations, duplicate-request handling, one active run per IP/account, and failure accounting; Vercel edge acceptance remains below.
+- [x] Add trusted-IP handling, durable atomic reservations, duplicate-request handling, one active run per IP/account, and failure accounting; Vercel edge header behavior verified during hosted acceptance.
 - [x] Reduce new-event limit to 500 characters in UI/server; cap streamed request bodies at 8 KiB and preserve longer saved results.
-- [x] Add local 100-run UTC daily cap and generation pause switch.
-- [x] Port safeguards to durable hosted storage; enforce the app's global 100-run UTC daily cap.
+- [x] Add configurable local UTC daily cap and generation pause switch.
+- [x] Port safeguards to durable hosted storage; enforce the owner-approved 10,000-run UTC daily cap across free and paid runs.
 - [ ] Verify whether TypeSafe offers an additional provider-side hard spending cap; do not assume one exists.
 - [x] Rate-limit email-code sends/resends and verification attempts; configure ten-minute expiry and test single-use attempt enforcement.
 - [x] Run account, quota, failure, input, isolation and cost-control checks; verify real Vercel IP handling and one hosted Jev run.
@@ -86,9 +86,9 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Connect Stripe checkout and webhook-confirmed paid credits; sign-in alone does not reset free runs. Test-mode fulfillment/refunds passed; live USD Checkout and cancellation verified.
 - [x] Lance explicitly approved webhook activation and public domain connection. Sharing remains available to everybody.
 
-## M7 — Leaderboard and claps (local implementation)
+## M7 — Leaderboard and claps (live)
 
-- [x] Use the authorized ranked browsing flow and applause; start from the curated Gallery rather than public submissions. Public account rules remain deferred.
+- [x] Use the authorized ranked browsing flow and applause; start from the curated Gallery rather than public submissions. Hosted IP/account vote limits are implemented.
 - [x] Store explicitly published, validated full results in Supabase with stable entry IDs; never automatically publish private history.
 - [x] Build Leaderboard button above the grid, opening rank #1 with Previous/Next and Back to my crowd; preserve saved reactions and stable browsing order without Jev calls.
 - [x] Add Most applauded (default) and Biggest reactions rankings over curated Gallery entries, separate metrics and deterministic ties, #1 on view change, and URLs preserving view/entry through refresh and Back.
@@ -97,9 +97,9 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Enforce 50 lifetime votes per IP per reaction set, with atomic updates, retry deduplication, and a compatible request throttle.
 - [x] Preserve votes across browser/email changes and enforce signed-in account ceilings; document shared-IP limitations.
 - [x] Test local ranking, replay, 50/51 boundaries, two-entry allowances, concurrent votes, failure recovery, privacy, and desktop/mobile use.
-- [ ] Lance's hands-on acceptance before publication.
+- [ ] Lance's remaining hands-on review of ranking and voting; publication is already authorized and live.
 
-## Planned M8 — Footer credits and personal launch outreach
+## M8 — Footer credits live; personal launch outreach planned
 
 - [x] Add linked footer badges: Inspired by Pieter Levels; Powered by Jev · TypeSafe. Verify mobile/keyboard layout and destinations.
 - [ ] Review the section 18 shortlist, starting with Pieter Levels and TypeSafe; pick from two hypothetical event ideas per recipient.
@@ -107,7 +107,7 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [ ] Prepare short individual DM/X drafts and verify current recipient handles and any public demo links.
 - [ ] Send or post only on Lance's explicit instruction; no automated outreach. No messages sent by this planning update.
 
-## M9 — Gallery, About, and light navigation (local implementation)
+## M9 — Gallery, About, and light navigation (live)
 
 - [x] Add responsive Play / Gallery / Leaderboard / About navigation, with clear active state and keyboard access.
 - [x] Let Lance select, order, and hide saved crowds using the local curator CLI; hiding/re-adding preserves clap allowances.
@@ -115,7 +115,7 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Link Gallery to the top 20 and Leaderboard back to Gallery; use the same saved entries and vote allowances in both.
 - [x] Preserve the visitor's Play draft/current crowd and browser Back behaviour across sections.
 - [x] Add About with Lance's selected Trolley Game, AI research microsite, Mondo Clock, and The Abundance Trap; verify destinations.
-- [x] Verify phone layout, navigation, local-only boundaries, shared voting limits, and zero-cost saved replay.
+- [x] Verify phone layout, navigation, local/hosted backend boundaries, shared voting limits, and zero-cost saved replay.
 - [ ] Lance's hands-on review of Gallery, Leaderboard, claps, and About copy.
 
 Supabase-backed publication/voting and M6 are live. Remaining owner-review and outreach items are independent of the completed hosted rollout.
@@ -133,7 +133,7 @@ Supabase-backed publication/voting and M6 are live. Remaining owner-review and o
 ## Public deployment (authorized September 18; live)
 
 - [x] Provision protected Vercel project, connect GitHub, and provision Supabase Micro.
-- [x] Configure server environment and durable endpoint request/spend limits; generation paused during acceptance.
+- [x] Configure server environment and durable endpoint request/spend limits; production enabled after acceptance; Preview remains paused.
 - [x] Connect and verify Lance's acquired 100reactions.com domain after protected/payment checks; valid TLS and www → apex redirect.
 - [x] Verify hosted behaviour and publish on explicit authorization; production generation enabled after account/payment checks.
 

@@ -1,5 +1,11 @@
 export const FREE_RUNS = 3;
-export const DEFAULT_DAILY_RUNS = 100;
+export const DEFAULT_DAILY_RUNS = 10_000;
+export function configuredDailyLimit(raw: string | undefined) {
+  if (raw === undefined) return DEFAULT_DAILY_RUNS;
+  const limit = Number(raw);
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > DEFAULT_DAILY_RUNS) throw new Error("Invalid daily limit.");
+  return limit;
+}
 export type Allowance = { remaining: number; paidRemaining?: number; limit: number; available: boolean; reason: string | null };
 
 export function readAllowance(value: unknown): Allowance | null {

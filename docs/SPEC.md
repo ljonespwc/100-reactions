@@ -1,7 +1,7 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 2.5\
-Date: September 18, 2026\
+Version: 2.6\
+Date: September 19, 2026\
 Status: Live at https://100reactions.com with Supabase accounts, private cross-browser history, Resend six-digit login, durable quotas, Gallery/claps, and Stripe USD 10/100-run packs. Hosted generation and history replay passed live acceptance. Stripe fulfillment/refunds passed in test mode; live Checkout price and cancellation were verified without a real-money purchase. See docs/HOSTED-ROLLOUT.md for evidence. Outreach remains planning only.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
 Model: **Jev**, from TypeSafe AI.
@@ -52,6 +52,11 @@ The following are concrete implementation defaults, rather than additional produ
 ### Work outside this specification
 
 Local file mode needs no accounts or database. The authorized hosted mode now uses Supabase for accounts, private history, quotas, Gallery and clap enforcement, with Stripe payment fulfillment. Generated dialogue, character creation tools, news fetching, automatic social publishing, hosted social-share result URLs, historical analytics, and persistent narrative memory remain outside the current build. Visitor-initiated image export runs in the browser.
+
+Two deferred ideas are distinct from the features already live:
+
+- **Public submissions:** a visitor deliberately sends one of their crowds for consideration in Lance's public Gallery/Leaderboard. Today only Lance curates and publishes entries; there is no visitor submission button or review inbox.
+- **Shareable result URLs:** a visitor deliberately makes one saved crowd viewable through a link, so recipients can browse its people and reactions. Today sharing exports an image; curated public Gallery entries already have URLs. Account history stays private. Sharing a result by link would not automatically submit it to the Gallery or Leaderboard.
 
 Writing this document does not authorize building, deploying, purchasing access, or making paid model calls.
 
@@ -211,11 +216,11 @@ Show a brief invitation near the crowd, such as “Tap someone to meet them or a
 
 - A prominent, arrow-free History button above the right side of the grid opens a compact modal list, replacing the perspective count. Saved entries use “See It” as their action label. It does not add a sidebar or change the grid layout.
 - Save each successful, fully validated run with its event, all 100 person/reaction pairs, request ID, and saved timestamp. Repeated events remain separate runs.
-- Use versioned local storage, newest first, without a server database or account. History is scoped to the browser profile and site origin; clearing site data removes it.
+- Anonymous history uses versioned local storage, newest first, scoped to browser profile and site origin; clearing site data removes it. Signed-in history is private account-owned Supabase data, available across browsers, with explicit local-history import (section 16).
 - Clicking a saved event restores its exact crowd and composer text immediately, without animation, another model call, or another saved copy. Mark the displayed result as coming from history.
 - Keep failed and incomplete runs out of saved history. Validate stored data before rendering it. A storage error must leave the current crowd available for the visit and explain that it could not be saved; do not discard existing saved data to make space.
 - The History dialog supports keyboard navigation, Escape, a visible close control, and focus return. Opening is disabled during an active evaluation to avoid confusing a saved crowd with incoming results.
-- Previous runs made before this feature existed cannot be recovered from browser storage. Accounts, payments, cross-device sync, and automatic repeat-event caching remain outside this implementation.
+- Previous runs made before this feature existed cannot be recovered from browser storage. Email accounts, paid packs and signed-in cross-browser history are now implemented. Automatic caching across independently submitted events remains outside scope.
 - During local development, automatically merge saved history into `~/Desktop/100-reactions-history.json` on page load and after every successful crowd. Preserve prior file entries even when the browser history is empty or smaller. Include the roster and palette alongside full results and timestamps. Validate existing file contents, serialize updates, and replace the file atomically; on failure, keep the old file and show a notice. The local same-origin backup endpoint must be disabled in production. The JSON must remain usable to reconstruct browser history; an import UI is not part of this addition.
 
 ### A character
@@ -408,7 +413,7 @@ Keep probabilities and confidence available during integration evaluation if nee
 - Published limits: 1,200 requests per minute and 250,000 tokens per second. TypeSafe says limits are dynamic and can change.
 - Input is text/structured data, without direct image, audio, or video input. [S2, S3]
 
-Pin the model version when validating the initial application so an alias update does not silently change the cast's behaviour. Recheck availability and limits when implementation begins.
+Pin the model version when validating the initial application so an alias update does not silently change the cast's behaviour. Recheck availability and limits before changing the provider integration; these figures record the September 18 research snapshot.
 
 ### Why one request is not promised
 
@@ -447,11 +452,11 @@ Compute actual model cost from summed input-token usage across all batches:
 cost per event = sum(batch input tokens) / 1,000,000 × $0.042
 ```
 
-For illustration only, a full event consuming 100,000 aggregate input tokens would cost $0.0042, or about 0.42 US cents. One thousand such events would cost $4.20, excluding hosting or gateway charges. The real token count has not been measured. The earlier 1,000-token example in the conversation was generic and is not an estimate for this full 100-by-100 design.
+For illustration only, a full event consuming 100,000 aggregate input tokens would cost $0.0042, or about 0.42 US cents. One thousand such events would cost $4.20, excluding hosting or gateway charges. The initial repeated-definition live test reported 204,747 input tokens. This token-rate illustration is not the invoice: Lance observed approximately US$0.02 per full run in billing. See VALIDATION.md for the measured runs. The earlier 1,000-token example in the conversation was generic and is not an estimate for this full 100-by-100 design.
 
 ## 12. Minimal implementation shape
 
-Use an existing project framework if one has been selected when implementation starts. This specification does not require a particular frontend stack, database, deployment provider, or AI gateway.
+Implemented with Next.js App Router, React and TypeScript on Vercel. Supabase supplies hosted authentication/storage, Resend supplies SMTP delivery, and Stripe supplies one-time paid packs. Local file mode remains available for development; roster and palette remain static JSON.
 
 Necessary pieces:
 
@@ -459,7 +464,7 @@ Necessary pieces:
 - Static roster and palette data matching the appendices.
 - One server endpoint accepting an event and returning a complete crowd result.
 - A small Jev request builder and bounded batch scheduler.
-- Browser local storage for completed crowd history and, when Spotlight is implemented, pinned IDs.
+- Browser local storage for completed crowd history and pinned Spotlight IDs. Hosted signed-in history uses Supabase; Spotlight pins remain browser-local.
 
 Application endpoint contract:
 
@@ -602,9 +607,9 @@ The first sharing milestone exports the event and full crowd only. Separate sing
 
 ## 16. Accounts, free-run allowance, and launch safeguards
 
-Updated September 18, 2026: Lance authorized input/cost safeguards and a paid-pack placeholder now. Implemented locally: 500-character/8-KiB limits, persistent three-run allowance, one active run, idempotent result replay, daily backstop, pause switch, and failure accounting. The ignored `.local/runs.json` ledger uses atomic writes and a cross-process lock. All local browsers share one loopback allowance; historical runs are not retroactively counted. Unsafe/unavailable storage blocks generation. Production generation is disabled until durable hosted storage and trusted IP handling exist. The original Jev prompt is unchanged.
+Implemented in both local and hosted modes: 500-character/8-KiB limits, persistent three-run allowance, one active run, idempotent result replay, daily backstop, pause switch and failure accounting. Local `.local/runs.json` uses atomic writes and a cross-process lock; hosted mode uses Supabase transactions and Vercel trusted client-IP handling. Unsafe/unavailable storage blocks generation. The original Jev prompt is unchanged.
 
-Accounts, Supabase, Resend, Stripe, cross-browser history, public IP/account enforcement, and deployment are the following phase, not implemented here. Lance acquired **100reactions.com** for later Vercel/domain setup; no DNS changes or deployment have been made.
+Email-code accounts, Supabase, Resend, Stripe, private cross-browser history, IP/account enforcement and **100reactions.com** are live. On September 19, Lance approved raising the site-wide cap from 100 to **10,000 full-crowd runs per UTC day**, free and paid combined. Hosted acceptance evidence and payment-testing boundaries are in HOSTED-ROLLOUT.md.
 
 ### Email-code accounts
 
@@ -612,21 +617,21 @@ Accounts, Supabase, Resend, Stripe, cross-browser history, public IP/account enf
 - When the third free run completes, show the result first, then offer a dismissible email modal. Further generation attempts open the limit/account modal before any Jev call. Preserve the event draft, current crowd, history access, and image sharing when it closes.
 - Add a small Sign in entry point for returning users on another browser; they should not have to use three runs to find it.
 - Flow: email → Send code → six-digit entry → Verify → return to the crowd. Include masked destination, change-email action, resend cooldown, paste/autofill, numeric keyboard, accessible labels, focus management, and clear expired/incorrect-code states. Do not require a name.
-- Use Supabase Auth and its code generation/verification. Plan Resend delivery using Lance's existing sending domain if verified suitable during configuration; inspect the existing Sweat Receipts/tool setup rather than guessing the domain or reusing unrelated credentials. Provisioning, sender verification, and real delivery tests are later tasks.
+- Use Supabase Auth and its code generation/verification. Resend SMTP uses the verified existing domain, with sender `100reactions@send.sweatreceipts.com`. Provisioning and real six-digit delivery/sign-in checks passed on the public site; no marketing segment was added.
 - Take visual and interaction inspiration from the existing Trolley Game implementation, inspected in `/Users/lancejones/Desktop/Trolley Game`: `src/components/trolley/verification-code-input.tsx`, `src/app/auth/confirm/page.tsx`, `src/app/sign-in/page.tsx`, and `src/app/auth/actions.ts`. Reuse the six-cell input, paste/keyboard behaviour, and restrained copy in a modal suited to this app. Trolley's name field, invitations, and game-specific data flows do not belong here.
-- **Cross-browser history is an account benefit:** anyone who signs into an email-code account gets private saved history across browsers, whether paid or free. Anonymous visitors retain local history. Build account-owned storage, deduplicate by run ID, and offer an explicit way to bring existing local history into the account. Signing out must remove account-history access without exposing it to another account. Spotlight synchronization remains outside scope. This account/history work is planned, not available in the current UI.
+- **Cross-browser history is an account benefit:** anyone who signs into an email-code account gets private saved history across browsers, whether paid or free. Anonymous visitors retain local history. Build account-owned storage, deduplicate by run ID, and offer an explicit way to bring existing local history into the account. Signing out must remove account-history access without exposing it to another account. Spotlight synchronization remains outside scope. Account history and explicit browser-history import are implemented.
 - **Sharing is available to everyone:** anonymous, signed-in, free, paid, and exhausted-allowance visitors can view and export/share available saved results. Never gate image sharing on an account or purchase.
 
 ### Three free runs
 
-- Requested policy: **three free full-crowd runs per public IP address**, shared across browsers and email addresses. Use a one-time allowance, not three per day. The local implementation starts at three across this Mac's browsers; migrate to trusted public IP and account records before launch.
+- Requested policy: **three free full-crowd runs per public IP address**, shared across browsers and email addresses. Use a one-time allowance, not three per day. The local implementation starts at three across this Mac's browsers; hosted mode uses trusted public IP and account records.
 - Creating an account, switching email, signing out, clearing cookies, or reopening the browser must not reset that IP allowance. Signing in alone does not grant another three runs.
 - Also track the verified account's used free allowance across IP changes. Check both account and IP allowances for signed-in free requests, and carry the current visitor's used allowance forward on verification without duplicating it. IP records remain network counters, not proof that everyone sharing that IP is the same person; do not merge accounts or expose another person's data from an IP match.
-- Enforce quotas on the server before starting any provider request, including direct API requests. Use durable, atomic reservations in the planned Supabase database so concurrent tabs and multiple server instances cannot each spend the last slot. Local storage is only a display convenience. If quota checks fail, pause new runs rather than allowing unmetered calls.
+- Enforce quotas on the server before starting any provider request, including direct API requests. Use durable, atomic reservations in Supabase so concurrent tabs and multiple server instances cannot each spend the last slot. Local storage is only a display convenience. If quota checks fail, pause new runs rather than allowing unmetered calls.
 - One run means one admitted 100-person evaluation, including its bounded internal retries. Reject invalid input without consuming a run. Release reservations if nothing was sent upstream; once provider work begins, retain the used slot even if completion fails, with clear failure copy, so repeated failures cannot become unlimited paid retries. Retry clicks that start new provider work require remaining allowance.
 - Derive the client IP only from the deployment's verified trusted proxy path; ignore client-supplied IP fields and untrusted forwarded headers. Verify the host's behaviour during implementation. Store a server-keyed hash of the normalized address rather than a raw IP in quota records; use a stable key so routine deployments do not reset allowances.
 - Limitation: households, offices, and carrier networks can share a public IP; VPNs, mobile networks, and address changes can obtain another IP. This is a modest deterrent, not a guarantee of three runs per human. Do not add fingerprinting or aggressive network-wide bans for the first release.
-- **Post-limit access is paid:** the working offer is **$10 for 100 additional full-crowd runs**. One run means one event evaluated for all 100 people, not one emoji. The current dismissible placeholder appears after the third result's ripple and on subsequent attempts; it says checkout is unavailable and preserves the draft, crowd, history, and sharing. Stripe checkout and webhook-confirmed credits come later. Email verification grants history synchronization, not more free generation. Paid credits are separate from the exhausted free-IP allowance; paid accounts must be able to spend those credits. Confirm checkout currency/payment details during Stripe setup.
+- **Post-limit access is paid:** the working offer is **$10 for 100 additional full-crowd runs**. One run means one event evaluated for all 100 people, not one emoji. The dismissible offer appears after the third result’s ripple and on subsequent attempts, preserving draft, crowd, history and sharing. Hosted Stripe Checkout and webhook-confirmed credits are implemented; unconfigured local mode retains an honest placeholder. Email verification grants history synchronization, not more free generation. Paid credits are separate from the exhausted free-IP allowance; paid accounts must be able to spend those credits. The approved and configured currency is USD, with a one-time US$10.00 price.
 
 ### Short events and bounded costs
 
@@ -634,8 +639,8 @@ Accounts, Supabase, Resend, Stripe, cross-browser history, public IP/account enf
 - Reject oversized request bodies before parsing them (implemented ceiling: 8 KiB of actual bytes read). Accept only event/request-ID fields; the server owns roster, palette, model, and prompt.
 - Keep explicit submission and existing bounded Jev batching, retries, and deadline. Permit at most one active evaluation per IP/account. Do not regenerate on refresh, card browsing, grouping, pinning, history replay, or export.
 - Make duplicate delivery of the same submission idempotent on the server, scoped to its visitor/account and event. Return its existing status/result where available; never restart paid work just because a request was retried. Reuse the quota reservation record for this bounded purpose rather than adding a queue or cache service.
-- Proposed launch backstop: **100 admitted runs across the whole site per UTC day**, counting failed runs once upstream work starts, plus a simple server-side switch to pause generation. Reserve this global allowance atomically alongside the visitor allowance. At Lance's observed billing of about $0.02 per run, this is roughly $2/day for Jev, not a guaranteed invoice ceiling; retries, event length, provider pricing, email, and hosting can affect cost. Review actual billing before raising it. Use a provider-enforced spending cap if one is available and verified at implementation time.
-- Bound code delivery as well as model use. Proposed starting settings: 60-second resend cooldown, five sends per email per hour, ten per IP per hour, and five failed verification attempts per sign-in attempt. Apply on the server, respect stricter provider limits, and avoid responses that reveal whether an email already has an account. Verify code expiry and single-use behaviour in the chosen Supabase configuration before launch.
+- Owner-approved backstop: **10,000 admitted runs across the whole site per UTC day**, including both free and paid runs, counting failed runs once upstream work starts, plus a simple server-side switch to pause generation. Reserve this global allowance atomically alongside the visitor allowance. At Lance's observed billing of about $0.02 per run, a fully used cap is roughly $200/day for Jev, not a guaranteed invoice ceiling; retries, event length, provider pricing, email, and hosting can affect cost. Review actual billing before raising it. Use a provider-enforced spending cap if one is available and verified at implementation time.
+- Bound code delivery as well as model use. Configured app settings: 60-second resend cooldown, five sends per email per hour, ten per IP per hour, and five failed verification attempts per sign-in attempt. The app also permits at most 50 sends per rolling 24 hours globally; Supabase is configured for 10 emails per hour. Apply on the server, respect stricter provider limits, and avoid responses that reveal whether an email already has an account. Verify code expiry and single-use behaviour in the chosen Supabase configuration before launch.
 - Keep the first release small: Supabase Auth plus the minimal quota/reservation records, server-owned writes and appropriate row access restrictions. No separate Redis, billing dashboard, automatic model switching, shared-glossary optimization, CAPTCHA, or device fingerprinting unless actual behaviour justifies a later change.
 
 ### Acceptance before public launch
@@ -648,15 +653,15 @@ Accounts, Supabase, Resend, Stripe, cross-browser history, public IP/account enf
 
 ### Local operation and recovery
 
-- The daily backstop described above is implemented locally and must be ported to hosted storage. `GENERATION_PAUSED=true` pauses new runs after a dev-server restart. Exact completed-request replay remains available. `GENERATION_DAILY_LIMIT` defaults to 100 and accepts 1–100; invalid settings block generation.
+- The daily backstop is implemented in local and hosted storage. `GENERATION_PAUSED=true` pauses new runs after a dev-server restart. Exact completed-request replay remains available. `GENERATION_DAILY_LIMIT` defaults to 10,000 and accepts 1–10,000; invalid settings block generation.
 - All batch workers wait on one durable charge just before the first provider fetch. Failure before that point releases the slot; once charged, failures conservatively retain it. A dropped response can retry the same request ID/event to recover the exact completed result without spending again. Changing that ID's event is rejected.
 - One unfinished run blocks new work for that connection. After 60 seconds, longer than Jev's 15-second deadline, a stale reservation becomes a terminal failure: unstarted slots release, started slots stay charged. Expired IDs never restart paid work. After a crash holding the storage lock, stop all writers before removing only the empty `.local/runs.json.lock` directory. Preserve the ledger.
 - This internal allowance/retry ledger is not cross-browser history UI. Browsing and sharing never call Jev. Owner-invoked `npm run test:live` remains an explicit paid diagnostic outside app quotas, never invoked by the website.
-- Email-code send/resend/guess limits remain future work alongside Supabase/Resend. Stripe must grant credits only from verified, idempotently processed payment events; no working purchase button is exposed before that integration exists.
+- Email-code send/resend/guess limits are enforced alongside Supabase/Resend. Stripe grants credits only from verified, idempotently processed payment events; live Checkout is configured. A success redirect alone never grants runs.
 
 ## 17. Leaderboard and claps
 
-Implemented locally September 18, 2026 at Lance's request. Applause (👏) is the selected voting mechanism. The local backend persists curated results and claps in ignored `.local/gallery.json`, with atomic writes, cross-process locking, action-ID deduplication, and a catalog fingerprint. All loopback browsers share one 50-clap allowance per entry, explicitly labelled in the UI. This is a local testing implementation, not public IP/account enforcement. The endpoint is disabled in production; Supabase, trusted-IP/account ceilings, and public throttling below remain launch work. Private history is never automatically added to the Gallery.
+Implemented locally September 18, 2026 at Lance's request. Applause (👏) is the selected voting mechanism. The local backend persists curated results and claps in ignored `.local/gallery.json`, with atomic writes, cross-process locking, action-ID deduplication, and a catalog fingerprint. All loopback browsers share one 50-clap allowance per entry, explicitly labelled in the UI. Hosted mode uses Supabase with trusted-IP/account ceilings and public throttling. Only the file-backed path is restricted to local development. Private history is never automatically added to the Gallery.
 
 - Name the feature **Leaderboard**, allowing the entry count to grow. Provide two views over the visible Gallery entries: **👏 Most applauded** (default, total claps descending) and **⚡ Biggest reactions** (displayed Crowd Impact score descending). Each view shows up to 20 entries. Keep the metrics separate; neither is a tiebreaker for the other. Break equal displayed values by earlier publication, then stable entry ID. All-time ranking initially, with no weekly resets. Applause suits repeated votes; thumbs-down is deferred.
 - Switching views reorders the saved crowds and opens the new #1. Show both claps and Crowd Impact with the active ranking metric emphasized. Preserve the selected ranking and entry through Previous/Next, refresh, and browser Back using URL parameters (`sort=impact`; omitted or unrecognized sort means claps). Both rankings use only Lance's curated Gallery, never private History.
@@ -666,14 +671,14 @@ Implemented locally September 18, 2026 at Lance's request. Applause (👏) is th
 - Interpret the maximum as **50 votes per IP per published reaction set**, over that entry's lifetime. This is not a shared pool across the board. The same IP can give another entry its own 50 votes. Refreshing, changing browser or email, and returning later do not refill it. Voting and viewing consume no generation allowance and make no Jev calls.
 - Enforce the allowance server-side using the stable entry ID and a keyed hash of the trusted, normalized IP, following section 16. Signed-in accounts also have a per-account/per-entry ceiling. Do not treat an IP as an account identity. Shared-network and IP-change limitations apply here too.
 - Update the per-entry allowance and total atomically so concurrent tabs cannot exceed 50. Accept one vote per action, never arbitrary client totals. Deduplicate network retries without collapsing distinct deliberate clicks. Support rapid taps with pending feedback and reconcile failures with the server. Use a modest request throttle compatible with repeated voting.
-- Store the complete validated public result, event, immutable cast/palette definitions or version, publication time, and server-owned vote total in the planned Supabase database. Reopening or republishing the same saved run must not create a fresh voting allowance. Public reads expose no emails, IP hashes, or individual vote records; clients cannot directly overwrite totals.
-- **Updated publication direction:** Lance curates the public Gallery (section 19). Proposed first release: only those curated entries are eligible for the Leaderboard. Visitor submissions and any review inbox are deferred; this supersedes the earlier proposed public “Submit to the board” button. Never automatically publish browser history or Desktop backups. Use verified saved results selected by Lance or server-held completed results, not arbitrary browser-submitted reactions. This does not require general history synchronization or social-share URLs.
-- Before implementation, confirm publication/account requirements and a minimal way to hide inappropriate public entries. Keep comments, downvotes, profiles, prizes, and a complex moderation dashboard outside this first board.
+- Store the complete validated public result, event, immutable cast/palette definitions or version, publication time, and server-owned vote total in Supabase. Reopening or republishing the same saved run must not create a fresh voting allowance. Public reads expose no emails, IP hashes, or individual vote records; clients cannot directly overwrite totals.
+- **Updated publication direction:** Lance curates the public Gallery (section 19). Only those curated entries are eligible for the current Leaderboard. Visitor submissions and any review inbox are deferred; this supersedes the earlier proposed public “Submit to the board” button. Never automatically publish browser history or Desktop backups. Use verified saved results selected by Lance or server-held completed results, not arbitrary browser-submitted reactions. This does not require general history synchronization or social-share URLs.
+- The owner curator CLI plus explicit hosted publication handles selection, ordering and hiding entries while preserving their vote identities. Keep comments, downvotes, profiles, prizes, and a complex moderation dashboard outside this first board.
 - Acceptance: exact saved-crowd replay without Jev; ranking/ties/empty states; 50 votes accepted and the 51st rejected; independent allowances on two entries; persistence across browser/email changes; concurrent last-vote safety; retry deduplication; failed-vote reconciliation; private-data exclusion; mobile/keyboard use; draft preservation; explicit opt-in publication.
 
 ## 18. Planned launch outreach and footer credits
 
-Recorded September 18, 2026. Outreach remains **planning only**: do not send DMs, mention anyone publicly, run paid generations, or publish boards. The footer badges were subsequently authorized and implemented locally; see VALIDATION.md.
+Recorded September 18, 2026. Outreach remains **planning only**: do not send DMs, mention anyone publicly, run paid generations, or publish boards. The footer badges were subsequently authorized and implemented and deployed; see VALIDATION.md.
 
 ### Personal reaction boards as the introduction
 
@@ -695,7 +700,7 @@ Outreach preparation, when requested: one short personal introduction, why their
 
 ### Footer credit badges
 
-- Implemented locally: two small linked text badges at the bottom of the page: **“Inspired by Pieter Levels”** → `https://levels.io/` and **“Powered by Jev · TypeSafe”** → `https://typesafe.ai/`.
+- Live: two small linked text badges at the bottom of the page: **“Inspired by Pieter Levels”** → `https://levels.io/` and **“Powered by Jev · TypeSafe”** → `https://typesafe.ai/`.
 - Use the current page's understated typography, spacing, and rounded borders. Put them alongside or just below the existing fictional-crowd note; wrap or stack neatly on mobile and retain readable contrast, touch targets, and visible keyboard focus.
 - These express Lance's inspiration and the actual model powering the app. Keep the wording as credits, without implying a partnership or endorsement. Plain text badges are sufficient; no logo assets, tracking scripts, or additional dependencies are needed.
 - Scope is the page footer. Adding credits to exported images can be considered separately; do not automatically expand the export design.
@@ -703,7 +708,7 @@ Outreach preparation, when requested: one short personal introduction, why their
 
 ## 19. Gallery, About, and light site navigation
 
-Implemented locally September 18, 2026 following Lance's authorization. Four real saved crowds seed the local collection; no synthetic scores are used. The small curator CLI can add a validated Desktop-backup run, hide it, or reorder entries. Results and counters stay in the ignored local store; they are not pushed to GitHub or publicly hosted. See README for commands and recovery notes.
+Implemented locally September 18, 2026 following Lance's authorization. Four real saved crowds seed the local collection; no synthetic scores are used. The small curator CLI can add a validated Desktop-backup run, hide it, or reorder entries. The local store stays out of Git and deployment uploads. `npm run gallery:publish` explicitly publishes the curated collection to Supabase, including ordering and visibility, while preserving hosted vote records. Four selected crowds are public; private history is never automatically published. See README for commands and recovery notes.
 
 - **Gallery = Lance's picks. Leaderboard = two ways to rank those picks.** Audience applause determines **Most applauded**; deterministic Crowd Impact determines **Biggest reactions**. Each ranking has its own top 20. Both reference the same saved entry IDs, results, and vote counters. Opening an entry in another view does not grant a second 50-vote allowance.
 - Add light top navigation: **Play · Gallery · Leaderboard · About**, with the existing wordmark leading to Play. Use the current cream/green palette, small readable text links, generous spacing, and a restrained active-page indicator. Keep it responsive, keyboard accessible, and clear at phone widths; no sidebar or large navigation panel. History stays a personal-results control above the Play grid.
@@ -718,7 +723,7 @@ Implemented locally September 18, 2026 following Lance's authorization. Four rea
 
 ## 20. Crowd Impact scoring
 
-Implemented locally at Lance's request, September 18, 2026. **Crowd Impact v1** assigns each of the 100 defined reaction meanings a fixed intensity from 0–4: quiet, mild, clear, strong, intense. Sum all 100 values, divide by four, and round to a whole score from 0–100. Positive and negative emotions both contribute. Neutral is zero; no negative weights, forced variety, or model calls are involved.
+Implemented locally and hosted at Lance’s request. **Crowd Impact v1** assigns each of the 100 defined reaction meanings a fixed intensity from 0–4: quiet, mild, clear, strong, intense. Sum all 100 values, divide by four, and round to a whole score from 0–100. Positive and negative emotions both contribute. Neutral is zero; no negative weights, forced variety, or model calls are involved.
 
 Weights live separately in `src/data/impact-weights.json` so they cannot change the existing Jev prompt, saved-data validation fingerprint, or reaction choices. Every old and new saved crowd is scored on display using the current version; no migration or mutation is needed. [SCORING.md](SCORING.md) records the full weights, interpretation rules, and real saved-crowd baseline for tuning. Weight changes must bump the scoring version. Exported PNGs retain their rendered score and version.
 
@@ -953,4 +958,4 @@ Provider details were checked against the following official pages on September 
 - **S5 — [Confidence](https://docs.typesafe.ai/confidence):** confidence is derived from the answer distribution.
 - **S6 — [Introducing System One Models & Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev):** vendor latency claims and game demos.
 
-The original version 1.0 was prepared from documentation without live API tests. Milestone 1 has since been implemented and smoke-tested locally; see [validation evidence](VALIDATION.md) for the observed results and their limits. The remaining views and image sharing have now been implemented and tested locally in version 1.4; native share-sheet behaviour is device-dependent.
+The original version 1.0 was prepared from documentation without live API tests. Milestone 1 has since been implemented and smoke-tested locally; see [validation evidence](VALIDATION.md) for the observed results and their limits. All views and image sharing are implemented locally and hosted. The hosted rollout added accounts, payments and durable safeguards; see HOSTED-ROLLOUT.md for acceptance and remaining verification. Native share-sheet behaviour is device-dependent.
