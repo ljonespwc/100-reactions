@@ -62,7 +62,7 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Publish only on an explicit Copy/Share action, with an anyone-with-the-link notice; opening/downloading a preview does not publish.
 - [x] Anonymous full-crowd viewer, exact historical reactions, person cards/grouping and Crowd Impact, without Jev or generation allowance.
 - [x] Immutable snapshots, request/image bounds, server-only Supabase access, creation throttles and crawler metadata.
-- [ ] Hosted migration/deployment acceptance for personal shares; see validation log.
+- [x] Hosted migration/deployment acceptance for personal shares; see validation log.
 - [ ] Lance’s hands-on review of sharing and platform previews.
 
 ## M6 — Accounts and hosted safeguards live
