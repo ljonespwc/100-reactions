@@ -35,34 +35,36 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 
 ## M2 — Meet the people
 
-- [ ] Individual card with event, profile, reaction, and meaning.
-- [ ] Previous/Next, wraparound, keyboard navigation, mobile swipe.
-- [ ] Close/return-focus behaviour and responsive dialog/sheet.
-- [ ] Targeted tests and rendered UI acceptance.
+- [x] Individual card with event, profile, reaction, and meaning.
+- [x] Previous/Next, wraparound, keyboard navigation, mobile swipe.
+- [x] Close/return-focus behaviour and responsive dialog/sheet.
+- [x] Targeted tests and rendered desktop/mobile inspection.
 
 ## M3 — Group reactions
 
-- [ ] People-order/grouped toggle with fixed editorial groups.
-- [ ] Counts total 100; stable order within each group.
-- [ ] Movement with reduced-motion alternative; no extra API calls.
-- [ ] Targeted tests and rendered UI acceptance.
+- [x] People-order/grouped toggle with fixed editorial groups.
+- [x] Counts total 100; stable order within each group.
+- [x] Movement with reduced-motion alternative; no extra API calls.
+- [x] Targeted tests and rendered desktop/mobile inspection.
 
 ## M4 — Spotlight
 
-- [ ] Pin/unpin up to five characters, with clear limit handling.
-- [ ] Larger pinned tiles above the crowd, using the same reactions.
-- [ ] Versioned local-storage IDs with in-memory fallback.
-- [ ] Targeted tests and rendered UI acceptance.
+- [x] Pin/unpin up to five characters, with clear limit handling.
+- [x] Larger pinned tiles above the crowd, using the same reactions.
+- [x] Versioned local-storage IDs with in-memory fallback.
+- [x] Targeted tests and rendered desktop/mobile inspection.
 
 ## M5 — Share this reaction (after the four core experiences)
 
-- [ ] Preview and download a PNG with the complete submitted event and all 100 labelled reactions.
-- [ ] Export the current people/grouped ordering with readable text, including off-screen characters.
-- [ ] Freeze the completed result for export; exclude controls and duplicate Spotlight tiles.
-- [ ] Native image-file sharing where supported, with a download fallback.
-- [ ] No extra Jev calls, accounts, result uploads, or database.
-- [ ] Test long events, mobile export, cancellation, failures, and changed drafts/results.
-- [ ] Visually inspect the exported image files on desktop and mobile.
+- [x] Preview and download a PNG with the complete submitted event and all 100 labelled reactions.
+- [x] Export the current people/grouped ordering with readable text, including off-screen characters.
+- [x] Freeze the completed result for export; exclude controls and duplicate Spotlight tiles.
+- [x] Native image-file sharing where supported, with a download fallback.
+- [x] No extra Jev calls, accounts, result uploads, or database.
+- [x] Test long events, mobile export, cancellation, failures, and changed drafts/results.
+- [x] Visually inspect the exported image files on desktop and mobile.
+
+- [ ] Lance’s hands-on review of cards, grouping, Spotlight, and sharing.
 
 ## Later — Public deployment (separate request)
 

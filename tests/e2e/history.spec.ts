@@ -73,7 +73,7 @@ test("corrupt history is reported without overwriting existing bytes", async ({ 
   await page.goto("/");
   await page.evaluate((key) => localStorage.setItem(key, "original corrupt bytes"), HISTORY_KEY);
   await page.getByRole("button", { name: "History", exact: true }).click();
-  await expect(page.getByRole("dialog").getByRole("alert")).toContainText("couldn't be read");
+  await expect(page.getByRole("dialog").getByRole("alert").filter({ hasText: "couldn't be read" })).toBeVisible();
   await page.getByRole("button", { name: "Close history" }).click();
   expect(await page.evaluate((key) => localStorage.getItem(key), HISTORY_KEY)).toBe("original corrupt bytes");
 });

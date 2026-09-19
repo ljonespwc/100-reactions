@@ -97,3 +97,13 @@ Checks passed: lint, types, 17 unit/integration tests, 20 mocked desktop/mobile 
 ### History placement and labels
 
 At Lance's request, History moved from the masthead to the right of the crowd heading, replacing the dot and perspective count. It has a stronger green treatment and no arrow. Saved entries now say “See It,” also without an arrow. The real local browser was visually inspected and all four saved entries showed the new label; opening and closing the modal worked. Lint, types, 17 unit/integration tests, 20 mocked browser tests, and production build passed.
+
+## Remaining views and image sharing — September 18, 2026
+
+At Lance's request, implemented M2–M5 locally: person cards with profile and exact reaction meaning, wraparound Previous/Next and arrow-key/swipe navigation; fixed reaction groups with counts and reduced-motion-aware movement; up to five browser-persisted Spotlight pins; and PNG preview/download plus native file sharing where supported. These features use the existing completed result and do not call Jev. The original prompt, ripple, history, and Desktop backup remain in place.
+
+Checks passed: lint, types, 19 unit/integration tests, 30 mocked desktop/mobile browser tests, and production build. New tests cover non-first-person selection, navigation, return focus, pin limits and reload persistence, storage failure, grouped counts and order, reduced motion, full 1,000-character events, all 100 exported roles/reactions, unsent-draft exclusion, export retry, and simulated native-share cancellation. Browser fixtures continue to intercept the backup endpoint and never write test crowds into the Desktop backup. No paid API evaluations were needed.
+
+Rendered desktop/mobile person cards and exported PNGs were visually inspected; the image text wrapping was corrected during that review. The real Codex in-app browser retained all four saved crowds. Reopening the saved park campaign, selecting Environmental activist, advancing to Farmer, grouping its 100 reactions, and preparing its full image preview worked. The browser was left on that saved crowd in people order. Actual operating-system share-sheet delivery was not exercised; its availability depends on browser/device support, and PNG download is the fallback.
+
+The canonical spec and checklist now reflect the implemented scope. Lance's hands-on acceptance of these new features is still pending. No public deployment was made.

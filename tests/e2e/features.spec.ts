@@ -1,0 +1,154 @@
+import { expect, test } from "@playwright/test";
+import people from "../../src/data/people.json";
+import palette from "../../src/data/reactions.json";
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/history-backup", (route) => route.fulfill({ json: { saved: 0 } }));
+  await page.route("**/api/react", (route) => route.fulfill({ json: { ...route.request().postDataJSON(),
+    reactions: people.map((p, i) => ({ personId: p.id, reactionId: palette[i].id })),
+  } }));
+});
+
+test("person cards navigate, wrap, swipe and return focus; Spotlight persists with five-pin limit", async ({ page }, testInfo) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Meet Mom", exact: true });
+  await trigger.click();
+  const card = page.locator(".person-dialog");
+  await expect(card.getByRole("heading", { name: "Mom", exact: true })).toBeVisible();
+  await expect(card).toContainText(people[0].profile);
+  await expect(card).toContainText("Awaiting an event");
+  await card.getByRole("button", { name: "Previous", exact: true }).click();
+  await expect(card).toContainText("100 of 100");
+  await page.keyboard.press("ArrowRight");
+  await expect(card).toContainText("1 of 100");
+  await card.evaluate((element) => {
+    element.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [new Touch({ identifier: 0, target: element, clientX: 260, clientY: 300 })] }));
+    element.dispatchEvent(new TouchEvent("touchend", { bubbles: true, changedTouches: [new Touch({ identifier: 0, target: element, clientX: 100, clientY: 305 })] }));
+  });
+  await expect(card).toContainText("2 of 100");
+  await page.keyboard.press("ArrowLeft");
+  for (let i = 0; i < 5; i++) {
+    await card.getByRole("button", { name: "Pin to Spotlight", exact: true }).click();
+    await card.getByRole("button", { name: "Next", exact: true }).click();
+  }
+  await card.getByRole("button", { name: "Pin to Spotlight", exact: true }).click();
+  await expect(card).toContainText("Unpin someone to add another.");
+  await page.screenshot({ path: `work/person-card-${testInfo.project.name}.png` });
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(page.locator(".spotlight-person")).toHaveCount(5);
+  await page.reload();
+  await expect(page.locator(".spotlight-person")).toHaveCount(5);
+  await page.getByRole("textbox").fill("An event for everyone");
+  await page.getByRole("button", { name: "Show their reactions" }).click();
+  await expect(page.locator(".spotlight-open").nth(1)).toContainText("Feels happy about the news");
+  await page.getByRole("button", { name: "Unpin Mom", exact: true }).click();
+  await expect(page.locator(".spotlight-person")).toHaveCount(4);
+  await page.reload();
+  await expect(page.locator(".spotlight-person")).toHaveCount(4);
+});
+
+test("grouping preserves 100 people, canonical card navigation and mode across runs without extra calls", async ({ page }, testInfo) => {
+  let calls = 0;
+  page.on("request", (request) => { if (request.url().endsWith("/api/react")) calls++; });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Group reactions", exact: true })).toBeDisabled();
+  await page.getByRole("textbox").fill("A range of reactions");
+  await page.getByRole("button", { name: "Show their reactions" }).click();
+  await expect(page.getByRole("status")).toContainText("100 reactions ready");
+  await page.getByRole("button", { name: "Group reactions", exact: true }).click();
+  await expect(page.locator(".group-heading")).toHaveCount(10);
+  expect(await page.locator(".group-heading").evaluateAll((nodes) => nodes.reduce((sum, n) => sum + Number((n as HTMLElement).dataset.groupCount), 0))).toBe(100);
+  await expect(page.locator(".person")).toHaveCount(100);
+  await page.getByRole("button", { name: "Meet Volunteer", exact: true }).click();
+  await expect(page.locator(".person-dialog").getByRole("heading", { name: "Volunteer", exact: true })).toBeVisible();
+  await page.locator(".person-dialog").getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.locator(".person-dialog")).toContainText("1 of 100");
+  await page.getByRole("button", { name: "Close person" }).click();
+  await page.screenshot({ path: `work/groups-${testInfo.project.name}.png`, fullPage: true });
+  expect(calls).toBe(1);
+  await page.getByRole("textbox").fill("A second event");
+  await page.getByRole("button", { name: "Show their reactions" }).click();
+  await expect(page.locator(".event-result")).toContainText("A second event");
+  await expect(page.getByRole("button", { name: "Group reactions", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "People order", exact: true }).click();
+  expect(await page.locator(".person").evaluateAll((nodes) => nodes.map((n) => (n as HTMLElement).dataset.personId))).toEqual(people.map((p) => p.id));
+  expect(await page.locator(".person").first().evaluate((n) => n.getAnimations().length)).toBe(0);
+  expect(calls).toBe(2);
+});
+
+test("PNG includes every role, full long event, chosen ordering, and uses the completed event", async ({ page }, testInfo) => {
+  let calls = 0;
+  page.on("request", (request) => { if (request.url().endsWith("/api/react")) calls++; });
+  await page.addInitScript(() => {
+    const original = CanvasRenderingContext2D.prototype.fillText;
+    (window as unknown as { drawn: string[] }).drawn = [];
+    CanvasRenderingContext2D.prototype.fillText = function(text, ...args) {
+      (window as unknown as { drawn: string[] }).drawn.push(text);
+      return original.call(this, text, ...args);
+    };
+  });
+  await page.goto("/");
+  const event = "A very long event with details. ".repeat(40).slice(0, 1000).trim();
+  expect(Array.from(event)).toHaveLength(1000);
+  await page.getByRole("textbox").fill(event);
+  await page.getByRole("button", { name: "Show their reactions" }).click();
+  await expect(page.getByRole("status")).toContainText("100 reactions ready");
+  await page.getByRole("textbox").fill("An unsent draft that must not appear");
+  for (const mode of ["people", "groups"]) {
+    if (mode === "groups") await page.getByRole("button", { name: "Group reactions", exact: true }).click();
+    await page.evaluate(() => { (window as unknown as { drawn: string[] }).drawn = []; });
+    await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
+    const modal = page.locator(".share-dialog");
+    await expect(modal.getByRole("link", { name: "Save image" })).toBeVisible();
+    const drawn = await page.evaluate(() => (window as unknown as { drawn: string[] }).drawn);
+    const flattened = drawn.join("").replace(/\s/g, "");
+    expect(flattened).toContain(event.replace(/\s/g, ""));
+    expect(flattened).not.toContain("Anunsentdraft");
+    for (const person of people) expect(flattened).toContain(person.role.replace(/\s/g, ""));
+    expect(drawn.filter((s) => palette.some((r) => r.emoji === s))).toHaveLength(100);
+    if (mode === "groups") expect(drawn).toContain(`Warmth & support · ${palette.filter((r) => r.group === "Warmth & support").length}`);
+    const downloadPromise = page.waitForEvent("download");
+    await modal.getByRole("link", { name: "Save image" }).click();
+    const download = await downloadPromise;
+    await download.saveAs(`work/share-${mode}-${testInfo.project.name}.png`);
+    await page.getByRole("button", { name: "Close sharing" }).click();
+  }
+  expect(calls).toBe(1);
+});
+
+test("export failure retries and native-share cancellation preserves the image", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.toBlob;
+    let attempts = 0;
+    HTMLCanvasElement.prototype.toBlob = function(callback, ...args) {
+      if (attempts++ === 0) { callback(null); return; }
+      return original.call(this, callback, ...args);
+    };
+    Object.defineProperty(navigator, "canShare", { value: () => true, configurable: true });
+    Object.defineProperty(navigator, "share", { value: async () => { throw new DOMException("Cancelled", "AbortError"); }, configurable: true });
+  });
+  await page.goto("/");
+  await page.getByRole("textbox").fill("Export this crowd");
+  await page.getByRole("button", { name: "Show their reactions" }).click();
+  await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
+  await page.locator(".share-dialog").getByRole("button", { name: "Try again", exact: true }).click();
+  await page.getByRole("button", { name: "Share image", exact: true }).click();
+  await expect(page.locator(".share-dialog").getByRole("status")).toContainText("Sharing cancelled");
+  await expect(page.getByRole("link", { name: "Save image" })).toBeVisible();
+  await page.getByRole("button", { name: "Close sharing" }).click();
+  await expect(page.locator(".event-result")).toContainText("Export this crowd");
+});
+
+test("Spotlight still works when browser storage is blocked", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new DOMException("Blocked", "SecurityError"); };
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Meet Mom", exact: true }).click();
+  await page.getByRole("button", { name: "Pin to Spotlight", exact: true }).click();
+  await expect(page.locator(".person-dialog")).toContainText("Your pins will last for this visit");
+  await page.getByRole("button", { name: "Close person" }).click();
+  await expect(page.locator(".spotlight-person")).toHaveCount(1);
+});

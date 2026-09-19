@@ -1,8 +1,8 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 1.3\
+Version: 1.4\
 Date: September 18, 2026\
-Status: Canonical product specification; milestone 1 implemented locally. See CHECKLIST.md for current progress.\
+Status: Canonical product specification; all four views, browser history, Desktop backup, and image sharing implemented locally. See CHECKLIST.md for current validation and acceptance.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
 Model: **Jev**, from TypeSafe AI.
 
@@ -553,7 +553,7 @@ First validate the full cast/palette request and batch behaviour; then implement
 
 Let a visitor share the interesting result they just created: their event together with the 100 people's reactions. The output should feel like a clean screenshot of the reaction page, ready to send to a friend or post themselves.
 
-Place this after the four core experiences in the implementation checklist. This addition specifies future work; it does not implement sharing now.
+Place this after the four core experiences in the implementation checklist. Image sharing is now implemented locally; see VALIDATION.md for checks and device-specific limits.
 
 ### Visitor flow
 
@@ -823,4 +823,4 @@ Provider details were checked against the following official pages on September 
 - **S5 — [Confidence](https://docs.typesafe.ai/confidence):** confidence is derived from the answer distribution.
 - **S6 — [Introducing System One Models & Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev):** vendor latency claims and game demos.
 
-The original version 1.0 was prepared from documentation without live API tests. Milestone 1 has since been implemented and smoke-tested locally; see [validation evidence](VALIDATION.md) for the observed results and their limits. Image sharing in version 1.1 is specified only and has not been implemented or tested.
+The original version 1.0 was prepared from documentation without live API tests. Milestone 1 has since been implemented and smoke-tested locally; see [validation evidence](VALIDATION.md) for the observed results and their limits. The remaining views and image sharing have now been implemented and tested locally in version 1.4; native share-sheet behaviour is device-dependent.

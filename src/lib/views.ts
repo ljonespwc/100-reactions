@@ -1,0 +1,20 @@
+import { people, reactionById, type CrowdResult } from "./crowd";
+
+export type ViewMode = "people" | "groups";
+export const GROUPS = ["Joy & excitement", "Warmth & support", "Curiosity & reflection", "Surprise & disbelief", "Worry & discomfort", "Sadness & hurt", "Anger & resistance", "Playfulness & mischief", "Neutral & disengaged", "Resolve & action"];
+export const PINS_KEY = "100-reactions:spotlight:v1";
+
+export function parsePins(raw: string | null): string[] {
+  if (!raw) return [];
+  const value = JSON.parse(raw);
+  if (value.version !== 1 || !Array.isArray(value.ids)) throw new Error("Invalid pins");
+  return [...new Set<string>(value.ids.filter((id: unknown) => typeof id === "string" && people.some((p) => p.id === id)))].slice(0, 5);
+}
+
+export function crowdSections(result: CrowdResult | null, mode: ViewMode) {
+  const choices = new Map(result?.reactions.map((r) => [r.personId, r.reactionId]));
+  const entries = people.map((person) => ({ person, reaction: reactionById.get(choices.get(person.id) ?? "neutral")! }));
+  return mode === "groups" && result
+    ? GROUPS.map((name) => ({ name, entries: entries.filter((entry) => entry.reaction.group === name) })).filter((s) => s.entries.length)
+    : [{ name: "", entries }];
+}

@@ -6,9 +6,9 @@ A local Next.js/React app using TypeSafe's Jev for 100 independent choices from 
 
 ## Current scope
 
-Milestone 1 implements the crowd: event entry, example prompts, all 100 labelled people, a one-second diagonal ripple reveal, personality/reaction previews on hover or focus, and loading/error/retry states. The reveal begins only once the full crowd is validated; previous faces stay visible while waiting, and reduced-motion users receive an immediate update. Jev is called from a server route, using five batches of 20 questions with up to three in flight.
+All four experiences are implemented locally: the crowd with its one-second ripple, individual person cards, grouped reactions, and Spotlight. Click a person to read their profile and reaction, navigate with Previous/Next, arrow keys, or a mobile swipe, and pin up to five favourites. Pins persist in this browser. Group reactions rearranges the same 100 people into named groups with counts; People order restores the original roster.
 
-The individual browsing card, reaction grouping, and Spotlight are subsequent milestones, as requested when scaffolding. A final sharing milestone exports the event and full crowd as an image to save or share. These remain planned work; the current implementation is milestone 1.
+After a completed run, **Share this reaction** previews a PNG containing the full event and all 100 labelled reactions in the current people/grouped ordering. **Save image** downloads it; **Share image** appears where native file sharing is supported. Export uses a frozen result and runs entirely in the browser. Cards, grouping, pins, history replay, and image export make no extra Jev calls. Jev still uses five batches of 20 questions with up to three in flight.
 
 Browser history is now available from **History** above the right side of the grid. Each completed run saves its event and exact 100 reactions in this browser, newest first; selecting an entry restores it without another Jev call. Repeating an event creates a separate saved run. History survives refreshes but is specific to this browser profile and site address (including the port), and clearing site data removes it. Runs from before this feature was added were not saved. If browser storage is blocked or full, the current crowd remains available for this visit and the page explains the save failure. No account or database is involved.
 
@@ -60,7 +60,9 @@ This command uses the real key, incurs API usage, reports time and provider inpu
 
 - `src/data/people.json`: 100 stable roles and fictional profiles.
 - `src/data/reactions.json`: 100 semantic IDs, emoji sequences, meanings, and groups.
-- `src/components/crowd.tsx`: the first interactive view.
+- `src/components/crowd.tsx`: composer, history, and completed-result state.
+- `src/components/crowd-explorer.tsx`: cards, grouped layout, and Spotlight.
+- `src/components/share-reaction.tsx` and `src/lib/share-image.ts`: frozen image preview, PNG rendering, download, and native sharing.
 - `src/lib/crowd.ts`: shared data and input/result validation.
 - `src/lib/history.ts`: browser-history validation, merging, and persistence.
 - `src/lib/jev.ts`: request construction, validation, bounded concurrency/retry/deadline.

@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { MAX_EVENT_LENGTH, isRecord, parseCrowdResult, people, reactionById, type CrowdResult } from "@/lib/crowd";
+import { MAX_EVENT_LENGTH, isRecord, parseCrowdResult, reactionById, type CrowdResult } from "@/lib/crowd";
 import { HISTORY_KEY, mergeHistory, parseHistory, persistHistory, type SavedCrowd } from "@/lib/history";
+
+import CrowdExplorer from "./crowd-explorer";
+import ShareReaction from "./share-reaction";
+import { type ViewMode } from "@/lib/views";
 
 const examples = [
   { label: "A three-day weekend", event: "Starting tomorrow, everyone gets a three-day weekend." },
@@ -31,14 +35,13 @@ export default function Crowd() {
   const [failure, setFailure] = useState<{ event: string; message: string } | null>(null);
   const [history, setHistory] = useState<SavedCrowd[]>([]);
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
+  const [mode, setMode] = useState<ViewMode>("people");
   const [restored, setRestored] = useState(false);
   const [desktopBackup, setDesktopBackup] = useState<"idle" | "saved" | "failed">("idle");
   const historyDialog = useRef<HTMLDialogElement>(null);
   const inFlight = useRef(false);
   const textArea = useRef<HTMLTextAreaElement>(null);
   const count = Array.from(draft.trim()).length;
-  const selected = new Map(result?.reactions.map((entry) => [entry.personId, entry.reactionId]));
-  const previous = new Map(previousResult?.reactions.map((entry) => [entry.personId, entry.reactionId]));
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
@@ -157,35 +160,15 @@ export default function Crowd() {
         <div className="examples"><span>Or try</span>{examples.map((example) => <button key={example.label} type="button" onClick={() => { setDraft(example.event); textArea.current?.focus(); }}>{example.label}<span aria-hidden="true"> +</span></button>)}</div>
       </section>
 
-      <section className="crowd-section" aria-labelledby="crowd-title">
-        <div className="crowd-heading"><div><p className="eyebrow">THE CROWD</p><h2 id="crowd-title">100 people. All ears.</h2></div><button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button></div>
+      <CrowdExplorer result={result} previousResult={previousResult} pending={!!pending} restored={restored} mode={mode} onMode={setMode}
+        historyButton={<button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button>}>
         <div className="status" role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored. No new run." : result ? "100 reactions ready. Hover or focus a person to see their perspective." : "Everyone’s waiting for your first event."}</div>
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
         {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. This crowd is still available on the page.</p>}
         {pending && <p className="pending-event">Reacting to: “{pending}”</p>}
         {failure && <div className="error" role="alert"><div><strong>{failure.message}</strong><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event)}>Try this event again</button></div>}
-        {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : restored ? "FROM HISTORY" : "REACTING TO"}</span><p>“{result.event}”</p></div>}
-        <div className={`crowd-grid ${pending ? "is-pending" : ""}`} aria-busy={!!pending}>
-          {people.map((person, index) => {
-            const reaction = reactionById.get(selected.get(person.id) ?? "neutral")!;
-            const meaning = result ? reaction.meaning : "Awaiting an event";
-            // Match the CSS column counts; keep the wave within 1,000 ms at every width.
-            const rippleStyle = Object.fromEntries([10, 8, 5, 3].map((columns) => [
-              `--delay-${columns}`,
-              `${440 * (Math.floor(index / columns) + index % columns) / (Math.floor((people.length - 1) / columns) + columns - 1)}ms`,
-            ])) as CSSProperties;
-            return <article className="person" tabIndex={0} key={person.id} data-person-id={person.id}
-              aria-label={`${person.role}: ${meaning}`} aria-describedby={`profile-${person.id}`}>
-              <span key={`${result?.requestId ?? "initial"}-${person.id}`} className={`emoji ${result && !restored ? "revealed" : ""}`}
-                style={rippleStyle} data-previous={reactionById.get(previous.get(person.id) ?? "neutral")!.emoji} aria-hidden="true">
-                <span className="emoji-current">{reaction.emoji}</span>
-              </span>
-              <h3>{person.role}</h3>
-              <div className="person-context" id={`profile-${person.id}`}><strong>{meaning}</strong><p>{person.profile}</p></div>
-            </article>;
-          })}
-        </div>
-      </section>
+        {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : restored ? "FROM HISTORY" : "REACTING TO"}</span><p>“{result.event}”</p><ShareReaction result={result} mode={mode} pending={!!pending} /></div>}
+      </CrowdExplorer>
       <footer><span>Same world. Different points of view.</span><span>A fictional crowd, imagined with AI. Not a poll.</span></footer>
     </main>
   );
