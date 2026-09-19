@@ -1,7 +1,7 @@
 # Project working agreements
 
 - Read README.md, CHECKLIST.md, and docs/SPEC.md before changing the product.
-- The canonical spec describes all four views plus browser history and final image sharing. Lance has authorized completing the four views, browser history, Desktop backup, and final image sharing locally. Accounts, payments, and production deployment still require a separate request.
+- Lance has authorized the four views, browser history, Desktop backup, image sharing, footer credits, Gallery, Leaderboard with claps, navigation, and About locally. Accounts, payments, Supabase provisioning, and production deployment still require a separate request.
 - Build locally on this Mac. No Hooli dependency, database, accounts, or external integration beyond the existing Jev API.
 - Keep roster and palette in static JSON. Preserve stable IDs and their documented meanings.
 - Secrets belong only in ignored local environment files or the hosting provider's server environment. Never print, commit, or expose them to the browser.

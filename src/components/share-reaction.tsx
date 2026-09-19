@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { type CrowdResult } from "@/lib/crowd";
 import { type ViewMode } from "@/lib/views";
@@ -9,6 +9,7 @@ import { renderShareImage, type ShareSnapshot } from "@/lib/share-image";
 type Preview = { file: File; url: string; width: number; height: number };
 
 export default function ShareReaction({ result, mode, pending }: { result: CrowdResult; mode: ViewMode; pending: boolean }) {
+  const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const generation = useRef(0);
   const [snapshot, setSnapshot] = useState<ShareSnapshot | null>(null);
@@ -49,8 +50,8 @@ export default function ShareReaction({ result, mode, pending }: { result: Crowd
 
   return <>
     <button className="share-trigger" type="button" disabled={pending} onClick={open}>Share this reaction</button>
-    <dialog ref={dialog} className="share-dialog" aria-labelledby="share-title" onClose={() => { generation.current++; setPreview(null); }}>
-      <div className="history-heading"><div><p className="eyebrow">KEEP THE WHOLE CROWD</p><h2 id="share-title">Share this reaction</h2></div><button className="history-close" type="button" aria-label="Close sharing" onClick={() => dialog.current?.close()}>×</button></div>
+    <dialog ref={dialog} className="share-dialog" aria-labelledby={titleId} onClose={() => { generation.current++; setPreview(null); }}>
+      <div className="history-heading"><div><p className="eyebrow">KEEP THE WHOLE CROWD</p><h2 id={titleId}>Share this reaction</h2></div><button className="history-close" type="button" aria-label="Close sharing" onClick={() => dialog.current?.close()}>×</button></div>
       <p className="share-status" role="status">{message}</p>
       {preview && <div className="share-preview"><Image unoptimized src={preview.url} width={preview.width} height={preview.height} alt={`All 100 reactions to: ${snapshot?.result.event}`} /></div>}
       <div className="share-actions">

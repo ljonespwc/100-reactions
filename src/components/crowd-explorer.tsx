@@ -4,9 +4,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { people, reactionById, type CrowdResult, type Person } from "@/lib/crowd";
 import { crowdSections, parsePins, PINS_KEY, type ViewMode } from "@/lib/views";
 
-type Props = { result: CrowdResult | null; previousResult: CrowdResult | null; pending: boolean; restored: boolean; mode: ViewMode; onMode: (mode: ViewMode) => void; historyButton: ReactNode; children: ReactNode };
+type Props = { result: CrowdResult | null; previousResult: CrowdResult | null; pending: boolean; restored: boolean; mode: ViewMode; onMode: (mode: ViewMode) => void; historyButton: ReactNode; children: ReactNode; showSpotlight?: boolean; idPrefix?: string };
 
-export default function CrowdExplorer({ result, previousResult, pending, restored, mode, onMode, historyButton, children }: Props) {
+export default function CrowdExplorer({ result, previousResult, pending, restored, mode, onMode, historyButton, children, showSpotlight = true, idPrefix = "play" }: Props) {
   const [personIndex, setPersonIndex] = useState(0);
   const [pins, setPins] = useState<string[]>([]);
   const [pinNotice, setPinNotice] = useState("");
@@ -73,16 +73,16 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
       `--delay-${columns}`, `${440 * (Math.floor(index / columns) + index % columns) / (Math.floor(99 / columns) + columns - 1)}ms`,
     ])) as CSSProperties;
     return <article className="person" key={p.id} data-person-id={p.id} aria-label={`${p.role}: ${meaning}`}>
-      <button className="person-open" type="button" onClick={(event) => openPerson(p.id, event.currentTarget)} aria-label={`Meet ${p.role}`} aria-describedby={`profile-${p.id}`}>
+      <button className="person-open" type="button" onClick={(event) => openPerson(p.id, event.currentTarget)} aria-label={`Meet ${p.role}`} aria-describedby={`${idPrefix}-profile-${p.id}`}>
         <span key={`${result?.requestId ?? "initial"}-${p.id}`} className={`emoji ${result && !restored ? "revealed" : ""}`} style={rippleStyle} data-previous={reactionById.get(previous.get(p.id) ?? "neutral")!.emoji} aria-hidden="true"><span className="emoji-current">{r.emoji}</span></span>
         <span className="person-role">{p.role}</span>
       </button>
-      <div className="person-context" id={`profile-${p.id}`}><strong>{meaning}</strong><p>{p.profile}</p></div>
+      <div className="person-context" id={`${idPrefix}-profile-${p.id}`}><strong>{meaning}</strong><p>{p.profile}</p></div>
     </article>;
   }
 
   return <>
-    {pins.length > 0 && <section className="spotlight" aria-labelledby="spotlight-title">
+    {showSpotlight && pins.length > 0 && <section className="spotlight" aria-labelledby="spotlight-title">
       <div className="spotlight-heading"><div><p className="eyebrow">YOUR FRONT ROW</p><h2 id="spotlight-title">Spotlight</h2></div><span>{pins.length} of 5 pinned</span></div>
       <div className="spotlight-grid">{pins.map((id) => {
         const p = people.find((entry) => entry.id === id)!;
@@ -93,13 +93,13 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
         </div>;
       })}</div>
     </section>}
-    <section className="crowd-section" aria-labelledby="crowd-title">
-      <div className="crowd-heading"><div><p className="eyebrow">THE CROWD</p><h2 id="crowd-title">100 people. All ears.</h2></div>{historyButton}</div>
+    <section className="crowd-section" aria-labelledby={`${idPrefix}-crowd-title`}>
+      <div className="crowd-heading"><div><p className="eyebrow">THE CROWD</p><h2 id={`${idPrefix}-crowd-title`}>100 people. All ears.</h2></div>{historyButton}</div>
       {children}
       <div className="crowd-toolbar"><div className="view-switch" role="group" aria-label="Crowd ordering">
         <button type="button" aria-pressed={mode === "people"} onClick={() => onMode("people")}>People order</button>
         <button type="button" aria-pressed={mode === "groups"} disabled={!result} onClick={() => onMode("groups")}>Group reactions</button>
-      </div><p>Tap someone to meet them{pins.length === 0 ? " or add them to your spotlight" : ""}.</p></div>
+      </div><p>Tap someone to meet them{showSpotlight && pins.length === 0 ? " or add them to your spotlight" : ""}.</p></div>
       <div ref={grid} className={`crowd-grid ${mode === "groups" ? "is-grouped" : ""} ${pending ? "is-pending" : ""}`} aria-busy={pending}>
         {crowdSections(result, mode).flatMap((section) => [
           ...(section.name ? [<h3 className="group-heading" key={section.name} data-group-count={section.entries.length}>{section.name}<span>{section.entries.length}</span></h3>] : []),
@@ -107,7 +107,7 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
         ])}
       </div>
     </section>
-    <dialog ref={dialog} className="person-dialog" aria-labelledby="person-title" onClose={() => {
+    <dialog ref={dialog} className="person-dialog" aria-labelledby={`${idPrefix}-person-title`} onClose={() => {
       const target = opener.current;
       if (target?.isConnected) target.focus({ preventScroll: true });
       else grid.current?.querySelector<HTMLButtonElement>(`[data-person-id="${person.id}"] button`)?.focus({ preventScroll: true });
@@ -121,9 +121,9 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
     }}>
       <div className="history-heading"><p className="eyebrow">MEET THE PEOPLE</p><button className="history-close" type="button" aria-label="Close person" onClick={() => dialog.current?.close()}>×</button></div>
       <p className="person-event">{result ? `“${result.event}”` : "Awaiting your first event"}</p>
-      <div className="person-detail" aria-live="polite"><span className="detail-emoji" aria-hidden="true">{reaction.emoji}</span><h2 id="person-title">{person.role}</h2><p className="person-meaning">{result ? reaction.meaning : "Awaiting an event"}</p><p className="person-profile">{person.profile}</p></div>
-      <button className="pin-button" type="button" aria-pressed={pins.includes(person.id)} onClick={() => togglePin(person.id)}>{pins.includes(person.id) ? "Unpin from Spotlight" : "Pin to Spotlight"}</button>
-      {pinNotice && <p className="pin-notice" role="status">{pinNotice}</p>}
+      <div className="person-detail" aria-live="polite"><span className="detail-emoji" aria-hidden="true">{reaction.emoji}</span><h2 id={`${idPrefix}-person-title`}>{person.role}</h2><p className="person-meaning">{result ? reaction.meaning : "Awaiting an event"}</p><p className="person-profile">{person.profile}</p></div>
+      {showSpotlight && <button className="pin-button" type="button" aria-pressed={pins.includes(person.id)} onClick={() => togglePin(person.id)}>{pins.includes(person.id) ? "Unpin from Spotlight" : "Pin to Spotlight"}</button>}
+      {showSpotlight && pinNotice && <p className="pin-notice" role="status">{pinNotice}</p>}
       <div className="person-nav"><button type="button" onClick={() => navigate(-1)}>Previous</button><span>{personIndex + 1} of 100</span><button type="button" onClick={() => navigate(1)}>Next</button></div>
     </dialog>
   </>;

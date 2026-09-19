@@ -120,10 +120,7 @@ export default function Crowd() {
   }
 
   return (
-    <main>
-      <header className="masthead"><Link href="/" className="wordmark"><span aria-hidden="true">✳</span> 100 reactions</Link>
-        <span className="edition">A little experiment in perspective</span>
-      </header>
+    <>
       <dialog ref={historyDialog} className="history-dialog" aria-labelledby="history-title" aria-describedby="history-description">
         <div className="history-heading"><div><p className="eyebrow">PREVIOUS PERSPECTIVES</p><h2 id="history-title">Your past crowds</h2></div>
           <button type="button" className="history-close" aria-label="Close history" onClick={() => historyDialog.current?.close()}>×</button>
@@ -161,7 +158,7 @@ export default function Crowd() {
       </section>
 
       <CrowdExplorer result={result} previousResult={previousResult} pending={!!pending} restored={restored} mode={mode} onMode={setMode}
-        historyButton={<button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button>}>
+        historyButton={<div className="crowd-actions"><Link className="collection-shortcut" href="/leaderboard"><span aria-hidden="true">↗</span> Leaderboard</Link><button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button></div>}>
         <div className="status" role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored. No new run." : result ? "100 reactions ready. Hover or focus a person to see their perspective." : "Everyone’s waiting for your first event."}</div>
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
         {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. This crowd is still available on the page.</p>}
@@ -169,13 +166,6 @@ export default function Crowd() {
         {failure && <div className="error" role="alert"><div><strong>{failure.message}</strong><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event)}>Try this event again</button></div>}
         {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : restored ? "FROM HISTORY" : "REACTING TO"}</span><p>“{result.event}”</p><ShareReaction result={result} mode={mode} pending={!!pending} /></div>}
       </CrowdExplorer>
-      <footer>
-        <div className="footer-copy"><span>Same world. Different points of view.</span><span>A fictional crowd, imagined with AI. Not a poll.</span></div>
-        <nav className="footer-credits" aria-label="Inspiration and technology">
-          <a href="https://levels.io/" target="_blank" rel="noopener noreferrer">Inspired by Pieter Levels</a>
-          <a href="https://typesafe.ai/" target="_blank" rel="noopener noreferrer">Powered by Jev · TypeSafe</a>
-        </nav>
-      </footer>
-    </main>
+    </>
   );
 }

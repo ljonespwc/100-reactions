@@ -36,7 +36,7 @@ If `.env.local` already exists, keep it; do not overwrite it with the empty temp
 
 The Jev credential is stored in 1Password's CODEX vault, in the `Jev (TypeSafe) API Key` item. On the original development machine it has already been placed in an ignored `.env.local` with owner-only file permissions. Never put the key in a `NEXT_PUBLIC_` variable, a fixture, a screenshot, or Git. A fresh clone needs its own local environment setup.
 
-## Check the first feature
+## Check the app
 
 ```sh
 npm run check               # lint, types, unit/integration tests; no paid calls
@@ -73,15 +73,36 @@ Each character's instructions include their own profile. By default, every quest
 
 The shared-glossary experiment is preserved but off by default. To try it again, set `JEV_SHARED_GLOSSARY=true` in `.env.local` and restart the dev server. Set it to `false` (or remove it) and restart to restore the original format. The experiment places the exact emoji meanings once per batch in `state.reaction_definitions`, with null-valued option IDs in each question and an instruction to use those shared meanings.
 
+## Gallery, Leaderboard, and claps
+
+The top navigation opens Play, Gallery, Leaderboard, and About. Play stays mounted so exploring the collection preserves the current draft and crowd. Gallery cards show previews of the exact saved reactions in editorial order. Leaderboard opens at #1 and offers Previous/Next (or a swipe across the event on mobile) through up to 20 entries. Rankings stay stable while browsing; **Refresh ranking** updates the order.
+
+Each saved crowd includes person cards, grouping, image export, and a prominent 👏 control below the grid. Every tap gives one clap, up to 50 per entry. Gallery and Leaderboard share the allowance. Counts persist in `.local/gallery.json` on this Mac, including across browser refreshes and server restarts. All local browsers share one allowance; this is explicitly labelled in the UI. Public trusted-IP/account enforcement is deferred until the hosted backend exists. Saved replay and claps make no Jev calls.
+
+Four existing saved crowds seed this local collection, with no invented scores. The store is ignored by Git, written with owner-only permissions, and never uploaded. It contains exact results, publication state, and clap records. Back up this file separately to preserve the collection and claps; the Desktop history backup only preserves generated crowds. A fresh clone starts with an empty Gallery. The Gallery API is disabled in production and requires the loopback development server.
+
+Curate from validated entries in the existing Desktop history backup:
+
+```sh
+npm run gallery -- list
+npm run gallery -- add RUN_ID
+npm run gallery -- hide RUN_ID
+npm run gallery -- order FIRST_ID,SECOND_ID,THIRD_ID
+```
+
+`add` explicitly includes one saved run; it never imports history automatically. Re-adding a hidden run restores it without resetting claps. `order` must include every stored ID exactly once, including hidden entries. Refresh Gallery to see curation changes. A catalog fingerprint prevents reinterpreting old results after a cast/palette edit; migrate deliberately if definitions change. File writes are atomic and serialized across the app and curator CLI. If a process crashes while holding `.local/gallery.json.lock`, stop the dev server and curator processes before removing that empty lock directory and restarting; never delete the store to recover a lock.
+
+About links to Trolley Game, its AI research microsite, Mondo Clock, and The Abundance Trap, as selected by Lance.
+
 ## Planned next milestone
 
 Email-only accounts with six-digit codes inspired by Trolley, three free runs per IP, and launch safeguards are documented in [spec section 16](docs/SPEC.md#16-planned-accounts-free-run-allowance-and-launch-safeguards). Proposed defaults include 500-character events and a 100-run site-wide daily backstop. These are plans only: current local behaviour is unchanged, Supabase is not provisioned, and access after the free allowance still needs a product decision.
 
-A [Leaderboard](docs/SPEC.md#17-planned-leaderboard-and-voting) is also planned: open rank #1 in the main grid, browse with Previous/Next, and give each entry up to 50 votes per IP. Thumbs-up versus applause remains a design choice. Ranking, public opt-in storage, and server-enforced voting are future work; browsing and voting will not call Jev.
+A [Leaderboard](docs/SPEC.md#17-leaderboard-and-claps) is implemented locally with applause. Supabase-backed publication, durable public-IP/account limits, and compatible request throttling remain future work.
 
 [Marketing and footer credits](docs/SPEC.md#18-planned-launch-outreach-and-footer-credits) include recipient-specific hypothetical reaction boards for Pieter Levels, TypeSafe, and a small suggested shortlist. The linked footer badges are implemented locally; outreach remains notes only and no messages have been sent.
 
-[Gallery, About, and navigation](docs/SPEC.md#19-planned-gallery-about-and-light-site-navigation) are planned: Play / Gallery / Leaderboard / About. Lance curates Gallery entries; the Leaderboard ranks that same collection by audience votes, sharing entry IDs and voting limits. Public submissions are deferred. About copy and project links will be agreed with Lance before implementation.
+[Gallery, About, and navigation](docs/SPEC.md#19-gallery-about-and-light-site-navigation) are implemented locally. Public submissions remain deferred.
 
 ## Deployment boundary
 

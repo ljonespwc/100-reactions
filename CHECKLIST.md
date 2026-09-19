@@ -80,15 +80,16 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [ ] Run section 16 acceptance checks for account flow, quota races/bypasses, failures, input limits, isolation, and cost controls.
 - [ ] Lance's hands-on acceptance before public launch. Cross-browser history and payments remain separate scope.
 
-## Planned M7 — Leaderboard and voting (not authorized to build yet)
+## M7 — Leaderboard and claps (local implementation)
 
-- [ ] Confirm ranked browsing flow, thumbs-up versus applause, and voting account rules; start from Lance's curated Gallery rather than public submissions.
+- [x] Use the authorized ranked browsing flow and applause; start from the curated Gallery rather than public submissions. Public account rules remain deferred.
 - [ ] Store explicitly published, validated full results in Supabase with stable entry IDs; never automatically publish private history.
-- [ ] Build Leaderboard button above the grid, opening rank #1 with Previous/Next and Back to my crowd; preserve saved reactions and stable browsing order without Jev calls.
-- [ ] Add prominent thumbs-up voting below the crowd, total votes, and personal `n / 50` progress.
+- [x] Build Leaderboard button above the grid, opening rank #1 with Previous/Next and Back to my crowd; preserve saved reactions and stable browsing order without Jev calls.
+- [x] Add prominent applause below the crowd, total claps, and personal `n / 50` progress.
+- [x] Persist local counts with atomic updates and retry deduplication; all loopback browsers share one 50-clap allowance per entry.
 - [ ] Enforce 50 lifetime votes per IP per reaction set, with atomic updates, retry deduplication, and a compatible request throttle.
 - [ ] Preserve votes across browser/email changes and enforce signed-in account ceilings; document shared-IP limitations.
-- [ ] Test ranking, replay, 50/51 boundaries, two-entry allowances, concurrent votes, failure recovery, privacy, and mobile/keyboard use.
+- [x] Test local ranking, replay, 50/51 boundaries, two-entry allowances, concurrent votes, failure recovery, privacy, and desktop/mobile use.
 - [ ] Lance's hands-on acceptance before publication.
 
 ## Planned M8 — Footer credits and personal launch outreach
@@ -99,17 +100,18 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [ ] Prepare short individual DM/X drafts and verify current recipient handles and any public demo links.
 - [ ] Send or post only on Lance's explicit instruction; no automated outreach. No messages sent by this planning update.
 
-## Planned M9 — Gallery, About, and light navigation
+## M9 — Gallery, About, and light navigation (local implementation)
 
-- [ ] Add responsive Play / Gallery / Leaderboard / About navigation, with clear active state and keyboard access.
-- [ ] Let Lance select and order saved crowds for the Gallery through a small owner-controlled publication workflow.
-- [ ] Build curated preview cards and a shared full-crowd viewer, preserving editorial order and return position.
-- [ ] Link Gallery to the top 20 and Leaderboard back to Gallery; use the same saved entries and vote allowances in both.
-- [ ] Preserve the visitor's Play draft/current crowd and browser Back behaviour across sections.
-- [ ] Agree on Lance's About copy, featured projects, and verified public links before finalizing that page.
-- [ ] Verify phone layout, navigation, private/public boundaries, shared voting limits, and zero-cost saved replay.
+- [x] Add responsive Play / Gallery / Leaderboard / About navigation, with clear active state and keyboard access.
+- [x] Let Lance select, order, and hide saved crowds using the local curator CLI; hiding/re-adding preserves clap allowances.
+- [x] Build curated preview cards and a shared full-crowd viewer, preserving editorial order and return position.
+- [x] Link Gallery to the top 20 and Leaderboard back to Gallery; use the same saved entries and vote allowances in both.
+- [x] Preserve the visitor's Play draft/current crowd and browser Back behaviour across sections.
+- [x] Add About with Lance's selected Trolley Game, AI research microsite, Mondo Clock, and The Abundance Trap; verify destinations.
+- [x] Verify phone layout, navigation, local-only boundaries, shared voting limits, and zero-cost saved replay.
+- [ ] Lance's hands-on review of Gallery, Leaderboard, claps, and About copy.
 
-Suggested next implementation: navigation and Gallery/viewer locally, followed by shared storage, ranking, and protected voting. Milestone numbering records additions to this checklist; it does not require building M9 last.
+Next public-launch work remains M6 and Supabase-backed publication/voting. Milestone numbering records additions to this checklist; it does not require building M9 last.
 
 ## Later — Public deployment (separate request)
 
