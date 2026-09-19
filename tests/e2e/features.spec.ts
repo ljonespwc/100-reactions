@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
 import palette from "../../src/data/reactions.json";
+import { previewPeople, previewLines } from "../../src/lib/share-preview";
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/history-backup", (route) => route.fulfill({ json: { saved: 0 } }));
@@ -78,7 +79,7 @@ test("grouping preserves 100 people, canonical card navigation and mode across r
   expect(calls).toBe(2);
 });
 
-test("PNG includes every role, full long event, chosen ordering, and uses the completed event", async ({ page }, testInfo) => {
+test("preview includes ten saved roles, excerpts long events and excludes unsent drafts", async ({ page }, testInfo) => {
   let calls = 0;
   page.on("request", (request) => { if (request.url().endsWith("/api/react")) calls++; });
   await page.addInitScript(() => {
@@ -104,16 +105,16 @@ test("PNG includes every role, full long event, chosen ordering, and uses the co
     await page.evaluate(() => { (window as unknown as { drawn: string[] }).drawn = []; });
     await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
     const modal = page.locator(".share-dialog");
-    await expect(modal.getByRole("link", { name: "Save image" })).toBeVisible();
+    await expect(modal.getByRole("link", { name: "Save preview image" })).toBeVisible();
     const drawn = await page.evaluate(() => (window as unknown as { drawn: string[] }).drawn);
     const flattened = drawn.join("").replace(/\s/g, "");
-    expect(flattened).toContain(event.replace(/\s/g, ""));
+    expect(flattened).toContain(previewLines(event,49,2).join("").replace(/\s/g, ""));
     expect(flattened).not.toContain("Anunsentdraft");
-    for (const person of people) expect(flattened).toContain(person.role.replace(/\s/g, ""));
-    expect(drawn.filter((s) => palette.some((r) => r.emoji === s))).toHaveLength(100);
-    if (mode === "groups") expect(drawn).toContain(`Warmth & support · ${palette.filter((r) => r.group === "Warmth & support").length}`);
+    for (const {person} of previewPeople({requestId:"legacy-long",event,reactions:people.map((p,i)=>({personId:p.id,reactionId:palette[i].id}))})) expect(flattened).toContain(previewLines(person.role,15,2).join("").replace(/\s/g, ""));
+    expect(drawn).toContain("10 featured people · A fictional crowd, not a poll");
+    expect(drawn).not.toContain("Warmth & support");
     const downloadPromise = page.waitForEvent("download");
-    await modal.getByRole("link", { name: "Save image" }).click();
+    await modal.getByRole("link", { name: "Save preview image" }).click();
     const download = await downloadPromise;
     await download.saveAs(`work/share-${mode}-${testInfo.project.name}.png`);
     await page.getByRole("button", { name: "Close sharing" }).click();
@@ -132,14 +133,15 @@ test("export failure retries and native-share cancellation preserves the image",
     Object.defineProperty(navigator, "canShare", { value: () => true, configurable: true });
     Object.defineProperty(navigator, "share", { value: async () => { throw new DOMException("Cancelled", "AbortError"); }, configurable: true });
   });
+  await page.route("**/api/shares", route => route.fulfill({json:{url:"http://127.0.0.1:3100/s/11111111111111111111111111111111",localOnly:true}}));
   await page.goto("/");
   await page.getByRole("textbox").fill("Export this crowd");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
   await page.locator(".share-dialog").getByRole("button", { name: "Try again", exact: true }).click();
-  await page.getByRole("button", { name: "Share image", exact: true }).click();
+  await page.getByRole("button", { name: "Share", exact: true }).click();
   await expect(page.locator(".share-dialog").getByRole("status")).toContainText("Sharing cancelled");
-  await expect(page.getByRole("link", { name: "Save image" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Save preview image" })).toBeVisible();
   await page.getByRole("button", { name: "Close sharing" }).click();
   await expect(page.locator(".event-result")).toContainText("Export this crowd");
 });

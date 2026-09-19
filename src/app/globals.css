@@ -159,6 +159,12 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .share-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .share-action { text-decoration: none; display: inline-block; }
 .share-action.secondary { background: transparent; border-color: var(--line); }
+.share-consent { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 16px 0 0; }
+.share-link-label { display: block; margin-top: 18px; font-size: 12px; }
+.share-link-label input { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font: inherit; }
+.shared-note { color: var(--muted); font-size: 15px; }
+.shared-cta { text-align: center; margin: 54px 0; }
+.shared-cta .collection-cta { display: inline-flex; }
 [hidden] { display: none !important; }
 .crowd-impact { margin: 22px 0; padding: 24px 28px 16px; border: 1px solid #dbe2cb; border-radius: 18px; background: #eef1e5; }
 .impact-overview { display: flex; align-items: center; justify-content: space-between; gap: 18px; }

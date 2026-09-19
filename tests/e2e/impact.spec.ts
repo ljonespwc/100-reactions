@@ -32,11 +32,11 @@ test("old history, Gallery, Leaderboard and exports agree without spending a run
   await page.getByRole("button", { name: "Group reactions", exact: true }).click();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Save image", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Save preview image", exact: true })).toBeVisible();
   const drawn = await page.evaluate(() => (window as unknown as { drawn: string[] }).drawn);
-  expect(drawn).toContain("Crowd Impact: 50 / 100"); expect(drawn).toContain("40 strong reactions · 20 quiet");
-  expect(drawn.some(s => s.includes("Scoring v1"))).toBe(true);
-  const download = page.waitForEvent("download"); await page.getByRole("link", { name: "Save image", exact: true }).click();
+  expect(drawn).toContain("Crowd Impact 50 / 100");
+  expect(drawn).toContain("10 featured people · A fictional crowd, not a poll");
+  const download = page.waitForEvent("download"); await page.getByRole("link", { name: "Save preview image", exact: true }).click();
   await (await download).saveAs(`work/impact-share-${info.project.name}.png`);
   await page.getByRole("button", { name: "Close sharing" }).click();
   expect(await page.evaluate(() => localStorage.getItem("100-reactions:history:v1"))).toBe(before);

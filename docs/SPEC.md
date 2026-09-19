@@ -31,7 +31,7 @@ September 18 hosted authorization supersedes earlier local-only sequencing: prov
 - Every character independently chooses one reaction from the same 100-option palette.
 - Every emoji has an explicit, concise meaning supplied to Jev and available to the visitor.
 - All four experiences ship: **Crowd**, **Meet the people**, **Group reactions**, and **Spotlight**.
-- After the four core experiences, add **Share this reaction**: an image containing the submitted event and the full crowd's reactions, ready to save or share.
+- After the four core experiences, add **Share this reaction**: a ten-person image preview and a shareable URL opening the full crowd, ready to copy, share or save.
 - Before the remaining views, add **History**: browser-local saved events and their exact completed crowds, reopenable without a new model call.
 - Responses should feel fast. Actual end-to-end performance must be measured with the full roster and palette.
 - Jev supplies decisions. Ordinary application code handles state, presentation, grouping, navigation, and persistence of favourites.
@@ -51,12 +51,12 @@ The following are concrete implementation defaults, rather than additional produ
 
 ### Work outside this specification
 
-Local file mode needs no accounts or database. The authorized hosted mode now uses Supabase for accounts, private history, quotas, Gallery and clap enforcement, with Stripe payment fulfillment. Generated dialogue, character creation tools, news fetching, automatic social publishing, hosted social-share result URLs, historical analytics, and persistent narrative memory remain outside the current build. Visitor-initiated image export runs in the browser.
+Local file mode needs no accounts or database. The authorized hosted mode now uses Supabase for accounts, private history, quotas, Gallery and clap enforcement, with Stripe payment fulfillment. Generated dialogue, character creation tools, news fetching, automatic social publishing, historical analytics, and persistent narrative memory remain outside the current build. Visitor-initiated image export runs in the browser.
 
-Two deferred ideas are distinct from the features already live:
+Public submissions remain deferred; deliberate sharing is a separate feature:
 
 - **Public submissions:** a visitor deliberately sends one of their crowds for consideration in Lance's public Gallery/Leaderboard. Today only Lance curates and publishes entries; there is no visitor submission button or review inbox.
-- **Shareable result URLs:** a visitor deliberately makes one saved crowd viewable through a link, so recipients can browse its people and reactions. Today sharing exports an image; curated public Gallery entries already have URLs. Account history stays private. Sharing a result by link would not automatically submit it to the Gallery or Leaderboard.
+- **Shareable result URLs:** explicitly publish a single saved crowd with a ten-person image preview. The full 100-person viewer is free, without sign-in. This never submits the crowd to the Gallery or Leaderboard; account history stays private. See section 15.
 
 Writing this document does not authorize building, deploying, purchasing access, or making paid model calls.
 
@@ -554,56 +554,37 @@ Jev's documented weaknesses include adversarial input, distracting context, and 
 
 First validate the full cast/palette request and batch behaviour; then implement the crowd and composer. At Lance's request, add browser history before proceeding to the individual card, grouped layout, and Spotlight. Add image sharing as milestone 5, after those four experiences, then verify the complete interaction on desktop and mobile. All four experiences, browser history, and the final sharing feature are part of the full product scope. Implement them in the stages requested by Lance; this specification is not an instruction to build every remaining milestone immediately.
 
-## 15. Final feature milestone: share this reaction
+## 15. Share this reaction: ten-person preview and public link
 
-### Intent
-
-Let a visitor share the interesting result they just created: their event together with the 100 people's reactions. The output should feel like a clean screenshot of the reaction page, ready to send to a friend or post themselves.
-
-Place this after the four core experiences in the implementation checklist. Image sharing is now implemented locally; see VALIDATION.md for checks and device-specific limits.
+September 19 direction supersedes the original full-crowd PNG export. Offer **Copy link**, **Share**, and **Save preview image**. Do not retain a full-crowd download option.
 
 ### Visitor flow
 
-1. Complete a crowd reaction.
-2. Select **Share this reaction** near the displayed event.
-3. Preview the image that will be exported.
-4. Choose **Save image** to download a PNG, or **Share image** to open the device's native share sheet when sharing image files is supported.
-5. The visitor chooses the destination and completes the share. Cancelling returns to the current result without changing it.
+1. Open Share this reaction for an existing completed crowd. Freeze its event and reactions, excluding unsent drafts, timestamps and account metadata.
+2. Show a 1200×630 preview containing two rows of five evenly spaced, labelled reactions, a two-line event excerpt, Crowd Impact, branding and a link invitation. The full event remains on the destination page.
+3. Opening or saving the preview stays entirely in the browser. Copy link or Share explicitly publishes the selected snapshot after a clear anyone-with-the-link notice.
+4. Copy the resulting URL, or invoke the native URL share sheet when supported. If clipboard/share permissions fail, keep a selectable URL and allow retry; cancellation preserves the crowd.
+5. Recipients open the full saved event and all 100 reactions, person cards, grouped view and score without signing in, spending a run or invoking Jev. Include Try your own event.
 
-Saving the PNG is the reliable baseline. Show the native-share action only after detecting file-sharing support; offer download if sharing is unavailable or fails. Do not automatically post to a social account.
+### Preview rendering
 
-### Image contents and layout
+- Use the same native emoji font stack as the homepage. No replacement flat artwork. On Apple devices this preserves Apple emoji appearance; other platforms use their native emojis.
+- Render the image in the sharing browser and retain its pixels with the published snapshot. Social crawlers get a server-readable PNG and Open Graph / large-image card metadata without JavaScript or authentication. Platform cropping and unfurl policy remain platform-controlled.
+- Ten featured roles are a deterministic spread across the roster, preferring distinct saved reaction meanings then filling remaining places. They are examples, not a statistically representative sample. Never invent, intensify or regenerate reactions.
+- Download stays 1200×630 regardless of viewport or grouping. Use readable labels and no browser controls or duplicate Spotlight tiles. No account or payment requirement.
 
-- The complete submitted event, wrapped without truncation.
-- All 100 evaluated reactions, each with its role label, exactly once.
-- A small **100 Reactions** title and the note “A fictional crowd, imagined with AI. Not a poll.”
-- The current crowd ordering: canonical people order, or the grouped layout with its group labels and counts when Group reactions is selected.
-- An export layout sized for readable text and emojis rather than a literal capture of the browser viewport. Include off-screen people; never crop the export to the visible portion of a phone screen.
-- Adapt image height to longer events and grouped layouts. Verify the full 1,000-character event limit without clipping.
-- Exclude the textbox, buttons, hover cards, loading/error messages, browser chrome, and duplicate Spotlight tiles. Spotlight characters still appear once in the full crowd.
+### Storage and privacy
 
-The first sharing milestone exports the event and full crowd only. Separate single-person or Spotlight-only exports are not required.
-
-### Data and rendering rules
-
-- Export the existing completed `CrowdResult` and static person/palette data. Make no new Jev calls and do not regenerate reactions for the image.
-- Capture the completed result and selected ordering when opening the preview. Keep that snapshot unchanged throughout preview/export, even if a later event completes.
-- Use the completed result's event, never unsent text from the composer.
-- Offer sharing only for a completed result and disable it while a new submission is pending. After a failed submission, any share action belongs explicitly to the still-visible previous result.
-- Render the image in the browser without server-side storage, accounts, a database, uploaded screenshots, or a hosted result URL.
-- Choose the smallest suitable rendering approach during implementation. Verify emoji sequences, font readiness, and downloadable image output on desktop and mobile before choosing a dependency.
-- Keep controls keyboard accessible and announce preparation, success, or failure. A cancelled native share is not an error.
+- Use immutable owner-scoped opaque share IDs. Repeated publication of the same snapshot reuses the original link and stored image. Keep only the public snapshot, image, catalog fingerprint and publication time; never expose email, account ID, visitor ID or original private run ID.
+- Browser-local historical crowds can also be shared. Validate all 100 person/reaction IDs, event length (including legacy 1,000-character events) and the exact allowed fields. This accepts client-held snapshots; it is not cryptographic proof of Jev provenance and does not make them eligible for Gallery/Leaderboard.
+- Supabase `app_shares` has RLS with no direct anonymous/authenticated read or write grants. Only server service-role access can publish/read. A public URL resolves only its deliberately published snapshot, not private history.
+- Limit creation to 30 requests per IP/account per hour, plus 20,000 site-wide per rolling day. No generation allowance is consumed. Bound request bodies to 450 KiB and previews to 300 KiB encoded as at most 409,600 base64 characters. Decode/re-encode PNGs, reject other formats, animation and incorrect dimensions, and remove metadata.
+- Public pages are unlisted and noindex, but anyone with a link can view or forward it. No revocation UI in this milestone; copied images and platform caches may outlive a future removal.
+- Local file mode uses ignored `.local/shares` with atomic writes and a clear Mac-only link message. No new external storage service or model call.
 
 ### Acceptance
 
-- The exported PNG opens and visibly includes the full event plus exactly 100 correct role/reaction pairs.
-- Both crowd orderings export correctly, including group counts where applicable.
-- Export works after scrolling, on narrow screens, and for long event text; no off-screen characters are missing.
-- Export matches the preview even if the draft changes or another result arrives.
-- No extra Jev request occurs, and no result is uploaded as part of generating or downloading the image.
-- Native file sharing works where supported; unsupported browsers retain the working download path.
-- Cancellation and export failure preserve the current crowd and allow retry.
-- Visually inspect exported files, not only the on-page preview.
+Verify desktop/mobile layout, exact saved replay, ten correct role/reaction pairs, native emoji drawing, long event excerpts, fixed PNG size, metadata for crawlers, and unchanged stored preview pixels. Cover anonymous and exhausted-allowance sharing, no publication on dialog open/download, duplicate requests, malformed/oversized input, missing links, clipboard fallback, cancelled native sharing and renderer failures. Inspect actual preview files and the full destination page. Do not post to social accounts as part of testing.
 
 ## 16. Accounts, free-run allowance, and launch safeguards
 

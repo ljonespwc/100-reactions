@@ -54,17 +54,16 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Versioned local-storage IDs with in-memory fallback.
 - [x] Targeted tests and rendered desktop/mobile inspection.
 
-## M5 — Share this reaction (after the four core experiences)
+## M5 — Share this reaction
 
-- [x] Preview and download a PNG with the complete submitted event and all 100 labelled reactions.
-- [x] Export the current people/grouped ordering with readable text, including off-screen characters.
-- [x] Freeze the completed result for export; exclude controls and duplicate Spotlight tiles.
-- [x] Native image-file sharing where supported, with a download fallback.
-- [x] No extra Jev calls, accounts, result uploads, or database.
-- [x] Test long events, mobile export, cancellation, failures, and changed drafts/results.
-- [x] Visually inspect the exported image files on desktop and mobile.
-
-- [ ] Lance’s hands-on review of cards, grouping, Spotlight, and sharing.
+- [x] Replace the original full-crowd export with a 1200×630, two-row, ten-person preview and full-crowd shareable URL.
+- [x] Preserve native homepage emojis; save the same browser-rendered preview with each published snapshot.
+- [x] Copy link, native URL sharing where supported, and Save preview image; no full-crowd download.
+- [x] Publish only on an explicit Copy/Share action, with an anyone-with-the-link notice; opening/downloading a preview does not publish.
+- [x] Anonymous full-crowd viewer, exact historical reactions, person cards/grouping and Crowd Impact, without Jev or generation allowance.
+- [x] Immutable snapshots, request/image bounds, server-only Supabase access, creation throttles and crawler metadata.
+- [ ] Hosted migration/deployment acceptance for personal shares; see validation log.
+- [ ] Lance’s hands-on review of sharing and platform previews.
 
 ## M6 — Accounts and hosted safeguards live
 
