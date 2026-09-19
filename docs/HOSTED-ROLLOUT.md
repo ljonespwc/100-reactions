@@ -93,3 +93,11 @@ lavender emphasis for strong/intense reactions using existing scoring weights.
 Local validation: 56 unit tests, 82 desktop/mobile browser cases, production
 build and saved-crowd visual checks pass. No schema, provider settings, paid
 generation, account, payment or sharing-publication changes are involved.
+
+Implementation `0003c0f` is live on production deployment
+`dpl_5nJZLG6fNxEToctZNGnPCCRrVXxG`, Ready and aliased to apex/www.
+Read-only checks returned 200 for Play, Gallery, Leaderboard, About, account
+and Gallery APIs, Inter font and the existing public park crowd. The public
+crowd HTML contains intensity attributes and its deployed lavender cards were
+visually verified. Vercel's five-minute runtime-error scan returned none.
+The following documentation-only commit records this verified release.
