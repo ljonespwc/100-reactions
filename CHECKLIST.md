@@ -80,6 +80,17 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [ ] Run section 16 acceptance checks for account flow, quota races/bypasses, failures, input limits, isolation, and cost controls.
 - [ ] Lance's hands-on acceptance before public launch. Cross-browser history and payments remain separate scope.
 
+## Planned M7 — Top 20 reaction board and voting (not authorized to build yet)
+
+- [ ] Confirm Top 20/thumbs-up-only defaults, publication opt-in/account rules, and simple inappropriate-entry removal.
+- [ ] Store explicitly published, validated full results in Supabase with stable entry IDs; never automatically publish private history.
+- [ ] Build ranked board with event/emoji previews and exact saved-crowd viewing; no Jev calls for replay.
+- [ ] Add prominent thumbs-up voting below the crowd, total votes, and personal `n / 50` progress.
+- [ ] Enforce 50 lifetime votes per IP per reaction set, with atomic updates, retry deduplication, and a compatible request throttle.
+- [ ] Preserve votes across browser/email changes and enforce signed-in account ceilings; document shared-IP limitations.
+- [ ] Test ranking, replay, 50/51 boundaries, two-entry allowances, concurrent votes, failure recovery, privacy, and mobile/keyboard use.
+- [ ] Lance's hands-on acceptance before publication.
+
 ## Later — Public deployment (separate request)
 
 - [ ] Confirm Vercel project and deployment scope.

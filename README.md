@@ -77,6 +77,8 @@ The shared-glossary experiment is preserved but off by default. To try it again,
 
 Email-only accounts with six-digit codes inspired by Trolley, three free runs per IP, and launch safeguards are documented in [spec section 16](docs/SPEC.md#16-planned-accounts-free-run-allowance-and-launch-safeguards). Proposed defaults include 500-character events and a 100-run site-wide daily backstop. These are plans only: current local behaviour is unchanged, Supabase is not provisioned, and access after the free allowance still needs a product decision.
 
+A [Top 20 reaction board](docs/SPEC.md#17-planned-top-20-reaction-board-and-voting) is also planned: open an entry to replay its exact saved crowd, then give it up to 50 thumbs-up votes per IP per entry. Ranking, public opt-in storage, and server-enforced voting are future work; browsing and voting will not call Jev.
+
 ## Deployment boundary
 
 [GitHub](https://github.com/ljonespwc/100-reactions) backs up this private repository. No Vercel project, linked deployment, production environment, or Supabase resource has been created. Public deployment is a later step: add the server credential to Vercel, set a request/spend limit for the public endpoint, and verify the full flow there before publishing.

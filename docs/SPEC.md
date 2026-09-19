@@ -1,8 +1,8 @@
 # 100 Reactions — Canonical Product and Jev Integration Spec
 
-Version: 1.5\
+Version: 1.6\
 Date: September 18, 2026\
-Status: Canonical product specification; all four views, browser history, Desktop backup, and image sharing implemented locally. Email-code accounts and public-launch safeguards are planned in section 16, not implemented. See CHECKLIST.md for current validation and acceptance.\
+Status: Canonical product specification; all four views, browser history, Desktop backup, and image sharing implemented locally. Email-code accounts, public-launch safeguards, and Top 20 voting are planned in sections 16–17, not implemented. See CHECKLIST.md for current validation and acceptance.\
 Working title: **100 Reactions**. This is a descriptive working title, not a final naming decision.\
 Model: **Jev**, from TypeSafe AI.
 
@@ -49,7 +49,7 @@ The following are concrete implementation defaults, rather than additional produ
 
 ### Work outside this specification
 
-The current local app needs no accounts or database. Email-code accounts using Supabase and public-launch safeguards are now planned in section 16; implementation and provisioning are deferred. Generated dialogue, character creation tools, news fetching, automatic social publishing, hosted shareable result URLs, historical analytics, payment implementation, and persistent narrative memory remain outside the current build. Visitor-initiated image export and sharing are implemented without storing results on a server.
+The current local app needs no accounts or database. Email-code accounts using Supabase and public-launch safeguards are planned in section 16; a public Top 20 board with saved reaction sets and voting is planned in section 17. Implementation and provisioning are deferred. Generated dialogue, character creation tools, news fetching, automatic social publishing, hosted social-share result URLs, historical analytics, payment implementation, and persistent narrative memory remain outside the current build. Visitor-initiated image export and sharing are implemented without storing results on a server.
 
 Writing this document does not authorize building, deploying, purchasing access, or making paid model calls.
 
@@ -640,6 +640,22 @@ Recorded September 18, 2026 at Lance's request. **Planning only:** do not implem
 - Verify duplicate submissions, failures before/after upstream work, bounded retries, and global-cap enforcement without paid traffic in automated tests.
 - Verify 500-character boundaries, Unicode, oversized bodies, and continued viewing/sharing of previously saved 1,000-character events.
 - Verify throttling for email sends and code guesses, trusted IP handling, account isolation, server-only secrets, and the pause switch. Use bounded authorized live email/provider checks only after the implementation is requested.
+
+## 17. Planned Top 20 reaction board and voting
+
+Added September 18, 2026 at Lance's request. **Planning only:** no leaderboard, public storage, voting endpoint, or deployment is implemented by this update. This adds public reaction-set storage to the future Supabase scope; it does not change today's private browser history.
+
+- Starting design: a **Top 20** board ranked by total thumbs-up votes, highest first. Break ties by earlier publication, then stable entry ID. All-time ranking initially, with no weekly resets. Top 20 and thumbs-up only are proposed defaults from Lance's brief; thumbs-down is deferred.
+- Add a Top 20 navigation/menu entry, not a sidebar. Each row shows rank, event, emoji preview, and total votes. Fewer than 20 entries is a normal state.
+- Clicking an entry opens its full event and **exact saved 100 labelled reactions**, with existing person cards/grouping and an easy return to the board. Do not rerun Jev. Preserve the visitor's own draft and crowd when returning.
+- Beneath the full crowd, prominently show a **thumbs-up button**, total votes, and **“12 / 50 votes given”** progress. Each deliberate click or keyboard activation adds one vote. Repeated taps express enthusiasm. At 50, disable voting for that entry and show **“All 50 votes used here.”** Label totals as votes, not unique voters.
+- Interpret the maximum as **50 votes per IP per published reaction set**, over that entry's lifetime. This is not a shared pool across the board. The same IP can give another entry its own 50 votes. Refreshing, changing browser or email, and returning later do not refill it. Voting and viewing consume no generation allowance and make no Jev calls.
+- Enforce the allowance server-side using the stable entry ID and a keyed hash of the trusted, normalized IP, following section 16. Signed-in accounts also have a per-account/per-entry ceiling. Do not treat an IP as an account identity. Shared-network and IP-change limitations apply here too.
+- Update the per-entry allowance and total atomically so concurrent tabs cannot exceed 50. Accept one vote per action, never arbitrary client totals. Deduplicate network retries without collapsing distinct deliberate clicks. Support rapid taps with pending feedback and reconcile failures with the server. Use a modest request throttle compatible with repeated voting.
+- Store the complete validated public result, event, immutable cast/palette definitions or version, publication time, and server-owned vote total in the planned Supabase database. Reopening or republishing the same saved run must not create a fresh voting allowance. Public reads expose no emails, IP hashes, or individual vote records; clients cannot directly overwrite totals.
+- **Proposed publication default:** an explicit “Submit to the board” action for a completed result, with a clear notice that the event and reactions become public. Ranking determines whether it reaches the Top 20. Never automatically publish browser history or Desktop backups. Validate against a server-held completed result rather than trusting browser-submitted reactions. This does not require general history synchronization or hosted social-share URLs.
+- Before implementation, confirm publication/account requirements and a minimal way to hide inappropriate public entries. Keep comments, downvotes, profiles, prizes, and a complex moderation dashboard outside this first board.
+- Acceptance: exact saved-crowd replay without Jev; ranking/ties/empty states; 50 votes accepted and the 51st rejected; independent allowances on two entries; persistence across browser/email changes; concurrent last-vote safety; retry deduplication; failed-vote reconciliation; private-data exclusion; mobile/keyboard use; draft preservation; explicit opt-in publication.
 
 ## Appendix A — Canonical starting cast
 
