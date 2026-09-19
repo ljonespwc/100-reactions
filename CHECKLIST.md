@@ -168,3 +168,23 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Unit/integration, desktop/mobile, production-build and read-only hosted query checks.
 - [ ] Lance's local acceptance. Production deployment is separate.
 - [x] Lance authorized push/deployment after the fresh smoke pass; `447a08e` deployed with live route, browser, share-preview and access-boundary checks. See hosted rollout evidence.
+
+## Local visual trial — white emoji tiles
+
+- [x] Replaced the charcoal-tile experiment with white crowd tiles, dark labels and gray borders. The page now trials a subtle pale-blue mesh fading to white; existing fonts/layout and avocado accents retained.
+- [x] Saved-event and Crowd Impact panels use white/cool-gray surfaces instead of pale green; saturated green controls and score bar retained. Four desktop/mobile scoring checks passed.
+- [x] Homepage follow-up: trial Gallery lavender on the event card and blue-green on Crowd Impact, with readable darker secondary text. Other pages retain neutral score panels.
+- [x] Superseding homepage baseline: warm near-white background, lavender event, white score/emoji/input surfaces, existing green controls, self-hosted Inter and Source Serif 4 italic. Scoped to Play for review before image exploration; checks, desktop/mobile replay tests and build pass.
+- [ ] Lance's review of this local styling trial; no push or deployment requested.
+- [x] Applied selected image Option 1 across page backgrounds, controls, event panels, navigation and dialogs. Preserved current typography/layout and Gallery pastel variety; darkened secondary copy. 56 unit tests, 24 desktop/mobile browser tests and production build pass. Local review only.
+- [x] Readability pass: enlarged navigation, supporting copy, controls and score explanations; stronger secondary-text contrast. Kept compact crowd labels, font families, headings and all copy. 56 unit tests, 30 desktop/mobile tests and build pass; desktop/390px visual review passed. Local only.
+
+## September 19 — Site-wide copy cleanup
+
+- [x] Inventoried 15 review areas across every app page, modal and important state in `docs/COPY-REVIEW.md`.
+- [x] Removed repeated slogans, instructions and marketing notes; retained actionable feedback, private/public sharing context and payment terms.
+- [x] Preserved visual direction, game logic, history, scoring and accessible labels/status.
+- [x] 56 unit/integration tests, all 82 desktop/mobile cases across initial/targeted runs, production build and local visual review pass.
+- [ ] Lance's review of the cleaned copy; local changes have not been committed, pushed or deployed.
+
+- [x] Lance accepted the current visual/copy baseline and authorized commit, push and production deployment before the next spacing/navigation pass.

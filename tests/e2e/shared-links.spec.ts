@@ -54,7 +54,7 @@ test("share endpoint rejects foreign origins and oversized or incomplete snapsho
   expect((await request.post("/api/shares",{headers:{origin:"http://127.0.0.1:3100"},data:{result:full,previewPng:"invalid"}})).status()).toBe(400);
 });
 
-test("report dialog sends a bounded reason and note, with keyboard close",async({page})=>{
+test("report dialog sends a bounded reason and note, with keyboard close",async({page},info)=>{
   await page.route("**/api/react",r=>r.abort());
   const gallery=await page.request.get("/api/gallery");const data=await gallery.json();
   const result=data.entries?.[0]?.result;if(!result) throw new Error("Local curated fixture missing");
@@ -62,7 +62,8 @@ test("report dialog sends a bounded reason and note, with keyboard close",async(
   let report:unknown;
   await page.route("**/api/reports",r=>{report=r.request().postDataJSON();return r.fulfill({json:{received:true}});});
   await page.goto(url);await page.getByRole("button",{name:"Report this crowd",exact:true}).click();
+  await page.screenshot({path:`work/report-dialog-${info.project.name}.png`});
   await page.getByLabel("Reason",{exact:true}).selectOption("personal");await page.getByLabel("Anything else?",{exact:false}).fill("Please review this fixture.");
-  await page.getByRole("button",{name:"Send report",exact:true}).click();await expect(page.getByRole("status")).toContainText("saved for review");
+  await page.getByRole("button",{name:"Send report",exact:true}).click();await expect(page.getByRole("status")).toContainText("sent for review");
   expect(report).toMatchObject({reason:"personal",detail:"Please review this fixture."});await page.keyboard.press("Escape");await expect(page.getByRole("dialog")).not.toBeVisible();
 });

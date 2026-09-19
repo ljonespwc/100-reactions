@@ -17,7 +17,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   const [retrying, setRetrying] = useState(false);
   // One-way state adjustment: first visit mounts Play; subsequent routes retain its draft.
   if (active && !visitedPlay) setVisitedPlay(true);
-  return <main>
+  return <main className={active ? "play-page" : undefined}>
     <header className="masthead">
       <Link href="/" className="wordmark"><span aria-hidden="true">✳</span> 100 reactions</Link>
       <nav className="site-nav" aria-label="Main navigation">{navigation.map(([href, label]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>)}{account.enabled && <button className="account-nav" onClick={account.open}>{account.user ? "Account" : "Sign in"}</button>}</nav>
@@ -34,7 +34,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
     {visitedPlay && <div hidden={!active}><Crowd key={account.epoch} active={active} /></div>}
     {children}
     <footer>
-      <div className="footer-copy"><span>Same world. Different points of view.</span><span>A fictional crowd, imagined with AI. Not a poll.</span></div>
+      <div className="footer-copy"><span>Fictional people. AI reactions. Not a poll.</span></div>
       <nav className="footer-credits" aria-label="Inspiration and technology">
         <a href="https://levels.io/" target="_blank" rel="noopener noreferrer">Inspired by Pieter Levels</a>
         <a href="https://typesafe.ai/" target="_blank" rel="noopener noreferrer">Powered by Jev · TypeSafe</a>

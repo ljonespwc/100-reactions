@@ -55,6 +55,7 @@ test("email-code modal preserves the draft; explicit history import, private rep
   await page.goto("/");
   await page.getByRole("textbox", { name: "What happened?" }).fill("Preserve this draft");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.screenshot({ path: `work/account-email-${info.project.name}.png` });
   await page.getByLabel("Email address").fill("lance@example.com");
   await page.getByRole("button", { name: "Send code", exact: true }).click();
   await expect(page.getByRole("button", { name: /Resend in/ })).toBeDisabled();
@@ -78,6 +79,7 @@ test("email-code modal preserves the draft; explicit history import, private rep
   await expect(page.locator(".event-result")).toContainText(privateCrowd.event);
   await expect(page.getByRole("button", { name: "Share this reaction" })).toBeEnabled();
   await page.getByRole("button", { name: "Account", exact: true }).click();
+  await page.screenshot({ path: `work/account-signed-in-${info.project.name}.png` });
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page.locator(".event-result")).toHaveCount(0);
   await page.getByRole("button", { name: "History", exact: true }).click();

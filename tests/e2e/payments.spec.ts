@@ -7,7 +7,7 @@ test("checkout return waits for verified credits and supports cancellation", asy
   await page.route("**/api/react", route => route.abort());
   await page.goto("/?checkout=success&session_id=cs_test_example123456789");
   await expect(page.locator(".payment-notice")).toContainText("Confirming your purchase");
-  await expect(page.locator(".payment-notice")).toContainText("100 runs have been added");
+  await expect(page.locator(".payment-notice")).toContainText("100 runs added to your account.");
   await expect(page.locator(".run-allowance")).toContainText("100 paid runs");
   await page.getByRole("button", { name: "Dismiss purchase status" }).click();
   await expect(page.locator(".payment-notice")).toHaveCount(0);
@@ -40,7 +40,7 @@ test("local offer opens sandbox checkout and verifies its return without sign-in
   await page.route("**/api/dev/checkout?*", route => { reads++; return route.fulfill({ json: { state: "test_complete" } }); });
   await page.goto("/");
   await page.getByRole("button", { name: "Preview payment modal" }).click();
-  await expect(page.locator(".checkout-note")).toContainText("Test mode");
+  await expect(page.locator(".checkout-note")).toContainText("Test only — no charge or live credits");
   await page.getByRole("button", { name: "Try Stripe test checkout" }).click();
   await expect(page.getByRole("heading", { name: "Sandbox checkout fixture" })).toBeVisible();
   expect(calls).toBe(1);

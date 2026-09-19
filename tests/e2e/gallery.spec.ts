@@ -63,7 +63,7 @@ test("rapid claps stop at fifty, persist across routes and reload, and ranks sta
   await page.getByRole("button", { name: "Next crowd", exact: true }).first().click();
   await expect(page.locator(".rank-position")).toHaveText("#2 of 3");
   await page.getByRole("button", { name: "Give a clap" }).evaluate((button) => { for (let i = 0; i < 55; i++) (button as HTMLButtonElement).click(); });
-  await expect(page.locator(".clap-allowance")).toHaveText("All 50 claps given. A standing ovation.");
+  await expect(page.locator(".clap-allowance")).toHaveText("50 / 50 claps given");
   expect(state.votes).toBe(50); await expect(page.getByRole("button", { name: "Give a clap" })).toBeDisabled();
   await expect(page.locator(".rank-position")).toHaveText("#2 of 3");
   await page.locator(".applause").scrollIntoViewIfNeeded();
@@ -74,7 +74,7 @@ test("rapid claps stop at fifty, persist across routes and reload, and ranks sta
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Gallery", exact: true }).click();
   await page.locator(".gallery-card").first().click();
   await expect(page.getByRole("button", { name: "Give a clap" })).toBeDisabled();
-  await page.reload(); await expect(page.locator(".clap-allowance")).toContainText("All 50");
+  await page.reload(); await expect(page.locator(".clap-allowance")).toContainText("50 / 50 claps given");
   await page.getByRole("button", { name: "Next crowd", exact: true }).first().click();
   await expect(page.locator(".clap-allowance")).toHaveText("0 / 50 claps given");
 });
@@ -139,7 +139,7 @@ test("uncertain clap delivery retries the same action without another vote; load
 
 test("empty and missing entries are clear; About contains the four selected projects", async ({ page }, testInfo) => {
   await mockCollection(page, { empty: true }); await page.goto("/gallery");
-  await expect(page.getByRole("heading", { name: "The collection starts here." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No crowds yet." })).toBeVisible();
   await page.goto("/gallery?entry=missing"); await expect(page.getByRole("heading", { name: "This crowd has left the collection." })).toBeVisible();
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "About", exact: true }).click();
   await expect(page.locator(".project-cards a")).toHaveCount(4);

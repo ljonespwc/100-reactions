@@ -85,7 +85,7 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
 
   return <>
     {showSpotlight && pins.length > 0 && <section className="spotlight" aria-labelledby="spotlight-title">
-      <div className="spotlight-heading"><div><p className="eyebrow">YOUR FRONT ROW</p><h2 id="spotlight-title">Spotlight</h2></div><span>{pins.length} of 5 pinned</span></div>
+      <div className="spotlight-heading"><div><h2 id="spotlight-title">Spotlight</h2></div><span>{pins.length} of 5 pinned</span></div>
       <div className="spotlight-grid">{pins.map((id) => {
         const p = people.find((entry) => entry.id === id)!;
         const r = reactionById.get(selected.get(id) ?? "neutral")!;
@@ -96,13 +96,13 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
       })}</div>
     </section>}
     <section className="crowd-section" aria-labelledby={`${idPrefix}-crowd-title`}>
-      <div className="crowd-heading"><div><p className="eyebrow">THE CROWD</p><h2 id={`${idPrefix}-crowd-title`}>100 people. All ears.</h2></div>{historyButton}</div>
+      <div className="crowd-heading"><div><h2 id={`${idPrefix}-crowd-title`}>100 people</h2></div>{historyButton}</div>
       {children}
       {result && <CrowdImpact key={result.requestId} result={result} pending={pending} />}
       <div className="crowd-toolbar"><div className="view-switch" role="group" aria-label="Crowd ordering">
         <button type="button" aria-pressed={mode === "people"} onClick={() => onMode("people")}>People order</button>
         <button type="button" aria-pressed={mode === "groups"} disabled={!result} onClick={() => onMode("groups")}>Group reactions</button>
-      </div><p>Tap someone to meet them{showSpotlight && pins.length === 0 ? " or add them to your spotlight" : ""}.</p></div>
+      </div></div>
       <div ref={grid} className={`crowd-grid ${mode === "groups" ? "is-grouped" : ""} ${pending ? "is-pending" : ""}`} aria-busy={pending}>
         {crowdSections(result, mode).flatMap((section) => [
           ...(section.name ? [<h3 className="group-heading" key={section.name} data-group-count={section.entries.length}>{section.name}<span>{section.entries.length}</span></h3>] : []),
@@ -122,7 +122,7 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
       const dx = event.changedTouches[0].clientX - start.x, dy = event.changedTouches[0].clientY - start.y;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) navigate(dx < 0 ? 1 : -1);
     }}>
-      <div className="history-heading"><p className="eyebrow">MEET THE PEOPLE</p><button className="history-close" type="button" aria-label="Close person" onClick={() => dialog.current?.close()}>×</button></div>
+      <div className="history-heading"><button className="history-close" type="button" aria-label="Close person" onClick={() => dialog.current?.close()}>×</button></div>
       <p className="person-event">{result ? `“${result.event}”` : "Awaiting your first event"}</p>
       <div className="person-detail" aria-live="polite"><span className="detail-emoji" aria-hidden="true">{reaction.emoji}</span><h2 id={`${idPrefix}-person-title`}>{person.role}</h2><p className="person-meaning">{result ? reaction.meaning : "Awaiting an event"}</p><p className="person-profile">{person.profile}</p></div>
       {result && <p className="person-impact">Reaction intensity: {reactionIntensity(reaction.id)} / 4</p>}

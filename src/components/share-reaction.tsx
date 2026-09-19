@@ -31,7 +31,7 @@ export default function ShareReaction({ result, mode, pending, sharePath }: { re
       if (current !== generation.current) return;
       const file = new File([image.blob], `100-reactions-preview-${value.result.requestId}.png`, { type: "image/png" });
       setPreview({ file, url: URL.createObjectURL(file), width: image.width, height: image.height });
-      setMessage("Ten featured people. The link opens all 100.");
+      setMessage("");
     } catch { if (current === generation.current) { setFailed(true); setMessage("The preview couldn’t be prepared. You can still copy a link."); } }
   }
   function open() {
@@ -67,7 +67,7 @@ export default function ShareReaction({ result, mode, pending, sharePath }: { re
           else setMessage("Your link is ready. Tap Share again or copy it below.");
         }
       } else {
-        try { await navigator.clipboard.writeText(link.url); setMessage(link.localOnly ? "Local preview link copied. It only opens on this Mac." : "Link copied. Anyone with it can explore this crowd."); }
+        try { await navigator.clipboard.writeText(link.url); setMessage(link.localOnly ? "Local preview link copied. It only opens on this Mac." : "Link copied."); }
         catch { setMessage("Your link is ready. Select and copy it below."); }
       }
     } catch (error) { if (current === generation.current) setMessage(error instanceof Error ? error.message : "Sharing failed. Please try again."); }
@@ -76,10 +76,10 @@ export default function ShareReaction({ result, mode, pending, sharePath }: { re
   return <>
     <button className="share-trigger" type="button" disabled={pending} onClick={open}>Share this reaction</button>
     <dialog ref={dialog} className="share-dialog" aria-labelledby={titleId} onClose={() => { generation.current++; setPreview(null); }}>
-      <div className="history-heading"><div><p className="eyebrow">TEN FACES. ONE HUNDRED PERSPECTIVES.</p><h2 id={titleId}>Share this reaction</h2></div><button className="history-close" type="button" aria-label="Close sharing" onClick={() => dialog.current?.close()}>×</button></div>
-      <p className="share-status" role="status">{message}</p>
+      <div className="history-heading"><div><h2 id={titleId}>Share this reaction</h2></div><button className="history-close" type="button" aria-label="Close sharing" onClick={() => dialog.current?.close()}>×</button></div>
+      <p className={message ? "share-status" : "sr-only"} role="status">{message}</p>
       {preview && <div className="share-preview"><Image unoptimized src={preview.url} width={preview.width} height={preview.height} alt={`Ten featured reactions to: ${snapshot?.result.event}. ${snapshot ? previewPeople(snapshot.result).map(({person, reaction}) => `${person.role}: ${reaction.meaning}`).join("; ") : ""}`} /></div>}
-      <p className="share-consent">Copying or sharing a link makes this crowd viewable by anyone with the link. Your other history stays private. It won’t enter the Gallery or Leaderboard.</p>
+      <p className="share-consent">Copy or share a link to make this crowd viewable by anyone with it. Other history stays private; this crowd won’t enter the Gallery or Leaderboard.</p>
       <div className="share-actions">
         <button type="button" className="share-action" disabled={busy} onClick={() => void copyOrShare("copy")}>{busy ? "Preparing link…" : "Copy link"}</button>
         {nativeShare && <button type="button" className="share-action secondary" disabled={busy} onClick={() => void copyOrShare("share")}>Share</button>}

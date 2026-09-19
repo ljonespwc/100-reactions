@@ -18,7 +18,7 @@ test("saved runs survive reload and restore exact crowds without another API cal
   });
   await page.goto("/");
   await page.getByRole("button", { name: "History", exact: true }).click();
-  await expect(page.getByRole("dialog")).toContainText("Your next crowd starts your history.");
+  await expect(page.getByRole("dialog")).toContainText("No saved crowds yet.");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "History", exact: true })).toBeFocused();
   await page.getByRole("textbox").fill(event);
@@ -39,7 +39,7 @@ test("saved runs survive reload and restore exact crowds without another API cal
   await expect(dialog).not.toBeVisible();
   await expect(page.locator(".event-result")).toContainText(event);
   await expect(page.getByRole("textbox")).toHaveValue(event);
-  await expect(page.getByRole("status")).toContainText("Saved reactions restored. No new run.");
+  await expect(page.getByRole("status")).toContainText("Saved reactions restored.");
   await expect(page.locator(".emoji-current").filter({ hasText: "🥳" })).toHaveCount(50);
   await expect(page.locator(".emoji-current").filter({ hasText: "😟" })).toHaveCount(50);
   const labels = await page.locator(".person").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("aria-label")));

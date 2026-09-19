@@ -107,12 +107,12 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
   return <AccountContext.Provider value={{ ...state, loadError, refresh, open }}>
     {children}
     <dialog ref={dialog} className="history-dialog account-dialog" aria-labelledby="account-title">
-      <div className="history-heading"><p className="eyebrow">YOUR HUNDRED PERSPECTIVES</p><button type="button" className="history-close" aria-label="Close account" onClick={() => dialog.current?.close()}>×</button></div>
-      <h2 id="account-title">{state.user ? "Your account" : destination ? "Check your inbox" : "Keep your crowds close."}</h2>
+      <div className="history-heading"><button type="button" className="history-close" aria-label="Close account" onClick={() => dialog.current?.close()}>×</button></div>
+      <h2 id="account-title">{state.user ? "Your account" : destination ? "Check your inbox" : "Sign in or create an account"}</h2>
       {state.user ? <>
-        <p>Signed in as <strong>{state.user.email}</strong></p><p>Your account history follows you between browsers.</p>
-        <div className="run-pack"><strong>US$10 <span>for 100 more runs</span></strong><p>One event. All 100 reactions. A one-time purchase.</p></div>
-        {state.checkout ? <button className="collection-cta" disabled={busy} onClick={() => void buy()}>Get 100 more runs</button> : <p>Checkout is coming soon.</p>}
+        <p>Signed in as <strong>{state.user.email}</strong></p>
+        <div className="run-pack"><strong>US$10 <span>for 100 more runs</span></strong><p>One-time purchase · 100 events, 100 reactions each.</p></div>
+        {state.checkout ? <button className="collection-cta" disabled={busy} onClick={() => void buy()}>Get 100 more runs</button> : <p>Checkout is unavailable.</p>}
         {state.user.owner && <a href="/admin/reports" className="account-text-button">Review reports</a>}
         <button className="account-text-button" disabled={busy} onClick={() => void signout()}>Sign out</button>
       </> : destination ? <form onSubmit={event => { event.preventDefault(); void verify(); }}>
@@ -121,10 +121,9 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
         <button className="collection-cta" disabled={busy || digits.join("").length !== 6}>{busy ? "Checking…" : "Verify and continue"}</button>
         <div className="account-secondary"><button type="button" disabled={busy || cooldown > 0} onClick={() => void send()}>{cooldown ? `Resend in ${cooldown}s` : "Resend code"}</button><button type="button" disabled={busy} onClick={() => setDestination("")}>Change email</button></div>
       </form> : <form onSubmit={event => { event.preventDefault(); void send(); }}>
-        <p>Sign in or create an account with your email. Save your history across browsers, with no password to remember.</p>
+        <p>Use your email to keep your history across browsers.</p>
         <label className="account-label" htmlFor="account-email">Email address</label><input id="account-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} />
         <button className="collection-cta" disabled={busy || cooldown > 0}>{busy ? "Sending…" : cooldown ? `Send in ${cooldown}s` : "Send code"}</button>
-        <p className="history-footnote">Signing in saves your history; it doesn’t reset your three free runs. Sharing stays free for everyone.</p>
       </form>}
       {error && <p className="history-notice" role="alert">{error}</p>}
     </dialog>

@@ -21,7 +21,7 @@ export default function LocalCheckout() {
   }
   return <>
     <button type="button" className="collection-cta" disabled={busy} onClick={() => void checkout()}>{busy ? "Opening test checkout…" : "Try Stripe test checkout"}</button>
-    <p className="checkout-note">Test mode · no real charge or account required. Use card 4242 4242 4242 4242, any future expiry and any three-digit CVC. No production credits are added.</p>
+    <p className="checkout-note">Test only — no charge or live credits. Card: 4242 4242 4242 4242; any future expiry and three-digit CVC.</p>
     {error && <p className="history-notice" role="alert">{error}</p>}
   </>;
 }

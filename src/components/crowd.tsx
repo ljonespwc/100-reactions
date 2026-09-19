@@ -254,24 +254,23 @@ export default function Crowd({ active = true }: { active?: boolean }) {
   return (
     <>
       <dialog ref={limitDialog} className="history-dialog limit-dialog" aria-labelledby="limit-title" aria-describedby="limit-description">
-        <div className="history-heading"><p className="eyebrow">KEEP THE PERSPECTIVES COMING</p><button type="button" className="history-close" aria-label="Close run limit" onClick={() => limitDialog.current?.close()}>×</button></div>
+        <div className="history-heading"><button type="button" className="history-close" aria-label="Close run limit" onClick={() => limitDialog.current?.close()}>×</button></div>
         <span className="limit-emoji" aria-hidden="true">👏</span>
         <h2 id="limit-title">That’s your three free runs.</h2>
-        <p id="limit-description">Your crowds are yours to revisit and share. Want to see what happens next?</p>
-        <div className="run-pack"><strong>US$10 <span>for 100 more runs</span></strong><p>Each run gives you all 100 people’s reactions to one event.</p></div>
-        {account.localCheckout ? <LocalCheckout /> : account.enabled ? <button className="collection-cta" onClick={() => { limitDialog.current?.close(); account.open(); }}>Open my account</button> : <p className="checkout-note">Paid packs are coming soon. Checkout isn’t available yet.</p>}
+        <p id="limit-description">Viewing and sharing saved crowds stays free.</p>
+        <div className="run-pack"><strong>US$10 <span>for 100 more runs</span></strong><p>One-time purchase · 100 events, 100 reactions each.</p></div>
+        {account.localCheckout ? <LocalCheckout /> : account.enabled ? <button className="collection-cta" onClick={() => { limitDialog.current?.close(); account.open(); }}>Open my account</button> : <p className="checkout-note">Checkout is unavailable.</p>}
         <button className="collection-cta" type="button" onClick={() => limitDialog.current?.close()}>Back to my crowd</button>
-        <p className="limit-sharing">Viewing and sharing your saved crowds stays free. No account required.</p>
       </dialog>
       <dialog ref={historyDialog} className="history-dialog" aria-labelledby="history-title" aria-describedby="history-description">
-        <div className="history-heading"><div><p className="eyebrow">PREVIOUS PERSPECTIVES</p><h2 id="history-title">Your past crowds</h2></div>
+        <div className="history-heading"><div><h2 id="history-title">Your past crowds</h2></div>
           <button type="button" className="history-close" aria-label="Close history" onClick={() => historyDialog.current?.close()}>×</button>
         </div>
-        <p id="history-description">{account.user ? "Private history saved to your account, available in every browser where you sign in." : "Saved in this browser. Reopen a crowd without running it again."}</p>
-        {account.user && <div className="history-account-tools"><p>Have older crowds saved on this device?</p><button disabled={historyBusy} onClick={() => void importHistory()}>Import this browser’s history</button></div>}
+        <p id="history-description">{account.user ? "Saved privately to your account." : "Saved in this browser. Clearing site data removes this history."}</p>
+        {account.user && <div className="history-account-tools"><button disabled={historyBusy} onClick={() => void importHistory()}>Import this browser’s history</button></div>}
         {historyBusy && <p role="status">Loading your history…</p>}
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
-        {visibleHistory.length === 0 ? !historyBusy && !historyLoadFailed && <p className="history-empty">Your next crowd starts your history.</p> :
+        {visibleHistory.length === 0 ? !historyBusy && !historyLoadFailed && <p className="history-empty">No saved crowds yet.</p> :
           <ol className="history-list">{visibleHistory.map((entry) => <li key={entry.requestId}>
             <button type="button" className="history-entry" onClick={() => restore(entry)} aria-label={`Reopen: ${entry.event}`}>
               <time dateTime={entry.savedAt}>{new Date(entry.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>
@@ -282,14 +281,12 @@ export default function Crowd({ active = true }: { active?: boolean }) {
           </li>)}</ol>}
         {account.user && historyCursor && <button type="button" className="account-text-button" disabled={historyBusy} onClick={() => void loadOlderHistory()}>Load older</button>}
         {account.user && historyLoadFailed && !historyCursor && <button type="button" className="account-text-button" disabled={historyBusy} onClick={() => void openHistory()}>Reload history</button>}
-        <p className="history-footnote">{account.user ? "Your account history remains saved when you sign out." : "History stays on this device. Clearing this site’s browser data removes it."}</p>
         {desktopBackup === "saved" && <p className="history-footnote">Desktop backup updated: <strong>100-reactions-history.json</strong></p>}
         {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. Existing backup files have been kept.</p>}
       </dialog>
       <section className="intro" aria-labelledby="page-title">
-        <p className="eyebrow">ONE EVENT. A HUNDRED PERSPECTIVES.</p>
         <h1 id="page-title">What just <span>happened?</span></h1>
-        <p className="lede">Tell 100 people. See how they feel. Discover who surprises you.</p>
+        <p className="lede">Enter an event. See how 100 people react.</p>
         <form onSubmit={(e) => { e.preventDefault(); void submit(draft); }} className="composer">
           <label className="sr-only" htmlFor="event">What happened?</label>
           <textarea id="event" ref={textArea} value={draft} rows={2}
@@ -301,21 +298,20 @@ export default function Crowd({ active = true }: { active?: boolean }) {
             <button className="submit" type="submit" disabled={!account.ready || !!pending || count === 0 || count > MAX_EVENT_LENGTH}>{pending ? "Reacting…" : "Show their reactions"}<span aria-hidden="true">↗</span></button>
           </div>
         </form>
-        <div className="run-allowance">{allowanceError ? "Run availability couldn’t be checked. The server will verify it before generating." : allowance ? <>
+        <div className="run-allowance">{allowanceError ? "Couldn’t check your remaining runs." : allowance ? <>
           <span>{allowance.localUnlimited ? "Local dev · unlimited runs" : `${allowance.remaining} of 3 free runs left`}</span>
           {!!allowance.paidRemaining && <span> · {allowance.paidRemaining} paid runs left</span>}
           {allowance.reason === "paused" && <span> · New reactions are paused.</span>}
           {allowance.reason === "daily_limit" && <span> · Today’s generation limit has been reached.</span>}
           {!allowance.localUnlimited && allowance.remaining === 0 && <button type="button" onClick={() => account.enabled ? account.open() : limitDialog.current?.showModal()}>More runs</button>}
           {allowance.localUnlimited && <button type="button" onClick={() => limitDialog.current?.showModal()}>Preview payment modal</button>}
-          <small>{allowance.localUnlimited ? "Local testing only · normal Jev API costs still apply." : account.enabled ? "Three free runs per connection. Sign-in doesn’t reset the allowance." : "Local preview · browsers on this Mac share this allowance."}</small>
         </> : "Checking free runs…"}</div>
         <div className="examples"><span>Or try</span>{examples.map((example) => <button key={example.label} type="button" onClick={() => { setDraft(example.event); textArea.current?.focus(); }}>{example.label}<span aria-hidden="true"> +</span></button>)}</div>
       </section>
 
       <CrowdExplorer result={result} previousResult={previousResult} pending={!!pending} restored={restored} mode={mode} onMode={setMode}
         historyButton={<div className="crowd-actions"><Link className="collection-shortcut" href="/leaderboard"><span aria-hidden="true">↗</span> Leaderboard</Link><button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button></div>}>
-        <div className="status" role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored. No new run." : result ? "100 reactions ready. Hover or focus a person to see their perspective." : "Everyone’s waiting for your first event."}</div>
+        <div className={pending ? "status" : "status sr-only"} role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored." : result ? "100 reactions ready." : ""}</div>
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
         {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. This crowd is still available on the page.</p>}
         {pending && <p className="pending-event">Reacting to: “{pending}”</p>}

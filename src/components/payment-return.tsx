@@ -28,10 +28,10 @@ export default function PaymentReturn() {
         if (stopped) return;
         if (isTest && data.state === "test_complete") setNotice("Test checkout complete. No money was charged and no production runs were added.");
         else if (isTest && data.state === "expired") setNotice("This test checkout expired. You can start another from the preview modal.");
-        else if (!isTest && data.state === "credited") { setNotice("You’re all set. Your 100 runs have been added to your account."); window.dispatchEvent(new Event("reactions-account-change")); }
+        else if (!isTest && data.state === "credited") { setNotice("100 runs added to your account."); window.dispatchEvent(new Event("reactions-account-change")); }
         else if (data.state === "revoked") setNotice("This purchase has been refunded or disputed; its runs are no longer available.");
         else if (attempt < 9) timer = setTimeout(() => void check(attempt + 1), 2000);
-        else setNotice("Your payment confirmation is still on its way. Check again shortly—there’s no need to pay again.");
+        else setNotice("Payment confirmation pending. Check again shortly—don’t pay again.");
       } catch { if (!stopped) setNotice("We couldn’t check your purchase yet. Try checking again before starting another checkout."); }
     }
     void check();

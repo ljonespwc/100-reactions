@@ -23,7 +23,7 @@ test("third result precedes paid placeholder; sharing/history remain free after 
   await expect(page.locator(".limit-dialog")).toBeVisible();
   await expect(page.locator(".run-pack")).toContainText("$10");
   await expect(page.locator(".run-pack")).toContainText("100 more runs");
-  await expect(page.locator(".checkout-note")).toContainText("Checkout isn’t available yet");
+  await expect(page.locator(".checkout-note")).toContainText("Checkout is unavailable.");
   await page.screenshot({ path: `work/run-limit-${testInfo.project.name}.png` });
   await page.getByRole("button", { name: "Close run limit" }).click();
   await page.getByRole("textbox").fill("My next event draft");

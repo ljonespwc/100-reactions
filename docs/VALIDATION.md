@@ -229,3 +229,133 @@ Applied migration 202609190003_shares after dry-run: immutable snapshots in app_
 
 - Production `d21f18e` acceptance passed: abusive share blocked (422), uploaded-image field rejected (400), approved public PNG generated on Vercel, report persisted, anonymous admin access denied (403), disabled share and image unavailable (404), and exact-event republication rejected (410). Temporary fixture cleaned up; no Jev/payment/email calls. Visual inspection then found missing text fonts on Vercel (emoji art was intact). Switched the public renderer to Next.js ImageResponse with its bundled text font; final hosted visual acceptance follows below.
 - Final hosted image acceptance passed on `1b993bf` / `dpl_WfExo39Tv3MHB4AsARb1VKmdPQWj`: the bundled font rendered all preview text correctly alongside the original emoji assets. Repeated the production API flow successfully and cleaned up its fixture. The renderer change also passed all 49 unit/integration tests, six sharing browser checks and a fresh production build. The local report dialog was visually inspected in the in-app browser.
+
+## September 19 — Local charcoal-tile styling trial
+
+After rolling back the broader Nunito/Trolley branding experiment, changed only the
+page paper to `#fafaf7` and the shared 100-person grid tiles to Trolley's `#14263b`,
+with white labels and a lighter blue hover/focus state. Fonts, layout and other
+panels retain the existing styling. Visually checked all 100 tiles and computed
+colors locally; the existing person-card/navigation/Spotlight test passed on both
+desktop and mobile (2 tests, mocked generation). `git diff --check` passed.
+This is a local visual trial, not a deployment or owner acceptance.
+
+### Follow-up — white cards on soft gray
+
+Replaced the charcoal trial at Lance's request: page `#f5f6f7`, white grid tiles,
+charcoal `#252923` labels, faint gray borders and stronger hover/focus borders.
+Fonts, grid layout and avocado controls remain unchanged. Verified the rendered
+100-tile grid and computed colors; desktop/mobile person-card, navigation and
+Spotlight checks passed again (2 tests, mocked generation). Local only.
+
+### Follow-up — pale-blue mesh page background
+
+At Lance's request, replaced the flat page background with two subtle pale-blue
+radial gradients fading into white at the upper right. Static CSS only; white
+tiles, typography, controls and layout are unchanged. Visually inspected the
+local homepage intro and scrolled crowd grid; `git diff --check` passed. No model
+calls, new dependencies, commit or deployment for this background experiment.
+
+### Follow-up — neutral event and score panels
+
+Replaced the pale-green saved-event and Crowd Impact backgrounds with white,
+cool-gray borders/secondary text and pale-gray scoring tiers. Kept the existing
+green buttons and score-bar fill. Four desktop/mobile scoring/history/replay
+checks passed with mocked generation; inspected the mobile score panel screenshot.
+`git diff --check` passed. Local styling trial only.
+
+### Follow-up — Gallery pastels on the homepage
+
+Reused Gallery lavender (`#eeeaf2`) for the homepage event card and blue-green
+(`#e8efec`) for its Crowd Impact panel, with the matching Gallery borders.
+Darkened the panels' secondary text to retain contrast on the pastel surfaces.
+White emoji tiles, fonts, mesh background and green buttons remain. Desktop/mobile
+saved-history, scoring and export checks passed (2 mocked tests); inspected the
+rendered score panel. Pastel backgrounds are scoped to Play. Local only.
+
+### Follow-up — cohesive homepage baseline before image exploration
+
+Paused image generation at Lance's request. Play now uses warm near-white
+`#f7f8f5`, the Gallery lavender event panel, white Crowd Impact/input/emoji
+cards, warm neutral borders and existing avocado controls. Inter interface text
+and Source Serif 4 italic headline are bundled locally as Latin variable WOFF2,
+with their SIL licenses. No font CDN or runtime dependency. Native emoji and
+page layout remain intact; other routes retain their previous presentation.
+
+`npm run check` passed (56 tests), the existing desktop/mobile old-history,
+scoring, Gallery/Leaderboard replay and PNG-export checks passed (2 tests),
+and `npm run build` passed. Inspected the homepage and a real saved crowd in
+the in-app browser, plus the mobile score panel. Computed colors confirmed
+warm page, lavender event and white score/tiles. No paid generation, commit,
+push or deployment. Awaiting Lance's visual review before generating palettes.
+
+### Follow-up — selected Lavender Garden palette and readable text
+
+Applied the first displayed image study's palette: warm ivory `#faf9f5`,
+lavender `#ebe3f7`, avocado `#cfe77d`, forest ink `#26382b`, olive accents,
+white crowd/input/score surfaces, and pale lavender secondary controls.
+Removed the earlier blue page mesh and homepage-only color overrides.
+Gallery retains its four pastel variants; shared UI now uses the selected
+palette across routes and dialogs. Typography, layout, copy, emojis, and
+generation/payment/data logic are unchanged in this pass.
+
+Secondary text now uses `#565c53`, including hints, placeholders, footnotes,
+score explanations and collection metadata. Calculated contrast is 6.53:1
+on the page, 5.53:1 on lavender and 6.88:1 on white. Primary button text is
+9.14:1; white active-nav text on dark olive is 5.76:1. These are token-pair
+checks, not a claim of a complete accessibility audit.
+
+`npm run check`: 56 tests pass. Existing scoring, Gallery, claps, navigation,
+person detail, Spotlight, grouping and sharing suites: 24 desktop/mobile
+tests pass with mocked Jev. `npm run build` and `git diff --check` pass.
+Compared the actual in-app homepage (same park event/35 score as the source)
+against Option 1 at normalized scale and inspected mobile Gallery evidence.
+See `design-qa.md`. Local only; no paid model runs, push or deployment.
+
+### Follow-up — larger interface text and stronger contrast
+
+At Lance's request, retained the selected palette and existing font families
+while increasing small interface text: navigation 12→15px, primary action
+13→15px, desktop intro 16→18px, Crowd Impact caption 13→16px (15px mobile),
+supporting summaries/disclosures 12→14px, small notes generally 10–11→12–13px.
+Compact 100-person labels stay 10px desktop/11px mobile; headline sizes and
+all copy are unchanged. Secondary text is now `#444c43`; navigation uses
+primary ink. Added comfortable caption/summary line height and allowed nav
+wrapping for the additional hosted account control at narrow widths.
+
+`npm run check` passed (56 tests); existing impact, Gallery, explorer and
+account browser suites passed (30 desktop/mobile tests). Production build
+and diff whitespace checks passed. Inspected the actual saved park crowd on
+desktop and at 390×844: navigation, input, event, score and controls wrap
+without horizontal overflow. Restored the user's desktop viewport afterward.
+Screenshots are saved in the originating workspace's
+`outputs/homepage-palettes/readability-desktop.png` and `readability-mobile.png`.
+No new API calls, content deletion, commit, push or deployment.
+
+### Follow-up — site-wide copy cleanup
+
+Reviewed all six page surfaces (Play, Gallery, Leaderboard, About, shared
+crowd and owner reports), missing-share page and modal/state variants in
+`docs/COPY-REVIEW.md`. Removed repeated promotional headings, instructions
+and notes while retaining privacy/payment consequences, useful errors,
+controls, profile meanings and accessible live announcements. This is the
+user-authorized text-reduction pass after the earlier typography work.
+
+`npm run check` passes: lint, types and 56 tests. Full browser run: 68/82
+passed, 14 failed on replaced text. Updated expected wording; targeted
+rerun passed 42/44, with two About tests needing the Play locator scoped to
+Main navigation after adding a second Play link. Final affected Gallery and
+quality rerun: 18/18 pass. All 82 cases therefore pass across these runs.
+No failed behavior assertion remains. `npm run build` and diff check pass.
+Logs: `work/copy-sweep-{check-final,e2e,rerun,final-browser,build}.log`.
+
+Inspected current local screenshots of Play/results, history, person, share,
+limit, Gallery, Leaderboard and About. Inspected mobile account/report/shared
+crowd test screenshots. Account and owner/payment behavior used mocked
+fixtures; no real email, charge or production write. Rare conditional states
+were checked in source and existing tests rather than claimed as live-provider
+acceptance. React review preserved hooks/state/request logic and accessible
+labels/live statuses; removed the unused clap account subscription. No paid
+Jev calls, commit, push or deployment. Saved park crowd restored in user tab.
+Full screenshot report is in the originating workspace at
+`outputs/copy-sweep/review-checklist.md`.

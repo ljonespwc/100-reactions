@@ -107,7 +107,7 @@ test("failed event keeps previous crowd and retries the failed text rather than 
   await expect(page.getByRole("status")).toContainText("100 reactions ready");
   await page.getByRole("textbox").fill("Second event");
   await page.getByRole("button", { name: "Show their reactions" }).click();
-  await expect(page.getByRole("region", { name: "100 people. All ears." }).getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("region", { name: "100 people" }).getByRole("alert")).toBeVisible();
   await expect(page.locator(".event-result")).toContainText("First event");
   await expect(page.locator(".person .emoji").filter({ hasText: "🥳" })).toHaveCount(100);
   await page.getByRole("textbox").fill("Third draft");
@@ -124,7 +124,7 @@ test("partial results stay hidden and overlong input cannot submit", async ({ pa
   await expect(page.getByRole("button", { name: "Show their reactions" })).toBeDisabled();
   await page.getByRole("textbox").fill("An incomplete crowd");
   await page.getByRole("button", { name: "Show their reactions" }).click();
-  await expect(page.getByRole("region", { name: "100 people. All ears." }).getByRole("alert")).toContainText("incomplete response");
+  await expect(page.getByRole("region", { name: "100 people" }).getByRole("alert")).toContainText("incomplete response");
   await expect(page.getByRole("article", { name: /Awaiting an event/ })).toHaveCount(100);
 });
 

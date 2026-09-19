@@ -82,15 +82,15 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
 
   return <div className="collection-page">
     {!detail && <section className="collection-intro">
-      <div><p className="eyebrow">{ranked ? "THE LEADERBOARD" : "PICKED BY LANCE"}</p><h1>{ranked ? <>Crowds that make<br /><em>an impression.</em></> : <>A few things worth<br /><em>reacting to.</em></>}</h1><p className="collection-lede">{ranked ? "Explore the collection by audience applause or reaction intensity." : "Strange possibilities. Everyday surprises. One hundred different ways to see them."}</p></div>
+      <div><h1>{ranked ? "Leaderboard" : "Gallery"}</h1></div>
       <Link className="collection-cta" href={ranked ? "/gallery" : "/leaderboard"}>{ranked ? "Browse the Gallery" : "Explore the Leaderboard"}<span aria-hidden="true">↗</span></Link>
     </section>}
-    {status === "loading" && <div className="collection-empty" role="status"><span className="collection-spinner" aria-hidden="true">✳</span><p>Gathering the crowd…</p></div>}
-    {status !== "loading" && status !== "ready" && <div className="collection-empty" role="alert"><h2>A brief intermission.</h2><p>{status}</p><button className="collection-cta" onClick={refresh}>Try again</button></div>}
-    {status === "ready" && !entries.length && !selectedId && <div className="collection-empty"><span aria-hidden="true">🌱</span><h2>The collection starts here.</h2><p>Selected crowds will appear here soon. In the meantime, make a little noise.</p><Link href="/" className="collection-cta">Create a crowd <span aria-hidden="true">↗</span></Link></div>}
-    {status === "ready" && selectedId && !entry && <div className="collection-empty"><h2>This crowd has left the collection.</h2><p>Your own saved crowds are still in History.</p><Link className="collection-cta" href={collectionUrl}>Back to {ranked ? "Leaderboard" : "Gallery"}</Link></div>}
+    {status === "loading" && <div className="collection-empty" role="status"><span className="collection-spinner" aria-hidden="true">✳</span><p>Loading crowds…</p></div>}
+    {status !== "loading" && status !== "ready" && <div className="collection-empty" role="alert"><h2>Couldn’t load crowds.</h2><p>{status}</p><button className="collection-cta" onClick={refresh}>Try again</button></div>}
+    {status === "ready" && !entries.length && !selectedId && <div className="collection-empty"><span aria-hidden="true">🌱</span><h2>No crowds yet.</h2><Link href="/" className="collection-cta">Create a crowd <span aria-hidden="true">↗</span></Link></div>}
+    {status === "ready" && selectedId && !entry && <div className="collection-empty"><h2>This crowd has left the collection.</h2><Link className="collection-cta" href={collectionUrl}>Back to {ranked ? "Leaderboard" : "Gallery"}</Link></div>}
     {status === "ready" && !ranked && !selectedId && entries.length > 0 && <>
-      <div className="collection-caption"><span>{entries.length} moments · 100 perspectives each</span><span>A handpicked collection</span></div>
+      <div className="collection-caption"><span>{entries.length} crowds</span><span>Picked by Lance</span></div>
       <div className="gallery-cards">{entries.map((item, i) => <Link className="gallery-card" href={`/gallery?entry=${encodeURIComponent(item.id)}`} scroll={false} key={item.id} onClick={() => { galleryScroll.current = window.scrollY; }} aria-label={`Open crowd: ${item.result.event}`}>
         <div className="gallery-card-top"><span>NO. {String(i + 1).padStart(2, "0")}</span><span className="card-arrow" aria-hidden="true">↗</span></div>
         <h2>{item.result.event}</h2><EmojiPreview entry={item} />
@@ -105,11 +105,10 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
           <button type="button" aria-pressed={ranking === "claps"} onClick={() => changeRanking("claps")}><span aria-hidden="true">👏</span> Most applauded</button>
           <button type="button" aria-pressed={ranking === "impact"} onClick={() => changeRanking("impact")}><span aria-hidden="true">⚡</span> Biggest reactions</button>
         </div>
-        <p>{ranking === "claps" ? "Ranked by your applause. Every clap counts." : "Ranked by Crowd Impact. Strong feelings, in any direction."}</p>
       </div>}
       <div className="rank-navigation" aria-label={ranked ? "Leaderboard navigation" : "Gallery navigation"}>
         <button type="button" onClick={() => navigate(-1)} disabled={index === 0} aria-label="Previous crowd"><span aria-hidden="true">←</span><span>Previous</span></button>
-        <div><p className="eyebrow">{ranked ? ranking === "claps" ? "MOST APPLAUDED" : "BIGGEST REACTIONS" : "FROM THE GALLERY"}</p><span className="rank-position">{ranked ? `#${index + 1}` : String(index + 1).padStart(2, "0")} <small>of {ordered.length}</small></span></div>
+        <div><span className="rank-position">{ranked ? `#${index + 1}` : String(index + 1).padStart(2, "0")} <small>of {ordered.length}</small></span></div>
         <button type="button" onClick={() => navigate(1)} disabled={index === ordered.length - 1} aria-label="Next crowd"><span>Next</span><span aria-hidden="true">→</span></button>
       </div>
       <div className="entry-hero" key={entry.id} onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }} onTouchEnd={(e) => {
@@ -117,9 +116,8 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
         const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
         if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.5) navigate(dx < 0 ? 1 : -1);
       }}>
-        <span className="entry-kicker">ONE EVENT. A HUNDRED PERSPECTIVES.</span>
         <h1>{entry.result.event}</h1>
-        <div className="entry-meta"><span className={ranked && ranking === "claps" ? "active-metric" : undefined}><span aria-hidden="true">👏</span> {entry.claps.toLocaleString()} claps</span><span className={ranked && ranking === "impact" ? "active-metric" : undefined}><span aria-hidden="true">⚡</span> Crowd Impact {scoreCrowd(entry.result).score} / 100</span><span>Picked by Lance</span></div>
+        <div className="entry-meta"><span className={ranked && ranking === "claps" ? "active-metric" : undefined}><span aria-hidden="true">👏</span> {entry.claps.toLocaleString()} claps</span><span className={ranked && ranking === "impact" ? "active-metric" : undefined}><span aria-hidden="true">⚡</span> Crowd Impact {scoreCrowd(entry.result).score} / 100</span></div>
       </div>
       <div className="saved-crowd" key={`crowd-${entry.id}`}>
         <CrowdExplorer idPrefix="collection" showSpotlight={false} result={entry.result} previousResult={null} pending={false} restored mode={view} onMode={setView} historyButton={<ShareReaction result={entry.result} mode={view} pending={false} />}>{null}</CrowdExplorer>
