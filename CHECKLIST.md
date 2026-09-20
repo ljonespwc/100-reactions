@@ -1,5 +1,7 @@
 # Implementation checklist
 
+- [x] September 20 production acceptance: `d04bce4` READY with apex/www aliases; hosted guest/account leaderboard entry, profiles, share image, rankings, access boundaries, reports/removal and fixture cleanup passed. Live person modal transition verified. Details in `docs/HOSTED-ROLLOUT.md`.
+
 - [x] September 20 release checks: shared transition on all native app modals, reduced-motion support; 62 unit tests, 124 desktop/mobile cases, SQL security/behavior checks and production build pass. Leaderboard migration applied to Supabase before authorized commit/push/deploy.
 
 - [x] Follow-up: removed the shared white controls container. Only the result row has a card background after loading; view toggles and outlined Your history sit unboxed close to the grid. Lower score panel unchanged.
