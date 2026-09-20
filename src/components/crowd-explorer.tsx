@@ -6,9 +6,9 @@ import { crowdSections, parsePins, PINS_KEY, type ViewMode } from "@/lib/views";
 import CrowdImpact from "./crowd-impact";
 import { reactionIntensity } from "@/lib/impact";
 
-type Props = { result: CrowdResult | null; previousResult: CrowdResult | null; pending: boolean; replayVersion?: number; onRevealStart?: (requestId: string) => void; mode: ViewMode; onMode: (mode: ViewMode) => void; historyButton: ReactNode; children: ReactNode; showSpotlight?: boolean; idPrefix?: string };
+type Props = { result: CrowdResult | null; previousResult: CrowdResult | null; pending: boolean; replayVersion?: number; onRevealStart?: (requestId: string) => void; mode: ViewMode; onMode: (mode: ViewMode) => void; historyButton: ReactNode; toolbarAction?: ReactNode; children: ReactNode; showSpotlight?: boolean; impactPosition?: "above" | "below"; idPrefix?: string };
 
-export default function CrowdExplorer({ result, previousResult, pending, replayVersion = 0, onRevealStart, mode, onMode, historyButton, children, showSpotlight = true, idPrefix = "play" }: Props) {
+export default function CrowdExplorer({ result, previousResult, pending, replayVersion = 0, onRevealStart, mode, onMode, historyButton, toolbarAction, children, showSpotlight = true, impactPosition = "above", idPrefix = "play" }: Props) {
   const [personIndex, setPersonIndex] = useState(0);
   const [pins, setPins] = useState<string[]>([]);
   const [pinNotice, setPinNotice] = useState("");
@@ -123,20 +123,21 @@ export default function CrowdExplorer({ result, previousResult, pending, replayV
         </div>;
       })}</div>
     </section>}
-    <section className="crowd-section" aria-labelledby={`${idPrefix}-crowd-title`}>
-      <div className="crowd-heading"><div><h2 id={`${idPrefix}-crowd-title`}>100 people</h2></div>{historyButton}</div>
+    <section className="crowd-section" aria-label="100 people">
+      {historyButton && <div className="crowd-heading">{historyButton}</div>}
       {children}
-      {result && <CrowdImpact key={result.requestId} result={result} pending={pending} />}
-      <div className="crowd-toolbar"><div className="view-switch" role="group" aria-label="Crowd ordering">
+      {result && impactPosition === "above" && <CrowdImpact key={result.requestId} result={result} pending={pending} />}
+      <div className={`crowd-toolbar${toolbarAction ? " has-action" : ""}`}><div className="view-switch" role="group" aria-label="Crowd ordering">
         <button type="button" aria-pressed={mode === "people"} onClick={() => changeMode("people")}>People order</button>
         <button type="button" aria-pressed={mode === "groups"} disabled={!result} onClick={() => changeMode("groups")}>Group reactions</button>
-      </div></div>
+      </div>{toolbarAction && <div className="crowd-toolbar-action">{toolbarAction}</div>}</div>
       <div ref={grid} className={`crowd-grid ${mode === "groups" ? "is-grouped" : ""} ${pending ? "is-pending" : ""} ${startedReveal !== revealKey ? "reveal-waiting" : ""}`} aria-busy={pending}>
         {crowdSections(result, mode).flatMap((section) => [
           ...(section.name ? [<h3 className="group-heading" key={section.name} data-group-count={section.entries.length}>{section.name}<span>{section.entries.length}</span></h3>] : []),
           ...section.entries.map(({ person: p }) => tile(p, people.findIndex((entry) => entry.id === p.id))),
         ])}
       </div>
+      {result && impactPosition === "below" && <CrowdImpact key={result.requestId} result={result} pending={pending} />}
     </section>
     <dialog ref={dialog} className="person-dialog" aria-labelledby={`${idPrefix}-person-title`} onClose={() => {
       const target = opener.current;

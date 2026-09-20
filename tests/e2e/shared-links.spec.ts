@@ -60,7 +60,7 @@ test("report dialog sends a bounded reason and note, with keyboard close",async(
   const published=await page.request.post("/api/shares",{headers:{origin:"http://127.0.0.1:3100"},data:{result}});expect(published.status()).toBe(200);const {url}=await published.json();
   let report:unknown;
   await page.route("**/api/reports",r=>{report=r.request().postDataJSON();return r.fulfill({json:{received:true}});});
-  await page.goto(url);await page.getByRole("button",{name:"Report this crowd",exact:true}).click();
+  await page.goto(url);await page.getByRole("button",{name:"Report this reaction",exact:true}).click();
   await page.screenshot({path:`work/report-dialog-${info.project.name}.png`});
   await page.getByLabel("Reason",{exact:true}).selectOption("personal");await page.getByLabel("Anything else?",{exact:false}).fill("Please review this fixture.");
   await page.getByRole("button",{name:"Send report",exact:true}).click();await expect(page.getByRole("status")).toContainText("sent for review");

@@ -271,3 +271,27 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Lance authorized committing, pushing and deploying the accumulated modal, history, notice and purchase-flow edits before continuing the remaining screen reviews.
 - [x] Fresh combined checks: lint/types, 54 unit tests, all 98 desktop/mobile browser cases and production build pass. Hosted acceptance: docs/HOSTED-ROLLOUT.md.
 - [x] Implementation 38fd330 is verified live on 100reactions.com; hosted routes, missing-share semantics and actual deployed modal/chrome content pass. No runtime errors found in the five-minute Vercel scan. Deployment evidence is recorded in HOSTED-ROLLOUT.md.
+
+- [x] Account-modal review: pricing now matches the three-run offer ($10 with half-size USD and the consolidated pack description). Review reports and Sign out share an aligned bottom row, with Sign out right-aligned for every account. Lint/types, 54 unit tests, 22 account/purchase browser cases, responsive screenshot review and build pass. Local only.
+
+- [x] Card-label experiment: semibold (600) role labels and a 4px downward emoji offset across the shared grid component. Actual local shared-crowd review confirms room for two-line labels and a 7px emoji-to-label gap. Local only.
+
+- [x] Removed visible 100 people grid headings, preserving the accessible region label. Shared crowds now group Report this crowd below Share this reaction; share buttons use light-green hover throughout. Share/score placement otherwise unchanged. Local only.
+
+- [x] Shared-page follow-up: moved Share this reaction and Report this crowd together below the grid, right-aligned. No empty action row remains above the score. Six desktop/mobile shared-link/report tests and actual local position checks pass. Local only.
+
+- [x] Shared-page score placement: grid first, Crowd Impact immediately below, then the right-aligned share/report pair and existing Try your own event CTA. Other pages retain their score placement. Checks, 10 desktop/mobile share/scoring cases and build pass. Local only.
+
+- [x] Shared-page Create your own reaction CTA now sits above the grid, centered horizontally and aligned vertically with the ordering toggles on wide screens. No arrow or period; narrow screens wrap without overlap. Six shared-link browser cases, checks, build and actual desktop alignment verification pass. Local only.
+
+- [x] Shared and crowd-not-found creation buttons both read Create your own reaction, without a period. Two desktop/mobile missing-crowd navigation checks pass. Local only.
+
+- [x] Shared actions now use one row below the scorecard: Report this crowd left, Share this reaction right. Six desktop/mobile checks and live local alignment verification pass. Local only.
+
+- [x] Report action and modal heading both use Report this reaction. Both desktop/mobile reporting checks pass. Local only.
+
+- [x] Scorecard heading now reads REACTION SCORE in 22px bold text; pending results use PREVIOUS REACTION SCORE. Four scoring browser checks, lint/types, 54 unit tests and build pass. Local only.
+
+- [x] Simplified scorecards: removed strong/quiet summary labels and the divider above How is this scored. The score bar and expandable breakdown remain. Checks, four desktop/mobile scoring cases and build pass. Local only.
+
+- [x] Shared-layout release checkpoint: all 98 desktop/mobile browser cases pass together with the latest lint/types, 54 unit tests and build. Lance authorized commit/push/deploy; hosted acceptance is tracked in HOSTED-ROLLOUT.md.

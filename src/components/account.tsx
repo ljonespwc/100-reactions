@@ -135,10 +135,12 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
       <div className="history-heading"><h2 id="account-title">{state.user ? "Your account" : destination ? "Check your inbox" : "Continue with email"}</h2><button type="button" className="history-close" aria-label="Close account" onClick={() => dialog.current?.close()}>×</button></div>
       {state.user ? <>
         <p>Signed in as <strong>{state.user.email}</strong></p>
-        <div className="run-pack"><strong>US$10 <span>for 100 more runs</span></strong><p>One-time purchase · 100 events, 100 reactions each.</p></div>
+        <div className="run-pack"><strong>$10 <small className="run-currency">USD</small></strong><span className="run-pack-description">for 100 more runs (100 reactions each)</span></div>
         {state.checkout ? <button className="collection-cta" disabled={busy} onClick={() => void buy()}>{busy ? "Opening checkout…" : "Get 100 more runs"}</button> : <p>Checkout is unavailable.</p>}
+        <div className="account-footer">
         {state.user.owner && <a href="/admin/reports" className="account-text-button">Review reports</a>}
         <button className="account-text-button" disabled={busy} onClick={() => void signout()}>Sign out</button>
+        </div>
       </> : destination ? <form onSubmit={event => { event.preventDefault(); void verify(); }}>
         <p>Enter the code sent to <strong>{destination}</strong>. It expires in 10 minutes.</p>
         <CodeInput value={digits} onChange={setDigits} />

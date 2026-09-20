@@ -546,3 +546,55 @@ Restored Play for the homepage navigation; return controls now say Back to play.
 ### Reviewed UI and purchase-flow release checkpoint
 
 Fresh combined pre-release validation passes: lint/types, 54 unit tests, all 98 desktop/mobile browser cases, production build, and diff check. The complete suite exercises the accumulated UI/history changes together with quota, account, purchase, moderation and sharing flows. Logs: work/checkpoint-release-{check,e2e,build}.log. Hosted acceptance is tracked in HOSTED-ROLLOUT.md.
+
+### Account modal pricing and footer alignment
+
+Matched the account price card to the three-run offer using the existing run-currency and run-pack-description styling; removed the old purchase sentence. Get 100 more runs already matched and remains unchanged. Owner-only Review reports stays left, with Sign out on the right; normal accounts retain right-aligned Sign out. Both controls use the same line height and vertical centering. Shared bold heading and gray close-hover styles remain.
+
+Lint/types, 54 unit tests, 22 desktop/mobile account and purchase-flow cases, production build and diff check pass. An isolated local owner fixture generated the user-facing screenshot and verified the footer arrangement at mobile width. No live account, email or payment action occurred. Logs: work/account-polish-{check,e2e,preview,build}.log. Local only; not deployed.
+
+### Card label and emoji-position experiment
+
+Changed only the shared card role weight from 500 to 600 and offset its emoji container down 4px. The label position, reserved two-line height and reveal transforms remain unchanged. Actual in-app local shared-crowd inspection confirmed weight 600, offset 4px, 100 cards and a 7px remaining gap above labels. Reviewed and captured the first three rows. Diff check passes; no new tests or paid calls for this two-rule CSS experiment. Local only.
+
+### Shared-crowd heading and action cleanup
+
+Removed the visible 100 people heading from CrowdExplorer while retaining its accessible region name. Remaining controls keep their right alignment. Report this crowd now sits directly beneath Share this reaction on public shared pages; the report dialog behavior is unchanged. Added an enabled-only pale-green share-button hover across the site. The event-card relocation was proposed but not implemented; Crowd Impact stays in place.
+
+Sixteen desktop/mobile crowd and shared-link cases passed after the heading removal; all six shared-link/report cases passed after moving the report control. Lint/types, 54 unit tests and build passed. The actual local shared page confirms the grouped controls, removed visible heading and hovered background rgb(237, 241, 223). Logs: work/remove-crowd-heading-e2e.log and work/shared-actions-{e2e,check,build}.log. Local only.
+
+### Shared actions below the grid
+
+At Lance's clarification, moved the share/report pair out of the shared grid heading and below the grid. The stack aligns with the grid's right edge, 20px below its bottom; Report this crowd remains directly under Share this reaction. No empty heading/action wrapper remains above Crowd Impact. The light-green share hover is retained. Actual local DOM geometry confirms the placement; six existing desktop/mobile shared-link/report cases and diff check pass (work/shared-bottom-actions-e2e.log). Local only.
+
+### Shared-page score below the grid
+
+CrowdExplorer now accepts an impactPosition option, defaulting to the existing above-grid placement. SharedCrowd chooses below, placing the complete score card immediately after the grid in DOM and visual order. Share/report controls follow at the right; Try your own event remains beneath. Actual local geometry confirms grid, score, sharing and CTA order, bringing the grid approximately 232px higher. Lint/types, 54 unit tests, 10 existing desktop/mobile shared-link and scoring cases, build and diff check pass. Logs: work/shared-score-placement-{e2e,check,build}.log. Local only.
+
+### Shared-page creation action above the grid
+
+Moved the existing homepage link from the bottom CTA into an optional CrowdExplorer toolbar action used by SharedCrowd. The label is Create your own reaction, without a period or arrow. Three toolbar columns center the action independently of the left-hand ordering toggles; narrow widths stack the action below the toggles. Score and sharing/reporting remain below the grid. Actual local geometry confirms the button centered on the grid and vertically aligned with toggles (both at y=423). Lint/types, 54 unit tests, six desktop/mobile shared-link/report cases, production build and diff check pass. Logs: work/shared-create-action-{e2e,check,build}.log. Local only.
+
+### Consistent creation CTA
+
+Changed only the missing-crowd button label to Create your own reaction, matching the shared page. Existing desktop/mobile missing-crowd tests pass, including real 404 semantics and navigation to Play; diff check passes (work/create-reaction-copy-e2e.log). Local only.
+
+### Split share and report actions
+
+Reordered the shared action DOM into a full-width flex row below the scorecard, with Report this crowd left and Share this reaction right. Actual local geometry confirms alignment to the scorecard edges and equal vertical centers. Six desktop/mobile shared-link/report cases and diff check pass (work/shared-actions-split-e2e.log). Local only.
+
+### Report terminology
+
+Replaced Report this crowd with Report this reaction in the shared report trigger and modal heading; these were the only UI occurrences. Both existing desktop/mobile report submission and keyboard-dismissal cases pass, as does diff check (work/report-reaction-copy-e2e.log). Local only.
+
+### Reaction score heading
+
+Renamed the shared scorecard heading to REACTION SCORE, matching History terminology while retaining uppercase presentation as requested. It is now a semantic h2 at 22px, weight 700, in the main ink color. Pending results read PREVIOUS REACTION SCORE; the accessible section name is Reaction score. Four desktop/mobile scoring checks pass after the uppercase follow-up; lint/types, 54 unit tests, build and diff check pass. Actual local computed styles confirm the label and size. Logs: work/reaction-score-title-{check,build}.log and work/reaction-score-caps-e2e.log. Local only.
+
+### Scorecard summary cleanup
+
+Removed the strong/quiet summary row and its unused CSS, plus the top border and extra padding above the scoring disclosure. The static green bar still fills to the numeric score percentage; detailed counts and scoring logic are unchanged. Actual local inspection confirms 35 percent fill, no summary row and no divider. Lint/types, 54 unit tests, four desktop/mobile scoring cases, production build and diff check pass. Logs: work/score-card-cleanup-{e2e,check,build}.log. Local only.
+
+### Shared-layout release checkpoint
+
+All 98 desktop/mobile browser cases pass in the combined pre-release run (work/shared-layout-release-e2e.log), complementing the latest score-card-cleanup lint/types, 54 unit tests and build. No paid generation, real email or payment calls were used. Hosted acceptance is recorded in HOSTED-ROLLOUT.md.

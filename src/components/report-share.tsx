@@ -17,9 +17,9 @@ export default function ReportShare({ shareId }: { shareId:string }) {
       setSent(true);
     } catch(e) {setError(e instanceof Error?e.message:"Please try again.");} finally {setBusy(false);}
   }
-  return <><button type="button" className="account-text-button report-trigger" onClick={()=>dialog.current?.showModal()}>Report this crowd</button>
+  return <><button type="button" className="account-text-button report-trigger" onClick={()=>dialog.current?.showModal()}>Report this reaction</button>
     <dialog ref={dialog} className="history-dialog report-dialog" aria-labelledby={title}>
-      <div className="history-heading"><h2 id={title}>Report this crowd</h2><button type="button" className="history-close" aria-label="Close report" onClick={()=>dialog.current?.close()}>×</button></div>
+      <div className="history-heading"><h2 id={title}>Report this reaction</h2><button type="button" className="history-close" aria-label="Close report" onClick={()=>dialog.current?.close()}>×</button></div>
       {sent?<p role="status">Report sent for review.</p>:<form onSubmit={e=>{e.preventDefault();void submit();}}>
         <label>Reason<select aria-label="Reason" value={reason} onChange={e=>setReason(e.target.value)}>{reasons.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
         <label><span>Anything else? (optional)</span><textarea aria-label="Anything else? (optional)" value={detail} onChange={e=>setDetail(e.target.value)} maxLength={500} rows={3}/></label>

@@ -152,3 +152,17 @@ Back to play action and removed header/footer borders. The five-minute Vercel
 runtime-error scan found none. The three-run and Checkout transitions were
 covered by mocked browser tests; no live generation, code email or payment
 was initiated. This documentation-only follow-up records verified acceptance.
+
+## Shared-page layout and scorecard checkpoint — September 19
+
+Lance authorized this next commit, push and production deployment. The account
+modal uses matching $10 USD pricing and a split footer. Shared grid labels
+are semibold and emojis sit 4px lower; visible 100 people headings are removed.
+The public shared page places creation above the grid, scoring below it, and
+report/share actions on opposite sides below scoring. The scorecard heading is
+REACTION SCORE; redundant strong/quiet labels and the disclosure divider are
+removed. Creation and reporting copy are consistent across their reviewed uses.
+
+Changes are presentation-only: no schema, provider, pricing, account-flow,
+scoring-algorithm or generation changes. Latest lint/types, 54 unit tests and
+production build pass. Full browser-suite and hosted acceptance evidence follow.

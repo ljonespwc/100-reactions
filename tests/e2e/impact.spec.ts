@@ -41,8 +41,7 @@ test("old history, Gallery, Leaderboard and exports agree without spending a run
   await page.getByRole("button", { name: `Reopen: ${saved.event}`, exact: true }).click();
   await checkReplay();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
-  await expect(page.locator(".impact-summary:visible")).toContainText("40 strong reactions");
-  await expect(page.locator(".impact-summary:visible")).toContainText("20 quiet");
+  await expect(page.locator(".impact-summary")).toHaveCount(0);
   const cardColors = await page.locator(".person:visible").evaluateAll(cards => [...new Set(cards.map(card => getComputedStyle(card).backgroundColor))]);
   expect(cardColors).toEqual(["rgb(255, 255, 255)"]);
   await page.getByText("How is this scored?", { exact: true }).click();
@@ -91,7 +90,7 @@ test("score follows the completed result through draft edits, pending runs, and 
   await page.getByRole("textbox").fill("Second event");
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await page.getByRole("button", { name: "Show their reactions" }).click();
-  await expect(page.locator(".impact-overview .eyebrow:visible")).toHaveText("PREVIOUS CROWD IMPACT");
+  await expect(page.locator(".impact-overview .impact-title:visible")).toHaveText("PREVIOUS REACTION SCORE");
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100"); release();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "100 out of 100");
   await page.getByRole("textbox").fill("Failed event"); await page.getByRole("button", { name: "Show their reactions" }).click();

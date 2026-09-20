@@ -3,13 +3,12 @@ import { IMPACT_TIERS, IMPACT_VERSION, scoreCrowd } from "@/lib/impact";
 
 export default function CrowdImpact({ result, pending }: { result: CrowdResult; pending: boolean }) {
   const impact = scoreCrowd(result);
-  return <section className="crowd-impact" aria-label="Crowd Impact">
+  return <section className="crowd-impact" aria-label="Reaction score">
     <div className="impact-overview">
-      <div><p className="eyebrow">{pending ? "PREVIOUS CROWD IMPACT" : "CROWD IMPACT"}</p></div>
+      <h2 className="impact-title">{pending ? "PREVIOUS REACTION SCORE" : "REACTION SCORE"}</h2>
       <div className="impact-number" aria-label={`${impact.score} out of 100`}><strong>{impact.score}</strong><span>/ 100</span></div>
     </div>
     <div className="impact-bar" aria-hidden="true"><span style={{ width: `${impact.score}%` }} /></div>
-    <div className="impact-summary"><span><strong>{impact.strong}</strong> strong reactions</span><span><strong>{impact.quiet}</strong> quiet</span></div>
     <details className="impact-details">
       <summary>How is this scored?</summary>
       <p>Each reaction scores 0–4 for intensity. Joy and anger both count. Add the 100 scores, divide by 4, and round for a score out of 100.</p>
