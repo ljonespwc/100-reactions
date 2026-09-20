@@ -115,3 +115,13 @@ across the documented full/focused runs, including all 100 outgoing faces,
 repeated grouping toggles, History replay and missing-share navigation. The
 production build and local production-mode 404 check passed. No migrations,
 credentials, provider settings or paid model calls are part of this release.
+
+Implementation `5bf9fbc` passed GitHub's Vercel check and is Ready on production
+deployment `dpl_4sRezyNbyjGBri2tt54bakWxk7be`, aliased to 100reactions.com/www.
+Hosted Play, Gallery, Leaderboard, About, account/Gallery APIs and the existing
+public park crowd returned 200. The missing-share route returned 404 with the
+expected message and noindex. Public crowd HTML no longer contains intensity
+attributes. In-app browser verification retained 100 cards and zero replaying
+faces after switching each grouping toggle. The five-minute Vercel runtime
+error scan returned none. The following documentation-only commit records
+this release; no live generation, payment, email or data mutation was tested.
