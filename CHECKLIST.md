@@ -1,5 +1,7 @@
 # Implementation checklist
 
+- [x] September 20 release: `d2f19c3` deployed READY with apex/www aliases; expanded-avatar and paged-ranking migrations applied. Live ranking API empty states, page responses and unchanged header geometry verified. Production has zero public player entries; populated rank-link/boundary coverage is local/SQL. No production test data or paid calls.
+
 - [x] Homepage result panel now includes the full completed scenario. History restores clear the input; successful runs clear only the submitted draft, preserving a different draft typed while waiting. Failed requests retain text. Shared header explicitly uses Inter on every route, preloads its font and reserves scrollbar space to avoid navigation shifts. Local review only.
 
 - [x] Local follow-up replaces CSS particles with a lazy-loaded multicolour canvas-confetti burst and links View leaderboard to the submitted run. Leaderboard browsing has no top-20 cutoff: bounded batches support absolute ranks, direct links and adjacent navigation across all eligible submissions. SQL/RLS, ties, #25 submission links, #105 direct links and desktop/mobile boundaries verified. Database migration applied for the authorized release.
