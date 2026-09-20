@@ -3,12 +3,13 @@ import { requestJson } from "@/lib/client-request";
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { people, reactionById, type CrowdResult } from "@/lib/crowd";
 import { parseGallery, rankGallery, type GalleryEntry, type LeaderboardRanking } from "@/lib/gallery";
 import type { ViewMode } from "@/lib/views";
 import CrowdExplorer from "./crowd-explorer";
 import CrowdLabel from "./crowd-label";
+import LeaderboardActions from "./leaderboard-actions";
 import ClapButton from "./clap-button";
 import { scoreCrowd } from "@/lib/impact";
 import { useAccount } from "./account";
@@ -65,22 +66,22 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
     });
   }
 
-  async function load(signal?: AbortSignal) {
+  const load = useCallback(async (signal?: AbortSignal) => {
     try {
-      const data = await requestJson("/api/gallery", {
+      const data = await requestJson(ranked ? `/api/leaderboard?sort=${ranking}` : "/api/gallery", {
         cache: "no-store", signal, message: "The collection is taking a moment. Please try again.",
       });
       const next = parseGallery(data);
       if (signal?.aborted) return;
       setEntries(next); setRankingSnapshot(next); setStatus("ready");
     } catch (error) { if (!signal?.aborted) setStatus(error instanceof Error ? error.message : "The collection could not be loaded."); }
-  }
+  }, [ranked, ranking]);
   useEffect(() => {
     // State changes in load happen after the network response, not synchronously.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     const controller = new AbortController(); void load(controller.signal);
     return () => controller.abort();
-  }, [user?.id]);
+  }, [user?.id, load]);
 
   useEffect(() => {
     if (detail) {
@@ -96,7 +97,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
   }
   function changeRanking(next: LeaderboardRanking) {
     if (next === ranking) return;
-    setRankingSnapshot(entries);
+    setStatus("loading");
     router.push(next === "impact" ? "/leaderboard?sort=impact" : "/leaderboard", { scroll: false });
   }
   function refresh() { setStatus("loading"); router.replace(collectionUrl, { scroll: false }); void load(); }
@@ -112,7 +113,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
     </header>}
     {status === "loading" && <div className="collection-empty" role="status"><span className="collection-spinner" aria-hidden="true">✳</span><p>Loading crowds…</p></div>}
     {status !== "loading" && status !== "ready" && <div className="collection-empty" role="alert"><h2>Couldn’t load crowds.</h2><p>{status}</p><button className="collection-cta" onClick={refresh}>Try again</button></div>}
-    {status === "ready" && !entries.length && !selectedId && <div className="collection-empty"><span aria-hidden="true">🌱</span><h2>No crowds yet.</h2><Link href="/" className="collection-cta">Create a crowd <span aria-hidden="true">→</span></Link></div>}
+    {status === "ready" && !entries.length && !selectedId && <div className="collection-empty"><span aria-hidden="true">🌱</span><h2>{ranked ? "Be the first on the leaderboard." : "No crowds yet."}</h2><Link href="/" className="collection-cta">Create a crowd <span aria-hidden="true">→</span></Link></div>}
     {status === "ready" && selectedId && !entry && <div className="collection-empty"><h2>This crowd has left the collection.</h2><Link className="collection-cta" href={collectionUrl}>Back to {ranked ? "Leaderboard" : "Gallery"}</Link></div>}
     {status === "ready" && !ranked && !selectedId && entries.length > 0 && <>
       <div className="gallery-cards">{entries.map((item) => <Link className="gallery-card" href={`/gallery?entry=${encodeURIComponent(item.id)}`} scroll={false} key={item.id} onClick={() => { galleryScroll.current = window.scrollY; }} aria-label={`Open crowd: ${item.result.event}`}>
@@ -153,13 +154,15 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
       }}>
         <CrowdLabel result={entry.result} />
         {ranked ? <h2 className="entry-title">{entry.result.event}</h2> : <h1 className="entry-title">{entry.result.event}</h1>}
+        {entry.leaderboard && <p className="leaderboard-player"><span aria-hidden="true">{entry.leaderboard.player.avatar}</span> {entry.leaderboard.player.displayName}</p>}
         {!ranked && <div className="entry-meta"><span><span aria-hidden="true">👏</span> {entry.claps.toLocaleString()} claps</span><span><span aria-hidden="true">⚡</span> Reaction score {scoreCrowd(entry.result).score}/100</span></div>}
       </div>
-      {ranked && <ClapButton key={`claps-${entry.id}`} entry={entry} onSaved={onSaved} compact />}
+      {ranked && <ClapButton key={`claps-${entry.id}`} entry={entry} onSaved={onSaved} compact leaderboard />}
       </div>
       <div className="saved-crowd" key={`crowd-${entry.id}`}>
-        <CrowdExplorer impactPosition={ranked ? "below" : "above"} idPrefix="collection" showSpotlight={false} result={entry.result} previousResult={crowdTransition.previous} pending={false} mode={view} onMode={setView} historyButton={null}>{null}</CrowdExplorer>
+        <CrowdExplorer sharePath={entry.leaderboard ? `/s/${entry.leaderboard.shareId}` : undefined} impactPosition={ranked ? "below" : "above"} idPrefix="collection" showSpotlight={false} result={entry.result} previousResult={crowdTransition.previous} pending={false} mode={view} onMode={setView} historyButton={null}>{null}</CrowdExplorer>
       </div>
+      {ranked && <LeaderboardActions key={`actions-${entry.id}`} entry={entry} onRemoved={refresh} />}
       {!ranked && <ClapButton key={`claps-${entry.id}`} entry={entry} onSaved={onSaved} />}
       {!ranked && <div className="viewer-bottom"><CrowdPager index={index} count={ordered.length} ranked={ranked} bottom onNavigate={navigate} /></div>}
     </div>}

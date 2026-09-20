@@ -54,6 +54,11 @@ async function update<T>(path: string, change: (store: Store) => T): Promise<T> 
 }
 
 function owner(store: Store, identity: string) { return createHmac("sha256", store.secret).update(identity).digest("hex"); }
+export async function completedRun(identity: string, requestId: string, path = RUNS_PATH): Promise<CrowdResult | null> {
+  const store = await readStore(path);
+  const run = store.runs.find(run => run.owner === owner(store, identity) && run.requestId === requestId && run.status === "complete");
+  return run?.result ? parseCrowdResult(run.result, requestId, run.event) : null;
+}
 function expire(store: Store, now: number) {
   for (const run of store.runs) if (["reserved", "running"].includes(run.status) && now - run.createdAt >= LEASE_MS) run.status = "failed";
 }

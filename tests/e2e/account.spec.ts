@@ -71,7 +71,7 @@ test("email-code modal preserves the draft; explicit history import, private rep
   await expect(page.getByRole("button", { name: "Account", exact: true })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "What happened?" })).toHaveValue("Preserve this draft");
   expect(sent).toBe(1); expect(imported).toBe(0);
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Your history", exact: true }).click();
   await expect(page.getByRole("button", { name: "Reopen: My private account crowd" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Reopen: My local crowd" })).toHaveCount(0);
   await page.getByRole("button", { name: "Import this browser’s history" }).click();
@@ -81,12 +81,12 @@ test("email-code modal preserves the draft; explicit history import, private rep
   await page.screenshot({ path: `work/history-import-${info.project.name}.png` });
   await page.getByRole("button", { name: "Reopen: My private account crowd" }).click();
   await expectResultEvent(page, privateCrowd.event);
-  await expect(page.getByRole("button", { name: "Share this reaction" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Share this reaction" }).first()).toBeEnabled();
   await page.getByRole("button", { name: "Account", exact: true }).click();
   await page.screenshot({ path: `work/account-signed-in-${info.project.name}.png` });
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page.locator(".crowd-impact .share-trigger")).toHaveCount(0);
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Your history", exact: true }).click();
   await expect(page.getByRole("button", { name: "Reopen: My local crowd" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Reopen: My private account crowd" })).toHaveCount(0);
   expect((await page.evaluate(() => localStorage.getItem("100-reactions:history:v1")))!).not.toContain(privateCrowd.event);

@@ -23,5 +23,5 @@ test("owner review shows reports, sends explicit review actions, and refreshes t
   return r.fulfill({json:{reports:reviewed?[]:[{id:"a".repeat(64),share_id:"b".repeat(32),event:"The town opens a reading garden.",reason:"other",detail:"Fixture report",created_at:"2026-09-19T00:00:00Z",reviewed_at:null,disabled:false}]}});
  });
  await page.goto("/admin/reports");await expect(page.getByRole("heading",{name:"The town opens a reading garden."})).toBeVisible();
- await page.getByRole("button",{name:"Disable public share"}).click();expect(action).toEqual({id:"a".repeat(64),action:"disable"});await expect(page.getByRole("status")).toContainText("No reports waiting");
+ await page.getByRole("button",{name:"Disable reaction"}).click();expect(action).toEqual({id:"a".repeat(64),action:"disable"});await expect(page.getByRole("status")).toContainText("No reports waiting");
 });

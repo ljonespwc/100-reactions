@@ -304,7 +304,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
       </section>
 
       <CrowdExplorer gridInactive={inspirationOpen} impactPosition="below" result={result} previousResult={previousResult} pending={!!pending} replayVersion={replayVersion} onRevealStart={setRevealingResult} mode={mode} onMode={setMode}
-        historyButton={null} toolbarEnd={<button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button>}>
+        historyButton={null} toolbarEnd={<button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>Your history</button>}>
         <div className={pending ? "status" : "status sr-only"} role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored." : result ? "100 reactions ready." : ""}</div>
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
         {pending && <p className="pending-event">Reacting to: “{pending}”</p>}

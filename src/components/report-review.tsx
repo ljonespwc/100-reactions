@@ -54,10 +54,10 @@ function ReviewBody() {
     }
   }
 
-  return <div className="collection-page report-review"><p className="eyebrow">OWNER REVIEW</p><h1>Reported crowds</h1><p>Disabling a share removes its public page and preview. Private history stays intact.</p>
+  return <div className="collection-page report-review"><p className="eyebrow">OWNER REVIEW</p><h1>Reported reactions</h1><p>Disabling a reaction removes its public shares and leaderboard entries. Private history stays intact.</p>
     {error&&<p role="alert">{error}</p>}{account.enabled&&!account.user&&<button className="collection-cta" onClick={account.open}>Sign in</button>}
     <button className="account-text-button" onClick={()=>void load()}>Refresh reports</button>
     {ready&&!reports.length&&<p role="status">No reports waiting for review.</p>}
-    {reports.map(r=><article key={r.id} className="report-card"><h2>{r.event}</h2><p>{r.reason} · {new Date(r.created_at).toLocaleDateString()}</p>{r.detail&&<p>{r.detail}</p>}<a href={`/s/${r.share_id}`} target="_blank" rel="noopener noreferrer">View shared crowd</a><div className="share-actions"><button className="share-action secondary" disabled={!!busy} onClick={()=>void review(r.id,"dismiss")}>Dismiss report</button><button className="share-action" disabled={!!busy} onClick={()=>void review(r.id,"disable")}>Disable public share</button></div></article>)}
+    {reports.map(r=><article key={r.id} className="report-card"><h2>{r.event}</h2>{r.player&&<p className="leaderboard-player"><span aria-hidden="true">{r.player.avatar}</span>{r.player.displayName}</p>}<p>{r.reason} · {new Date(r.created_at).toLocaleDateString()}</p>{r.detail&&<p>{r.detail}</p>}<a href={`/s/${r.share_id}`} target="_blank" rel="noopener noreferrer">View shared crowd</a><div className="share-actions"><button className="share-action secondary" disabled={!!busy} onClick={()=>void review(r.id,"dismiss")}>Dismiss report</button><button className="share-action" disabled={!!busy} onClick={()=>void review(r.id,"disable")}>Disable reaction</button></div></article>)}
   </div>;
 }

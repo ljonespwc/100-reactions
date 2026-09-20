@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { CLAP_LIMIT, parseGallery, type GalleryEntry } from "@/lib/gallery";
 import { scoreCrowd } from "@/lib/impact";
 
-export default function ClapButton({ entry, onSaved, compact = false }: { entry: GalleryEntry; onSaved: (entry: GalleryEntry) => void; compact?: boolean }) {
+export default function ClapButton({ entry, onSaved, compact = false, leaderboard = false }: { leaderboard?: boolean; entry: GalleryEntry; onSaved: (entry: GalleryEntry) => void; compact?: boolean }) {
   const queue = useRef<string[]>([]);
   const running = useRef(false);
   const confirmed = useRef(entry.yourClaps);
@@ -19,9 +19,9 @@ export default function ClapButton({ entry, onSaved, compact = false }: { entry:
     try {
       while (queue.current.length) {
         const actionId = queue.current[0];
-        const data = await requestJson("/api/gallery", {
+        const data = await requestJson(leaderboard ? "/api/leaderboard" : "/api/gallery", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ entryId: entry.id, actionId }), timeoutMs: 8_000,
+          body: JSON.stringify(leaderboard ? { action: "clap", runId: entry.id, actionId } : { entryId: entry.id, actionId }), timeoutMs: 8_000,
           message: "Couldn’t save your claps. Retry to finish saving them.",
         });
         const [saved] = parseGallery({ entries: [data] });

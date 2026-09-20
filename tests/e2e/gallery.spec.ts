@@ -20,13 +20,13 @@ for (const route of ["/leaderboard", "/gallery?entry=saved-0"]) {
 
 async function mockCollection(page: Page, options: { failVoteOnce?: boolean; empty?: boolean; failLoadOnce?: boolean } = {}) {
   const entries = options.empty ? [] : fixtures(); const actions = new Set<string>(); let votes = 0; let loadRecovered = false;
-  await page.route("**/api/gallery", async (route) => {
+  await page.route(/\/api\/(gallery|leaderboard)(\?.*)?$/, async (route) => {
     if (route.request().method() === "GET") {
       if (options.failLoadOnce && !loadRecovered) { await route.fulfill({ status: 503, json: {} }); return; }
       await route.fulfill({ json: { entries } }); return;
     }
     votes++;
-    const { entryId, actionId } = route.request().postDataJSON(); const entry = entries.find((e) => e.id === entryId)!;
+    const body = route.request().postDataJSON(); const entryId = body.entryId ?? body.runId; const { actionId } = body; const entry = entries.find((e) => e.id === entryId)!;
     if (!actions.has(actionId) && entry.yourClaps < 50) { actions.add(actionId); entry.claps++; entry.yourClaps++; }
     if (options.failVoteOnce && votes === 1) { await route.abort(); return; }
     await route.fulfill({ json: { ...entry, accepted: true } });

@@ -974,3 +974,15 @@ A compact vertical reel replaces the three example buttons. Sixteen curated play
 September 20 navigation visibility: hide the Gallery header link in production builds and keep it visible in development. This is a navigation-only change; the Gallery route, collection data and Leaderboard remain available.
 
 September 20 Leaderboard metric placement: show a compact Reaction score above the green clap button in the side panel alongside the scenario. On narrower screens, the panel stacks below the scenario with the metrics side by side. Keep the detailed score panel beneath the grid and retain independent clap/score ranking.
+
+## September 20 — Opt-in player leaderboard (supersedes curated-only ranking)
+
+The leaderboard is independent of Gallery and ranks explicitly submitted completed runs across all crowds. Everyone is eligible regardless of account, payment or free allowance. The server verifies ownership against the original completed run record, computes the score, moderates the display name and scenario, and publishes after explicit consent. Browser-supplied results/scores and history imports are not proof of generation. Older runs may enter only when the original ledger verifies them. One entry per run; retries never reset votes or restore removals. No automatic publication of existing Gallery or private history.
+
+A score-panel action opens a modal with the full scenario, crowd, score, a nonunique 2–24-character display name, a fixed emoji avatar selection, and a public-visibility notice. Guest preferences remain local; verified accounts save preferences privately. Each entry preserves its submitted identity. Email-code login remains unchanged. No image uploads, profile pages, handles, embeddings or fuzzy-copy detection.
+
+Keep independent top-20 score and clap views, with applause still the default and all crowds included. Persist crowd ID/version and scoring version with every hosted entry for later filtering. Player identity and crowd appear with the scenario. Gallery and its claps remain independent. Fetch rankings on view/sort changes and preserve their order during clapping. Sharing uses each entry's approved public snapshot.
+
+The existing owner identity check controls a confirmed Remove from leaderboard action. This database visibility flag preserves private history and public shares; player retries cannot undo it. Abuse reports reuse Review reports, include player identity, and disabling the reaction hides exact-event public shares and their leaderboard entries. Anonymous reporting and existing throttles remain. RLS and revoked browser-role grants protect all new tables/RPCs; only verified server routes access them.
+
+Acceptance: guest/account ownership, old ledger-backed results, no credits required, duplicate/concurrent entry, tamper rejection, moderation failure, rankings/top-20/ties, crowd identity, profile persistence, clap retry/cap enforcement, owner-only removal, report takedowns, unchanged private history/Gallery, desktop/mobile and keyboard access. Apply the migration before production release. Changes to scoring weights require a deliberate hosted rescore/version update.

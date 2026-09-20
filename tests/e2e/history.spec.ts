@@ -19,10 +19,10 @@ test("saved runs survive reload and restore exact crowds without another API cal
     await route.fulfill({ json: { ...route.request().postDataJSON(), reactions: calls === 1 ? firstChoices : people.map((p) => ({ personId: p.id, reactionId: "happy" })) } });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Your history", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("No saved crowds yet.");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "History", exact: true })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Your history", exact: true })).toBeFocused();
   await page.getByRole("textbox").fill(event);
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".emoji-current").filter({ hasText: "🥳" })).toHaveCount(50);
@@ -31,7 +31,7 @@ test("saved runs survive reload and restore exact crowds without another API cal
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".crowd-section").getByRole("alert")).toContainText("Please try again.");
   await page.reload();
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Your history", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Your past reactions" });
   await expect(dialog.locator(".history-entry")).toHaveCount(2);
   await expect(dialog.getByRole("button", { name: `Reopen: ${event}`, exact: true })).toHaveCount(2);
@@ -47,7 +47,7 @@ test("saved runs survive reload and restore exact crowds without another API cal
   const labels = await page.locator(".person").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("aria-label")));
   expect(labels).toEqual(people.map((p, i) => `${p.role}: ${i % 2 ? "Wants to celebrate" : "Feels worried"}`));
   expect(await page.locator(".crowd-grid").evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(200);
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Your history", exact: true }).click();
   await dialog.locator(".history-entry").first().click();
   await expect(page.locator(".emoji-current").filter({ hasText: "😀" })).toHaveCount(100);
   await expect(page.locator('.emoji[data-previous="🥳"]')).toHaveCount(50);
@@ -68,7 +68,7 @@ test("blocked storage leaves a successful crowd available for this visit", async
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.getByRole("status")).toContainText("100 reactions ready");
   await expect(page.locator(".crowd-section").getByRole("alert")).toContainText("couldn't be saved");
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Your history", exact: true }).click();
   await expect(page.getByRole("dialog").locator(".history-entry")).toHaveCount(1);
   await page.getByRole("button", { name: "Reopen: An unsaved event", exact: true }).click();
   await expect(page.locator(".emoji-current").filter({ hasText: "😀" })).toHaveCount(100);
@@ -77,7 +77,7 @@ test("blocked storage leaves a successful crowd available for this visit", async
 test("corrupt history is reported without overwriting existing bytes", async ({ page }) => {
   await page.goto("/");
   await page.evaluate((key) => localStorage.setItem(key, "original corrupt bytes"), HISTORY_KEY);
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Your history", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("alert").filter({ hasText: "couldn't be read" })).toBeVisible();
   await page.getByRole("button", { name: "Close history" }).click();
   expect(await page.evaluate((key) => localStorage.getItem(key), HISTORY_KEY)).toBe("original corrupt bytes");
@@ -96,7 +96,7 @@ test("history replay waits for the initial account check", async ({ page }) => {
   const saved = { requestId: "waiting-account", event: "A saved event", savedAt: "2026-09-18T12:00:00Z", reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })) };
   await page.addInitScript(saved => localStorage.setItem("100-reactions:history:v1", JSON.stringify({ version: 1, entries: [saved] })), saved);
   await page.goto("/");
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Your history", exact: true }).click();
   const reopen = page.getByRole("button", { name: "Reopen: A saved event", exact: true });
   await expect(reopen).toBeDisabled();
   release();

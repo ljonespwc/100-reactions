@@ -1,9 +1,10 @@
 import { isRecord, parseCrowdResult, parseSavedEvent, type CrowdResult } from "./crowd";
 import { scoreCrowd } from "./impact";
+import { parseLeaderboardCredit, type LeaderboardCredit } from "./player";
 
 export const CLAP_LIMIT = 50;
 export type LeaderboardRanking = "claps" | "impact";
-export type GalleryEntry = { id: string; publishedAt: string; result: CrowdResult; claps: number; yourClaps: number };
+export type GalleryEntry = { id: string; publishedAt: string; result: CrowdResult; claps: number; yourClaps: number; leaderboard?: LeaderboardCredit };
 
 export function parseGallery(value: unknown): GalleryEntry[] {
   if (!isRecord(value) || !Array.isArray(value.entries)) throw new Error("The collection couldn't be read.");
@@ -17,7 +18,8 @@ export function parseGallery(value: unknown): GalleryEntry[] {
     const { requestId, event } = parseSavedEvent(entry.result);
     if (requestId !== entry.id) throw new Error("Invalid collection identity.");
     seen.add(entry.id);
-    return { id: entry.id, publishedAt: entry.publishedAt, result: parseCrowdResult(entry.result, requestId, event), claps: entry.claps as number, yourClaps: entry.yourClaps as number };
+    return { id: entry.id, publishedAt: entry.publishedAt, result: parseCrowdResult(entry.result, requestId, event), claps: entry.claps as number, yourClaps: entry.yourClaps as number,
+      ...(entry.leaderboard === undefined ? {} : { leaderboard: parseLeaderboardCredit(entry.leaderboard) }) };
   });
 }
 

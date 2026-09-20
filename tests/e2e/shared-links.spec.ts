@@ -14,15 +14,15 @@ test("anonymous sharing publishes only on request and opens exact public results
   let publications=0, generations=0;
   page.on("request",r=>{if(r.url().endsWith("/api/shares")) { publications++; expect(r.postDataJSON().result).toMatchObject({crowdId:"everyday-people",crowdVersion:1}); } if(r.url().endsWith("/api/react")) generations++;});
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (value: string) => { (window as unknown as { copiedLink: string }).copiedLink = value; } }, configurable: true }));
-  await page.goto("/"); await page.getByRole("button",{name:"History",exact:true}).click();
+  await page.goto("/"); await page.getByRole("button",{name:"Your history",exact:true}).click();
   await page.getByRole("button",{name:`Reopen: ${saved.event}`,exact:true}).click();
-  await page.getByRole("button",{name:"Share this reaction",exact:true}).click();
+  await page.getByRole("button",{name:"Share this reaction",exact:true}).first().click();
   await expect(page.locator(".share-event")).toHaveText(saved.event);
-  await expect(page.locator(".share-dialog .crowd-label")).toHaveText("Crowd: Everyday People");
+  await expect(page.locator(".share-dialog[open] .crowd-label")).toHaveText("Crowd: Everyday People");
   await page.screenshot({path:`work/crowd-share-${info.project.name}.png`});
   expect(publications).toBe(0);
   await page.getByRole("button",{name:"Copy link",exact:true}).click();
-  await expect(page.locator(".share-dialog [role=status]")).toContainText("copied");
+  await expect(page.locator(".share-dialog[open] [role=status]")).toContainText("copied");
   const url=await page.evaluate(() => (window as unknown as { copiedLink: string }).copiedLink), id=new URL(url).pathname.slice(3);
   await expect(page.getByRole("textbox",{name:"Share link",exact:true})).toHaveCount(0);
   try {

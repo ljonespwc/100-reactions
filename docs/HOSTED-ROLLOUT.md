@@ -1,5 +1,13 @@
 # Hosted rollout — September 18–19, 2026
 
+## September 20 — Player leaderboard and modal release
+
+Authorized for commit, push and production deployment. This release adds opt-in player entries independently of Gallery, private account display-name/avatar preferences, and server-verified run ownership. It also includes the yellow compact homepage result bar, unboxed view/history controls, smaller history crowd badges, and the approved 180ms transition across all native app modals. No new environment variables or provider credentials are needed. Keep the existing `APP_OWNER_ID` for removal/report administration.
+
+Migration `202609200001_leaderboard` was applied to linked Supabase on September 20 before the app push. It adds three RLS-protected, service-only tables and entry/ranking/clap RPCs; existing runs, histories, Gallery entries, votes and payment data are untouched. Pre-push checks: lint/types, 62 unit tests, 124 desktop/mobile browser cases, isolated PostgreSQL security/behavior checks and production build passed. Production acceptance must check guest entry, account preferences, ranking, public preview and access boundaries after deployment. New profiles/entries are not visible to anonymous/authenticated database roles directly.
+
+Existing public-share reports now also hide linked leaderboard entries. Ordinary Remove from leaderboard only sets a visibility timestamp; restoring it is an explicit operator action, not a player retry. No old results are auto-published. The old curated Gallery remains available independently. Evidence and local checks: `docs/VALIDATION.md`. If scoring weights change later, rescore stored leaderboard results and update their scoring version before deploying the new weights.
+
 ## Current release
 
 September 19 code-quality maintenance: `447a08e` is deployed and verified on `dpl_TZ3ABYMaJbtEMmwXQEi6i5r2U2uh`, with apex/www aliases attached. Includes account-startup recovery, stale-allowance protection, 50-record history pages, deferred Play mounting, consistent client request failures and a shared bounded body reader. No migration or provider configuration changes were needed.

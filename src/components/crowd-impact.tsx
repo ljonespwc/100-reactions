@@ -1,14 +1,20 @@
+import EnterLeaderboard from "./enter-leaderboard";
 import ShareReaction from "./share-reaction";
 import type { CrowdResult } from "@/lib/crowd";
 import { IMPACT_TIERS, scoreCrowd } from "@/lib/impact";
 
-export default function CrowdImpact({ result, pending, sharePath }: { result: CrowdResult; pending: boolean; sharePath?: string }) {
+export default function CrowdImpact({ result, pending, sharePath, canEnter = false, compact = false }: { compact?: boolean; canEnter?: boolean; result: CrowdResult; pending: boolean; sharePath?: string }) {
   const impact = scoreCrowd(result);
+  if (compact) return <section className="result-row" aria-label="Reaction result">
+    <div className="result-row-score"><h2>{pending ? "Previous reaction score" : "Reaction score"}</h2><span aria-label={`${impact.score} out of 100`}><strong>{impact.score}</strong>/100</span></div>
+    <div className="result-row-actions"><ShareReaction result={result} pending={pending} sharePath={sharePath} />{canEnter && <EnterLeaderboard result={result} pending={pending} />}</div>
+  </section>;
   return <section className="crowd-impact" aria-label="Reaction score">
     <div className="impact-overview">
       <div className="impact-heading-actions">
         <h2 className="impact-title">{pending ? "PREVIOUS REACTION SCORE" : "REACTION SCORE"}</h2>
         <div className="impact-share"><ShareReaction result={result} pending={pending} sharePath={sharePath} /></div>
+        {canEnter && <EnterLeaderboard result={result} pending={pending} />}
       </div>
       <div className="impact-number" aria-label={`${impact.score} out of 100`}><strong>{impact.score}</strong><span>/ 100</span></div>
     </div>

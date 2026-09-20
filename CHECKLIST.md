@@ -1,5 +1,22 @@
 # Implementation checklist
 
+- [x] September 20 release checks: shared transition on all native app modals, reduced-motion support; 62 unit tests, 124 desktop/mobile cases, SQL security/behavior checks and production build pass. Leaderboard migration applied to Supabase before authorized commit/push/deploy.
+
+- [x] Follow-up: removed the shared white controls container. Only the result row has a card background after loading; view toggles and outlined Your history sit unboxed close to the grid. Lower score panel unchanged.
+
+- [x] Local homepage controls share one white panel: view controls and outlined Your history are always available; the compact score and result actions appear above them only for a loaded result. No divider or sticky behavior; lower score panel unchanged.
+
+- [x] Local homepage experiment: compact score, Share and leaderboard-entry row above the grid after generation/history selection; no sticky behavior. Lower score panel unchanged. History crowd badges sit beneath the date.
+
+## September 20 — Player leaderboard (local review)
+
+- [x] Explicit entry from completed results; nonunique display names, selected emoji avatars, guest browser preferences and private account profiles.
+- [x] Server-ledger ownership and genuine completed-run eligibility, server-computed scores, name/scenario moderation, throttles and idempotent submissions.
+- [x] Separate player top-20 rankings across all crowds; stored crowd/scoring versions, independent claps, unchanged curated Gallery.
+- [x] Owner-only confirmed removal; existing reports include player identity and disable associated shares/leaderboard entries without deleting private history.
+- [x] Local PostgreSQL migration/RLS/ownership/ranking/clap/takedown checks, unit and browser regression checks. Evidence in docs/VALIDATION.md.
+- [ ] Review locally, then apply the hosted migration and deploy when requested. No production changes in this pass.
+
 - [x] Share action beside the score-panel heading across all four result screens; compact shared-page challenge button with clearer type hierarchy (local, September 20).
 
 The full product direction is in `docs/SPEC.md`. Lance requested a local scaffold and feature-by-feature implementation starting with the crowd on September 18, 2026. Complete and test each milestone before proceeding to the next requested feature.

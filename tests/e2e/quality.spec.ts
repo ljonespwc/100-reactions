@@ -90,7 +90,7 @@ test("account history loads older pages, preserves loaded records on failure, an
   await page.route("**/api/react", route => { generated++; return route.abort(); });
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Account", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Your history", exact: true }).click();
   const history = page.getByRole("dialog", { name: "Your past reactions" });
   await expect(history.getByRole("alert")).toContainText("Your account history couldn’t load");
   await expect(history.locator(".history-empty")).toHaveCount(0);

@@ -1,5 +1,30 @@
 # Milestone 1 validation — September 18, 2026
 
+## September 20 — Release checkpoint
+
+All native app dialogs now share the approved 180ms fade, 10px upward entrance and backdrop fade through one CSS rule; reduced-motion presentation stays immediate. Full 124-case desktop/mobile suite passed after the history helper was updated to wait for the new sharing-dialog exit transition. Lint/types, all 62 unit tests, isolated PostgreSQL RLS/leaderboard checks and production build passed. Logs: `work/release-{check,build,db,e2e-final}.log`. Supabase migration `202609200001_leaderboard` applied before the authorized main-branch push.
+
+September 20 modal-motion trial: only the leaderboard-entry dialog uses a 180ms fade and 10px upward entrance, reversed on close, with a fading backdrop. CSS discrete display/overlay transitions retain native dialog behavior; reduced-motion users receive the existing immediate presentation. Twelve desktop/mobile entry cases passed, including Escape, focus return, reopening, close button and reduced-motion checks (`work/leaderboard-motion-e2e.log`). Local only; other modals unchanged.
+
+September 20 controls follow-up: CSS-only separation restores a standalone result bar and unboxed view/history controls, with tighter spacing toward the grid. No result means no card. Four desktop/mobile score-flow cases passed (`work/separate-controls-e2e.log`); screenshots reviewed and diff whitespace check passed. Lower panel unchanged; local only.
+
+## September 20 — Integrated homepage controls (local only)
+
+Combined the compact result and view/history controls within one white bordered panel. Initial state omits the result row entirely; loaded state adds it above the controls. History uses an outline while Share retains green emphasis. Actual in-app first-visit and saved-result states reviewed, plus desktop/mobile screenshots. Lint/types, 62 unit tests, 22 desktop/mobile score/history/leaderboard cases, four final screenshot cases and production build passed. Logs: `work/integrated-controls-{check,e2e,visual,build}.log`. No lower score panel or collection-page styling changes.
+
+## September 20 — Compact homepage result row (local only)
+
+Reused the existing score, sharing and entry components above the grid controls, shown only for a loaded Play result. No sticky positioning, progress bar or expanding explanation in the upper row; lower panel unchanged. Lint/types, 62 unit tests, 46 relevant desktop/mobile browser cases and production build passed. Browser assertions cover the initially absent row, saved-result score, actions, static positioning and mobile overflow; existing generation, sharing and opt-in flows passed. Actual in-app desktop preview and mobile screenshot reviewed. Evidence: `work/compact-result-{check,e2e,build}.log` and `work/compact-result-{desktop,mobile}.png`.
+
+## September 20 — Opt-in player leaderboard (local only)
+
+- Lint/types and all 62 unit tests passed. Five new tests cover name/avatar validation, original-run eligibility and owner isolation, concurrent/idempotent local entry, clap limits/removal, API tamper/origin/owner/moderation rejection, and ranking ties/limits.
+- Full 122-case desktop/mobile browser suite passed; the final 14-case entry/report suite passed after confirmation-copy and report changes. Covers guest opt-in with exhausted credits, account preferences, moderation retry, unverified/removed results, player attribution, reporting and owner removal; existing payment/history/sharing tests remain green.
+- Production build passed with the new API route and traced social-image assets. Final centered player-byline layout passed four additional desktop/mobile entry/removal checks and another build. No paid Jev, Stripe or email calls; no hosted writes or deployments.
+- `npx tsx scripts/check-leaderboard-db.ts` ran all migrations in an isolated local PostgreSQL database and passed SQL assertions for RLS/grants (including actual role execution), guest/account ownership, failed-run rejection, share/result matching, duplicate entry, profiles, legacy crowd defaults, ranking/claps and abuse takedowns. The temporary database was removed afterward. This is not hosted Supabase acceptance.
+- Live in-app browser: opened an existing local history result and confirmed eligibility and the actual entry modal. Did not publish that private result. Desktop/mobile screenshots under ignored `work/leaderboard-{entry,player,remove}-*.png`; logs: `work/leaderboard-{check,sql,full-e2e,final-e2e,build}.log`.
+- Before release: apply migration `202609200001_leaderboard.sql`, deploy, and verify hosted guest/account entry plus owner/report removal. Existing curated entries/private history are not automatically entered; the new board starts empty until opt-in.
+
 ## September 19 — Focused code-quality maintenance (local)
 
 - Lint, TypeScript and 56 unit/integration tests passed. New coverage checks non-settling body cancellation, byte preservation, malformed/empty/network/timeout responses without automatic retries, and 105 history records sharing a microsecond timestamp across three pages without gaps or duplicates.

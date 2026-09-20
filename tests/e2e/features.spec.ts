@@ -105,14 +105,14 @@ test("preview includes six contrasting saved roles and full long events, excludi
     localStorage.setItem("100-reactions:history:v1", JSON.stringify({ version: 1, entries: [{ requestId: "legacy-long", event, savedAt: new Date().toISOString(), reactions: people.map((p, i) => ({ personId: p.id, reactionId: palette[i].id })) }] }));
   }, { event, people, palette });
   await page.goto("/");
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Your history", exact: true }).click();
   await page.getByRole("button", { name: `Reopen: ${event}`, exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Saved reactions restored");
   await page.getByRole("textbox").fill("An unsent draft that must not appear");
   for (const mode of ["people", "groups"]) {
     if (mode === "groups") await page.getByRole("button", { name: "Group reactions", exact: true }).click();
-    await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
-    const modal = page.locator(".share-dialog");
+    await page.getByRole("button", { name: "Share this reaction", exact: true }).first().click();
+    const modal = page.locator(".share-dialog[open]");
     await expect(modal.locator(".share-event")).toHaveText(event);
     await expect(modal.locator(".share-person")).toHaveCount(6);
     await expect(modal).not.toContainText("An unsent draft");
@@ -140,11 +140,11 @@ test("failed link creation retries and native-share cancellation preserves the p
   await page.goto("/");
   await page.getByRole("textbox").fill("Export this crowd");
   await page.getByRole("button", { name: "Show their reactions" }).click();
-  await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
+  await page.getByRole("button", { name: "Share this reaction", exact: true }).first().click();
   await page.getByRole("button", { name: "Share", exact: true }).click();
-  await expect(page.locator(".share-dialog").getByRole("status")).toContainText("Please try again.");
+  await expect(page.locator(".share-dialog[open]").getByRole("status")).toContainText("Please try again.");
   await page.getByRole("button", { name: "Share", exact: true }).click();
-  await expect(page.locator(".share-dialog").getByRole("status")).toBeEmpty();
+  await expect(page.locator(".share-dialog[open]").getByRole("status")).toBeEmpty();
   await expect(page.locator(".share-event")).toHaveText("Export this crowd");
   await page.getByRole("button", { name: "Copy link", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Share link", exact: true })).toHaveValue("http://127.0.0.1:3100/s/11111111111111111111111111111111");
@@ -205,7 +205,7 @@ test("person previews require hover support; touch opens the modal without a too
 
 test("person detail counts exact matching reactions without repeating the event or intensity", async ({ page }) => {
   const event = "A saved scenario for the simplified person modal.";
-  await page.route("**/api/gallery", route => route.fulfill({ json: { entries: [{ id: "person-counts", publishedAt: "2026-09-18T12:00:00Z", claps: 0, yourClaps: 0, result: { requestId: "person-counts", event, reactions: people.map((p, i) => ({ personId: p.id, reactionId: i === 0 ? "neutral" : i < 3 ? "happy" : "fired_up" })) } }] } }));
+  await page.route(/\/api\/(gallery|leaderboard)(\?.*)?$/, route => route.fulfill({ json: { entries: [{ id: "person-counts", publishedAt: "2026-09-18T12:00:00Z", claps: 0, yourClaps: 0, result: { requestId: "person-counts", event, reactions: people.map((p, i) => ({ personId: p.id, reactionId: i === 0 ? "neutral" : i < 3 ? "happy" : "fired_up" })) } }] } }));
   await page.goto("/leaderboard");
   await page.getByRole("button", { name: "Meet Mom", exact: true }).click();
   const modal = page.locator(".person-dialog[open]");

@@ -6,7 +6,7 @@ import { CLAP_LIMIT, parseGallery, type GalleryEntry } from "./gallery";
 
 export const GALLERY_PATH = join(process.cwd(), ".local", "gallery.json");
 const catalog = createHash("sha256").update(JSON.stringify({ people, reactions })).digest("hex");
-type StoredEntry = { id: string; publishedAt: string; result: CrowdResult; visible: boolean };
+type StoredEntry = { id: string; publishedAt: string; result: CrowdResult; visible: boolean; leaderboard?: GalleryEntry["leaderboard"] };
 type Store = { version: 1; catalog: string; secret: string; entries: StoredEntry[]; votes: Record<string, Record<string, string[]>> };
 
 async function readStore(path: string): Promise<Store> {
@@ -57,7 +57,22 @@ function publicEntry(store: Store, entry: StoredEntry, identity: string): Galler
   const key = createHmac("sha256", store.secret).update(identity).digest("hex");
   const votes = Object.hasOwn(store.votes, entry.id) ? store.votes[entry.id] : {};
   return { id: entry.id, publishedAt: entry.publishedAt, result: parseCrowdResult(entry.result, entry.id, entry.result.event),
-    claps: Object.values(votes).reduce((sum, actions) => sum + actions.length, 0), yourClaps: votes[key]?.length ?? 0 };
+    claps: Object.values(votes).reduce((sum, actions) => sum + actions.length, 0), yourClaps: votes[key]?.length ?? 0,
+    ...(entry.leaderboard ? { leaderboard: entry.leaderboard } : {}) };
+}
+
+// The leaderboard uses its own file, but the same atomic storage and clap rules.
+export async function localLeaderboardEntry(id: string, path: string) {
+  return (await readStore(path)).entries.find(entry => entry.id === id) ?? null;
+}
+export async function publishLocalLeaderboard(result: CrowdResult, credit: NonNullable<GalleryEntry["leaderboard"]>, path: string) {
+  return updateStore(path, store => {
+    const previous = store.entries.find(entry => entry.id === result.requestId);
+    if (previous) return previous.visible;
+    const [entry] = parseGallery({ entries: [{ id: result.requestId, result, leaderboard: credit, publishedAt: new Date().toISOString(), claps: 0, yourClaps: 0 }] });
+    store.entries.push({ ...entry, visible: true });
+    return true;
+  });
 }
 
 export async function readGallery(identity: string, path = GALLERY_PATH) {

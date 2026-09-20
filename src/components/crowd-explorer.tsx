@@ -126,11 +126,14 @@ export default function CrowdExplorer({ sharePath, gridInactive = false, result,
     <section className="crowd-section" aria-label="100 people">
       {historyButton && <div className="crowd-heading">{historyButton}</div>}
       {children}
-      {result && impactPosition === "above" && <CrowdImpact key={result.requestId} result={result} pending={pending} sharePath={sharePath} />}
+      {result && impactPosition === "above" && <CrowdImpact key={result.requestId} result={result} pending={pending} sharePath={sharePath} canEnter={idPrefix === "play" && showSpotlight} />}
+      <div className={idPrefix === "play" && showSpotlight ? "play-controls" : undefined}>
+      {result && idPrefix === "play" && showSpotlight && <CrowdImpact key={`compact-${result.requestId}`} compact result={result} pending={pending} sharePath={sharePath} canEnter />}
       <div className={`crowd-toolbar${toolbarAction ? " has-action" : ""}${toolbarEnd ? " has-end" : ""}`}><div className="view-switch" role="group" aria-label="Crowd ordering">
         <button type="button" aria-pressed={mode === "people"} onClick={() => changeMode("people")}>People order</button>
         <button type="button" aria-pressed={mode === "groups"} disabled={!result} onClick={() => changeMode("groups")}>Group reactions</button>
       </div>{toolbarAction && <div className="crowd-toolbar-action">{toolbarAction}</div>}{toolbarEnd && <div className="crowd-toolbar-end">{toolbarEnd}</div>}</div>
+      </div>
       {showSpotlight && pins.length === 0 && <p className="pin-hint">Keep your favourites in view. Choose a person to pin them.</p>}
       <div ref={grid} inert={gridInactive} className={`crowd-grid ${gridInactive ? "is-inactive" : ""} ${mode === "groups" ? "is-grouped" : ""} ${pending ? "is-pending" : ""} ${startedReveal !== revealKey ? "reveal-waiting" : ""}`} aria-busy={pending}>
         {crowdSections(result, mode).flatMap((section) => [
@@ -138,7 +141,7 @@ export default function CrowdExplorer({ sharePath, gridInactive = false, result,
           ...section.entries.map(({ person: p }) => tile(p, people.findIndex((entry) => entry.id === p.id))),
         ])}
       </div>
-      {result && impactPosition === "below" && <CrowdImpact key={result.requestId} result={result} pending={pending} sharePath={sharePath} />}
+      {result && impactPosition === "below" && <CrowdImpact key={result.requestId} result={result} pending={pending} sharePath={sharePath} canEnter={idPrefix === "play" && showSpotlight} />}
     </section>
     <dialog ref={dialog} className="person-dialog" aria-labelledby={`${idPrefix}-person-title`} onClose={() => {
       const target = opener.current;

@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
+    "/api/leaderboard": ["./public/emoji-preview/*.png", "./public/fonts/inter-share-*.ttf"],
     "/api/shares": ["./public/emoji-preview/*.png", "./public/fonts/inter-share-*.ttf"],
     "/s/*/image": ["./public/emoji-preview/*.png", "./public/fonts/inter-share-*.ttf"],
   },

@@ -8,7 +8,7 @@ import { SHARE_ID } from "./share-preview";
 
 export const reportReasons = { abuse: "Hateful or abusive content", explicit: "Explicit or graphic content", personal: "Someone’s personal information", other: "Something else" };
 export type ReportInput = { shareId: string; reason: keyof typeof reportReasons; detail: string };
-export type ShareReport = { id: string; share_id: string; reason: string; detail: string; created_at: string; reviewed_at: string | null; event: string; disabled: boolean };
+export type ShareReport = { id: string; share_id: string; reason: string; detail: string; created_at: string; reviewed_at: string | null; event: string; disabled: boolean; player?: { displayName: string; avatar: string } };
 const directory = join(process.cwd(), ".local", "reports");
 export function eventHash(event: string) { return createHash("sha256").update(event.normalize("NFKC").replace(/\s+/g," ").trim().toLowerCase()).digest("hex"); }
 export function parseReport(value: unknown): ReportInput {
