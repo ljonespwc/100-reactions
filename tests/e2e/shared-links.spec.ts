@@ -1,11 +1,12 @@
 import { test, expect } from "@playwright/test";
+import { checkPersonPreview } from "./helpers/person-preview";
 import { unlink } from "node:fs/promises";
 import { scoreCrowd } from "../../src/lib/impact";
 import people from "../../src/data/people.json";
 
 test.use({ reducedMotion: "reduce" });
 
-test("anonymous sharing publishes only on request and opens exact public results and bot metadata", async ({ page, request }, info) => {
+test("anonymous sharing publishes only on request and opens exact public results and bot metadata", async ({ page, request, isMobile }, info) => {
   const saved = { requestId: `share-${crypto.randomUUID()}`, event: `Shared crowd ${crypto.randomUUID()} <script>literal text</script>`, savedAt: new Date().toISOString(), reactions: people.map((p,i)=>({personId:p.id,reactionId:["happy","fired_up","heartbroken"][i%3]})) };
   await page.route("**/api/react", route=>route.abort());
   await page.route("**/api/allowance",route=>route.fulfill({json:{allowance:{limit:3,remaining:0,available:false,reason:"free_limit"}}}));
@@ -39,8 +40,7 @@ test("anonymous sharing publishes only on request and opens exact public results
     await page.goto(url); await expect(page.getByRole("heading",{name:saved.event,exact:true})).toBeVisible();
     await expect(page.locator(".shared-page .entry-hero .crowd-label")).toHaveText("Crowd: Everyday People");
     await expect(page.locator(".shared-page .person")).toHaveCount(100);
-    await page.getByRole("button",{name:"Meet Mom",exact:true}).click(); await expect(page.locator(".person-dialog:visible")).toContainText("Mom");
-    await page.getByRole("button",{name:"Close person"}).click();
+    await checkPersonPreview(page, isMobile);
     await page.getByRole("button",{name:"Group reactions",exact:true}).click();
     await expect(page.locator(".shared-page .person")).toHaveCount(100);
     await page.screenshot({path:`work/shared-page-${info.project.name}.png`});

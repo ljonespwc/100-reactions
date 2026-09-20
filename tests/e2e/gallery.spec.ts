@@ -1,4 +1,5 @@
 import { expectResultEvent } from "./helpers/result";
+import { checkPersonPreview } from "./helpers/person-preview";
 import { expect, test, type Page } from "@playwright/test";
 import people from "../../src/data/people.json";
 import palette from "../../src/data/reactions.json";
@@ -8,6 +9,14 @@ const fixtures = (): GalleryEntry[] => ["A city gives everyone a garden.", "Libr
   id: "saved-" + i, publishedAt: `2026-09-18T0${i}:00:00Z`, claps: i === 1 ? 4 : 0, yourClaps: 0,
   result: { requestId: "saved-" + i, event, reactions: people.map((p, j) => ({ personId: p.id, reactionId: palette[(j + i) % 100].id })) },
 }));
+
+for (const route of ["/leaderboard", "/gallery?entry=saved-0"]) {
+  test(`person preview follows input capability on ${route}`, async ({ page, isMobile }) => {
+    await mockCollection(page);
+    await page.goto(route);
+    await checkPersonPreview(page, isMobile);
+  });
+}
 
 async function mockCollection(page: Page, options: { failVoteOnce?: boolean; empty?: boolean; failLoadOnce?: boolean } = {}) {
   const entries = options.empty ? [] : fixtures(); const actions = new Set<string>(); let votes = 0; let loadRecovered = false;

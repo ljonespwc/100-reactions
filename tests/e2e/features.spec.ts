@@ -177,6 +177,9 @@ test("person previews require hover support; touch opens the modal without a too
   if (isMobile) {
     for (const viewport of [{ width: 390, height: 844 }, { width: 1024, height: 1366 }]) {
       await page.setViewportSize(viewport);
+      await page.keyboard.press("Tab");
+      await mom.focus();
+      await expect(page.locator('.person[data-person-id="p001"] .person-context')).toBeHidden();
       await mom.hover();
       await expect(page.locator('.person[data-person-id="p001"] .person-context')).toBeHidden();
       await mom.tap();

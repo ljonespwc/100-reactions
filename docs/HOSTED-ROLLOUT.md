@@ -217,3 +217,7 @@ Authorized release names the pinned section Your front row, changes the pin butt
 ### Leaderboard metrics and branding checkpoint — September 20, 2026
 
 Authorized release places Top reaction scores before Most applauded while preserving their sort handlers and default, adds the selected reaction score to the compact clap panel, hides only the Gallery header link in production, and adds the approved Say something. Rile everyone up. tagline beside a 44px face icon. No backend, storage, pricing or provider changes. Desktop/mobile sorting tests, lint/types and 57 unit tests pass; desktop/mobile presentation and both development/production navigation visibility checked. Verify the final build, Git-triggered deployment and live header/Leaderboard before reporting completion.
+
+### Touch person-preview fix — September 20, 2026
+
+Authorized commit/push/deploy gates focus-triggered tooltips with the same hover/fine-pointer condition as mouse previews and suppresses previews behind open person modals. Shared CSS covers every crowd surface; modal opening, focus outlines and reaction data are unchanged. Eight browser cases, lint/types, 57 unit tests and build pass. Confirm matching production deployment and hosted preview/modal behavior after push.
