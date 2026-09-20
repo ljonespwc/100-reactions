@@ -214,14 +214,15 @@ Show a brief invitation near the crowd, such as “Tap someone to meet them or a
 
 ### Browser history (added before the remaining views)
 
-- A prominent, arrow-free History button above the right side of the grid opens a compact modal list, replacing the perspective count. Saved entries use “See It” as their action label. It does not add a sidebar or change the grid layout.
+- The modal is titled **Your past reactions**; cards show **Reaction score 37/100** above a centered emoji row. The entire card opens the saved result, without a separate action label. Signed-in imports confirm **History imported.**
+- A prominent, arrow-free History button above the right side of the grid opens a compact modal list, replacing the perspective count. Saved entries are clickable cards with centered emoji previews. It does not add a sidebar or change the grid layout.
 - Save each successful, fully validated run with its event, all 100 person/reaction pairs, request ID, and saved timestamp. Repeated events remain separate runs.
 - Anonymous history uses versioned local storage, newest first, scoped to browser profile and site origin; clearing site data removes it. Signed-in history is private account-owned Supabase data, available across browsers, with explicit local-history import (section 16).
 - Clicking a saved event restores its exact crowd and composer text immediately, without animation, another model call, or another saved copy. Mark the displayed result as coming from history.
 - Keep failed and incomplete runs out of saved history. Validate stored data before rendering it. A storage error must leave the current crowd available for the visit and explain that it could not be saved; do not discard existing saved data to make space.
 - The History dialog supports keyboard navigation, Escape, a visible close control, and focus return. Opening is disabled during an active evaluation to avoid confusing a saved crowd with incoming results.
 - Previous runs made before this feature existed cannot be recovered from browser storage. Email accounts, paid packs and signed-in cross-browser history are now implemented. Automatic caching across independently submitted events remains outside scope.
-- During local development, automatically merge saved history into `~/Desktop/100-reactions-history.json` on page load and after every successful crowd. Preserve prior file entries even when the browser history is empty or smaller. Include the roster and palette alongside full results and timestamps. Validate existing file contents, serialize updates, and replace the file atomically; on failure, keep the old file and show a notice. The local same-origin backup endpoint must be disabled in production. The JSON must remain usable to reconstruct browser history; an import UI is not part of this addition.
+- Automatic Desktop JSON history backups were removed at Lance’s request on September 19. Use browser history or signed-in account history only. Existing backup files are left untouched.
 
 ### A character
 
@@ -595,7 +596,7 @@ Email-code accounts, Supabase, Resend, Stripe, private cross-browser history, IP
 ### Email-code accounts
 
 - Use email plus a **six-digit verification code** for both account creation and returning sign-in. No passwords and no Google, Facebook, or other social OAuth buttons. The same verified email identifies the account across browsers.
-- When the third free run completes, show the result first, then offer a dismissible email modal. Further generation attempts open the limit/account modal before any Jev call. Preserve the event draft, current crowd, history access, and image sharing when it closes.
+- When the third free run completes with no paid runs remaining, show the result and finish its ripple, then open the dismissible three-run purchase offer for both signed-in and anonymous visitors. Further generation attempts and More runs open this same offer before any Jev call. Get 100 more runs opens Stripe Checkout directly for signed-in visitors; anonymous visitors verify their email first and then continue automatically to Checkout. Closing sign-in cancels that automatic checkout intent. Ordinary sign-in never starts checkout. Preserve the event draft, current crowd, history access, and image sharing when it closes.
 - Add a small Sign in entry point for returning users on another browser; they should not have to use three runs to find it.
 - Flow: email → Send code → six-digit entry → Verify → return to the crowd. Include masked destination, change-email action, resend cooldown, paste/autofill, numeric keyboard, accessible labels, focus management, and clear expired/incorrect-code states. Do not require a name.
 - Use Supabase Auth and its code generation/verification. Resend SMTP uses the verified existing domain, with sender `100reactions@send.sweatreceipts.com`. Provisioning and real six-digit delivery/sign-in checks passed on the public site; no marketing segment was added.
@@ -693,7 +694,7 @@ Outreach preparation, when requested: one short personal introduction, why their
 
 ## 19. Gallery, About, and light site navigation
 
-Implemented locally September 18, 2026 following Lance's authorization. Four real saved crowds seed the local collection; no synthetic scores are used. The small curator CLI can add a validated Desktop-backup run, hide it, or reorder entries. The local store stays out of Git and deployment uploads. `npm run gallery:publish` explicitly publishes the curated collection to Supabase, including ordering and visibility, while preserving hosted vote records. Four selected crowds are public; private history is never automatically published. See README for commands and recovery notes.
+Implemented locally September 18, 2026 following Lance's authorization. Four real saved crowds seed the local collection; no synthetic scores are used. The small curator CLI can add a validated local shared result by share ID, hide it, or reorder entries. The local store stays out of Git and deployment uploads. `npm run gallery:publish` explicitly publishes the curated collection to Supabase, including ordering and visibility, while preserving hosted vote records. Four selected crowds are public; private history is never automatically published. See README for commands and recovery notes.
 
 - **Gallery = Lance's picks. Leaderboard = two ways to rank those picks.** Audience applause determines **Most applauded**; deterministic Crowd Impact determines **Biggest reactions**. Each ranking has its own top 20. Both reference the same saved entry IDs, results, and vote counters. Opening an entry in another view does not grant a second 50-vote allowance.
 - Add light top navigation: **Play · Gallery · Leaderboard · About**, with the existing wordmark leading to Play. Use the current cream/green palette, small readable text links, generous spacing, and a restrained active-page indicator. Keep it responsive, keyboard accessible, and clear at phone widths; no sidebar or large navigation panel. History stays a personal-results control above the Play grid.

@@ -4,7 +4,6 @@ import palette from "../../src/data/reactions.json";
 import { previewPeople, previewLines } from "../../src/lib/share-preview";
 
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/history-backup", (route) => route.fulfill({ json: { saved: 0 } }));
   await page.route("**/api/react", (route) => route.fulfill({ json: { ...route.request().postDataJSON(),
     reactions: people.map((p, i) => ({ personId: p.id, reactionId: palette[i].id })),
   } }));

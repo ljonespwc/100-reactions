@@ -10,7 +10,6 @@ const fixtures = (): GalleryEntry[] => ["A city gives everyone a garden.", "Libr
 
 async function mockCollection(page: Page, options: { failVoteOnce?: boolean; empty?: boolean; failLoadOnce?: boolean } = {}) {
   const entries = options.empty ? [] : fixtures(); const actions = new Set<string>(); let votes = 0; let loadRecovered = false;
-  await page.route("**/api/history-backup", (route) => route.fulfill({ json: { saved: 0 } }));
   await page.route("**/api/gallery", async (route) => {
     if (route.request().method() === "GET") {
       if (options.failLoadOnce && !loadRecovered) { await route.fulfill({ status: 503, json: {} }); return; }
@@ -79,7 +78,7 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   await expectPreviousCrowd(0);
   await expect(page.getByRole("navigation", { name: "Leaderboard navigation", exact: true }).getByRole("button", { name: "Previous crowd" })).toBeDisabled();
   await page.screenshot({ path: `work/leaderboard-${testInfo.project.name}.png`, fullPage: true });
-  await page.getByRole("link", { name: "Back to my crowd" }).click();
+  await page.getByRole("link", { name: "Back to play" }).click();
   await expect(page.getByRole("textbox")).toHaveValue("My unfinished next event");
   await expect(page.locator(".event-result")).toContainText("My original event"); expect(jevCalls).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

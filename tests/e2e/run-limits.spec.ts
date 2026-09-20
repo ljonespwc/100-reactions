@@ -5,7 +5,6 @@ test("third result precedes paid placeholder; sharing/history remain free after 
   let remaining = 1, calls = 0;
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null, localCheckout: false } }));
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining, limit: 3, available: remaining > 0, reason: remaining ? null : "free_limit" } } }));
-  await page.route("**/api/history-backup", route => route.fulfill({ json: { saved: 1 } }));
   await page.route("**/api/react", route => {
     calls++; remaining = 0;
     return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: { remaining: 0, limit: 3, available: false, reason: "free_limit" } } });
@@ -33,7 +32,7 @@ test("third result precedes paid placeholder; sharing/history remain free after 
   await page.getByRole("textbox").fill("My next event draft");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".limit-dialog")).toBeVisible(); expect(calls).toBe(1);
-  await page.getByRole("button", { name: "Back to my crowd", exact: true }).click();
+  await page.getByRole("button", { name: "Back to play", exact: true }).click();
   await expect(page.getByRole("textbox")).toHaveValue("My next event draft");
   await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
   await expect(page.getByRole("link", { name: "Save preview image", exact: true })).toBeVisible();
@@ -46,7 +45,6 @@ test("third result precedes paid placeholder; sharing/history remain free after 
 
 test("uncertain response retries the same ID and event while preserving an edited draft", async ({ page }) => {
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
-  await page.route("**/api/history-backup", route => route.fulfill({ json: { saved: 1 } }));
   const attempts: { requestId: string; event: string }[] = [];
   await page.route("**/api/react", route => {
     attempts.push(route.request().postDataJSON());
@@ -68,7 +66,6 @@ test("unlimited local mode previews the payment modal without a run and still ge
   let calls = 0;
   const allowance = { remaining: 0, limit: 3, available: true, reason: null, localUnlimited: true };
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance } }));
-  await page.route("**/api/history-backup", route => route.fulfill({ json: { saved: 1 } }));
   await page.route("**/api/react", route => {
     calls++;
     return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance } });

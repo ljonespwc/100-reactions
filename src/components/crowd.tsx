@@ -20,32 +20,20 @@ const examples = [
   { label: "Animals can talk", event: "Animals can now talk, but only for five minutes a day." },
 ];
 
-async function saveDesktopBackup(entries: SavedCrowd[]): Promise<"saved" | "failed"> {
-  try {
-    const response = await fetch("/api/history-backup", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ version: 1, entries }), signal: AbortSignal.timeout(10_000),
-    });
-    return response.ok ? "saved" : "failed";
-  } catch {
-    return "failed";
-  }
-}
-
 export default function Crowd({ active = true }: { active?: boolean }) {
   const account = useAccount();
-  const { enabled: accountsEnabled, open: openAccount } = account;
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<CrowdResult | null>(null);
   const [previousResult, setPreviousResult] = useState<CrowdResult | null>(null);
   const [pending, setPending] = useState<string | null>(null);
-  const [failure, setFailure] = useState<{ event: string; message: string; requestId?: string } | null>(null);
+  const [failure, setFailure] = useState<{ event: string; message: string; requestId?: string; contentBlocked: boolean } | null>(null);
   const [allowance, setAllowance] = useState<Allowance | null>(null);
   const [allowanceError, setAllowanceError] = useState(false);
   const [lastFreeResult, setLastFreeResult] = useState<string | null>(null);
   const [revealingResult, setRevealingResult] = useState<string | null>(null);
   const [replayVersion, setReplayVersion] = useState(0);
   const limitDialog = useRef<HTMLDialogElement>(null);
+  const [purchaseError, setPurchaseError] = useState<string | null>(null);
   const [history, setHistory] = useState<SavedCrowd[]>([]);
   const [accountHistory, setAccountHistory] = useState<SavedCrowd[]>([]);
   const [historyBusy, setHistoryBusy] = useState(false);
@@ -56,7 +44,6 @@ export default function Crowd({ active = true }: { active?: boolean }) {
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<ViewMode>("people");
   const [restored, setRestored] = useState(false);
-  const [desktopBackup, setDesktopBackup] = useState<"idle" | "saved" | "failed">("idle");
   const historyDialog = useRef<HTMLDialogElement>(null);
   const inFlight = useRef(false);
   const allowanceVersion = useRef({ value: 0 });
@@ -103,28 +90,11 @@ export default function Crowd({ active = true }: { active?: boolean }) {
     if (!lastFreeResult || revealingResult !== lastFreeResult) return;
     // Let the full ripple finish before offering the next step.
     const timer = setTimeout(() => {
-      if (textArea.current?.checkVisibility() && !document.querySelector("dialog[open]")) { if (accountsEnabled) openAccount(); else limitDialog.current?.showModal(); }
+      if (textArea.current?.checkVisibility() && !document.querySelector("dialog[open]")) { limitDialog.current?.showModal(); }
       setLastFreeResult(null);
     }, 2800);
     return () => clearTimeout(timer);
-  }, [lastFreeResult, revealingResult, accountsEnabled, openAccount]);
-
-  useEffect(() => {
-    if (process.env.NODE_ENV !== "development") return;
-    let active = true;
-    async function backUpExistingHistory() {
-      try {
-        const entries = parseHistory(localStorage.getItem(HISTORY_KEY));
-        if (!entries.length) return;
-        const outcome = await saveDesktopBackup(entries);
-        if (active) setDesktopBackup(outcome);
-      } catch {
-        if (active) setDesktopBackup("failed");
-      }
-    }
-    void backUpExistingHistory();
-    return () => { active = false; };
-  }, []);
+  }, [lastFreeResult, revealingResult]);
 
   async function loadAccountHistory(cursor: string | null = null) {
     historyRequest.current?.abort();
@@ -160,7 +130,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
         });
       }
       await loadAccountHistory();
-      setHistoryNotice(entries.length ? "Browser history copied to your account. The originals are still on this device." : "There are no saved crowds in this browser to import.");
+      setHistoryNotice(entries.length ? "History imported." : "No history to import.");
     } catch (error) { setHistoryNotice(error instanceof Error ? error.message : "History couldn’t be imported."); }
     finally { setHistoryBusy(false); }
   }
@@ -201,13 +171,14 @@ export default function Crowd({ active = true }: { active?: boolean }) {
   async function submit(event: string, retryId?: string) {
     event = event.trim();
     if (!account.ready || inFlight.current || !event || Array.from(event).length > MAX_EVENT_LENGTH) return;
-    if (!retryId && allowance?.remaining === 0 && !allowance.localUnlimited && !allowance.paidRemaining) { if (account.enabled) account.open(); else limitDialog.current?.showModal(); return; }
+    if (!retryId && allowance?.remaining === 0 && !allowance.localUnlimited && !allowance.paidRemaining) { limitDialog.current?.showModal(); return; }
     inFlight.current = true;
     ++allowanceVersion.current.value;
     setPending(event);
     setFailure(null);
     const requestId = retryId ?? crypto.randomUUID();
     let uncertain = true;
+    let contentBlocked = false;
     try {
       const response = await fetch("/api/react", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -219,8 +190,9 @@ export default function Crowd({ active = true }: { active?: boolean }) {
       if (a) { setAllowance(a); setAllowanceError(false); }
       if (!response.ok) {
         const code = isRecord(data) ? data.code : null;
+        contentBlocked = code === "content_blocked";
         uncertain = code === "in_progress" || code === "uncertain" || code === "unavailable";
-        if (code === "free_limit") { if (account.enabled) account.open(); else limitDialog.current?.showModal(); return; }
+        if (code === "free_limit") { limitDialog.current?.showModal(); return; }
         throw new Error(isRecord(data) && typeof data.error === "string" ? data.error : "The crowd couldn't finish reacting. Please try again.");
       }
       const nextResult = parseCrowdResult(data, requestId, event);
@@ -236,19 +208,14 @@ export default function Crowd({ active = true }: { active?: boolean }) {
       }
       const sessionHistory = mergeHistory([{ ...nextResult, savedAt: new Date().toISOString() }], history);
       setHistory(sessionHistory);
-      let backupEntries = sessionHistory;
       try {
-        backupEntries = persistHistory(localStorage, sessionHistory);
-        setHistory(backupEntries);
+        setHistory(persistHistory(localStorage, sessionHistory));
         setHistoryNotice(null);
       } catch {
         setHistoryNotice("This crowd is available for this visit, but couldn't be saved in this browser. Previously saved crowds have been kept.");
       }
-      if (process.env.NODE_ENV === "development") {
-        void saveDesktopBackup(backupEntries).then(setDesktopBackup);
-      }
     } catch (error) {
-      setFailure({ event, requestId: uncertain ? requestId : undefined, message: error instanceof Error && error.name === "Error"
+      setFailure({ event, contentBlocked, requestId: uncertain ? requestId : undefined, message: error instanceof Error && error.name === "Error"
         ? error.message : "The response didn’t arrive. Check this request again to recover it without starting another run." });
     } finally {
       inFlight.current = false;
@@ -256,19 +223,28 @@ export default function Crowd({ active = true }: { active?: boolean }) {
     }
   }
 
+  async function purchaseRuns() {
+    setPurchaseError(null);
+    if (!account.user) limitDialog.current?.close();
+    try { await account.purchase(); }
+    catch (error) { setPurchaseError(error instanceof Error ? error.message : "Checkout couldn’t open. Please try again."); }
+  }
+
   return (
     <>
-      <dialog ref={limitDialog} className="history-dialog limit-dialog" aria-labelledby="limit-title" aria-describedby="limit-description">
+      <dialog ref={limitDialog} className="history-dialog limit-dialog" aria-labelledby="limit-title" aria-describedby="limit-description" onClose={() => setPurchaseError(null)}>
         <div className="history-heading"><button type="button" className="history-close" aria-label="Close run limit" onClick={() => limitDialog.current?.close()}>×</button></div>
-        <span className="limit-emoji" aria-hidden="true">👏</span>
         <h2 id="limit-title">That’s your three free runs.</h2>
-        <p id="limit-description">Viewing and sharing saved crowds stays free.</p>
-        <div className="run-pack"><strong>US$10 <span>for 100 more runs</span></strong><p>One-time purchase · 100 events, 100 reactions each.</p></div>
-        {account.localCheckout ? <LocalCheckout /> : account.enabled ? <button className="collection-cta" onClick={() => { limitDialog.current?.close(); account.open(); }}>Open my account</button> : <p className="checkout-note">Checkout is unavailable.</p>}
-        <button className="collection-cta secondary" type="button" onClick={() => limitDialog.current?.close()}>Back to my crowd</button>
+        <p id="limit-description">Viewing and sharing saved reactions stays free.</p>
+        <div className="run-pack"><strong>$10 <small className="run-currency">USD</small></strong><span className="run-pack-description">for 100 more runs (100 reactions each)</span></div>
+        <div className="limit-actions">
+        {account.localCheckout ? <LocalCheckout /> : account.enabled && account.checkout ? <button className="collection-cta" disabled={account.purchaseBusy} onClick={() => void purchaseRuns()}>{account.purchaseBusy ? "Opening checkout…" : "Get 100 more runs"}</button> : <p className="checkout-note">Checkout is unavailable.</p>}
+        {purchaseError && <p className="history-notice" role="alert">{purchaseError}</p>}
+        <button className="collection-cta secondary" type="button" onClick={() => limitDialog.current?.close()}>Back to play</button>
+        </div>
       </dialog>
       <dialog ref={historyDialog} className="history-dialog" aria-labelledby="history-title" aria-describedby="history-description">
-        <div className="history-heading"><div><h2 id="history-title">Your past crowds</h2></div>
+        <div className="history-heading"><div><h2 id="history-title">Your past reactions</h2></div>
           <button type="button" className="history-close" aria-label="Close history" onClick={() => historyDialog.current?.close()}>×</button>
         </div>
         <p id="history-description">{account.user ? "Saved privately to your account." : "Saved in this browser. Clearing site data removes this history."}</p>
@@ -277,17 +253,15 @@ export default function Crowd({ active = true }: { active?: boolean }) {
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
         {visibleHistory.length === 0 ? !historyBusy && !historyLoadFailed && <p className="history-empty">No saved crowds yet.</p> :
           <ol className="history-list">{visibleHistory.map((entry) => <li key={entry.requestId}>
-            <button type="button" className="history-entry" onClick={() => restore(entry)} aria-label={`Reopen: ${entry.event}`}>
+            <button type="button" className="history-entry" disabled={!account.ready || !!pending} onClick={() => restore(entry)} aria-label={`Reopen: ${entry.event}`}>
               <time dateTime={entry.savedAt}>{new Date(entry.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>
               <span className="history-event">{entry.event}</span>
-              <span className="history-impact">Crowd Impact · {scoreCrowd(entry).score} / 100</span>
-              <span className="history-preview"><span aria-hidden="true">{entry.reactions.slice(0, 6).map((r) => reactionById.get(r.reactionId)!.emoji).join(" ")}</span><span>See It</span></span>
+              <span className="history-impact">Reaction score {scoreCrowd(entry).score}/100</span>
+              <span className="history-preview"><span aria-hidden="true">{entry.reactions.slice(0, 6).map((r) => reactionById.get(r.reactionId)!.emoji).join(" ")}</span></span>
             </button>
           </li>)}</ol>}
         {account.user && historyCursor && <button type="button" className="account-text-button" disabled={historyBusy} onClick={() => void loadOlderHistory()}>Load older</button>}
         {account.user && historyLoadFailed && !historyCursor && <button type="button" className="account-text-button" disabled={historyBusy} onClick={() => void openHistory()}>Reload history</button>}
-        {desktopBackup === "saved" && <p className="history-footnote">Desktop backup updated: <strong>100-reactions-history.json</strong></p>}
-        {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. Existing backup files have been kept.</p>}
       </dialog>
       <section className="intro" aria-labelledby="page-title">
         <h1 id="page-title">What just <span>happened?</span></h1>
@@ -295,7 +269,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
         <form onSubmit={(e) => { e.preventDefault(); void submit(draft); }} className="composer">
           <label className="sr-only" htmlFor="event">What happened?</label>
           <textarea id="event" ref={textArea} value={draft} rows={2}
-            placeholder="Starting tomorrow, everyone gets a three-day weekend."
+            placeholder="Create an event that’ll get this crowd reacting."
             aria-describedby="event-hint" aria-invalid={count > MAX_EVENT_LENGTH}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void submit(draft); } }} />
@@ -308,7 +282,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
           {!!allowance.paidRemaining && <span> · {allowance.paidRemaining} paid runs left</span>}
           {allowance.reason === "paused" && <span> · New reactions are paused.</span>}
           {allowance.reason === "daily_limit" && <span> · Today’s generation limit has been reached.</span>}
-          {!allowance.localUnlimited && allowance.remaining === 0 && <button type="button" onClick={() => account.enabled ? account.open() : limitDialog.current?.showModal()}>More runs</button>}
+          {!allowance.localUnlimited && allowance.remaining === 0 && <button type="button" onClick={() => limitDialog.current?.showModal()}>More runs</button>}
           {allowance.localUnlimited && <button type="button" onClick={() => limitDialog.current?.showModal()}>Preview payment modal</button>}
         </> : "Checking free runs…"}</div>
         <div className="examples"><span>Or try</span>{examples.map((example) => <button key={example.label} type="button" onClick={() => { setDraft(example.event); textArea.current?.focus(); }}>{example.label}<span aria-hidden="true"> +</span></button>)}</div>
@@ -318,9 +292,13 @@ export default function Crowd({ active = true }: { active?: boolean }) {
         historyButton={<div className="crowd-actions"><Link className="collection-shortcut" href="/leaderboard">Leaderboard <span aria-hidden="true">→</span></Link><button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button></div>}>
         <div className={pending ? "status" : "status sr-only"} role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored." : result ? "100 reactions ready." : ""}</div>
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
-        {desktopBackup === "failed" && <p className="history-notice" role="alert">Desktop backup couldn’t update. This crowd is still available on the page.</p>}
         {pending && <p className="pending-event">Reacting to: “{pending}”</p>}
-        {failure && <div className="error" role="alert"><div><strong>{failure.message}</strong><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event, failure.requestId)}>{failure.requestId ? "Check this request again" : "Try this event again"}</button></div>}
+        {failure && <div className={failure.contentBlocked ? "error moderation-notice" : "error"} role="alert">
+          {failure.contentBlocked ? <>
+            <p>{failure.message}</p>
+            <button type="button" className="history-close" aria-label="Dismiss event notice" onClick={() => setFailure(null)}>×</button>
+          </> : <><div><span>{failure.message}</span><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event, failure.requestId)}>{failure.requestId ? "Check this request again" : "Try this event again"}</button></>}
+        </div>}
         {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : restored ? "FROM HISTORY" : "REACTING TO"}</span><p>“{result.event}”</p><ShareReaction result={result} mode={mode} pending={!!pending} /></div>}
       </CrowdExplorer>
     </>

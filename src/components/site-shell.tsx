@@ -34,7 +34,6 @@ export default function SiteShell({ children }: { children: ReactNode }) {
     {visitedPlay && <div hidden={!active}><Crowd key={account.epoch} active={active} /></div>}
     {children}
     <footer>
-      <div className="footer-copy"><span>Fictional people. AI reactions. Not a poll.</span></div>
       <nav className="footer-credits" aria-label="Inspiration and technology">
         <a href="https://levels.io/" target="_blank" rel="noopener noreferrer">Inspired by Pieter Levels</a>
         <a href="https://typesafe.ai/" target="_blank" rel="noopener noreferrer">Powered by Jev · TypeSafe</a>

@@ -1,8 +1,9 @@
 # Project working agreements
 
 - Read README.md, CHECKLIST.md, and docs/SPEC.md before changing the product.
-- Lance has authorized the four views, browser history, Desktop backup, image sharing, footer credits, Gallery, Leaderboard with claps, navigation, About, and input/cost safeguards.
+- Lance has authorized the four views, browser history, image sharing, footer credits, Gallery, Leaderboard with claps, navigation, About, and input/cost safeguards.
 - September 18 follow-up: Lance authorized Supabase Micro, Vercel provisioning, Resend six-digit login, durable hosted safeguards/history/Gallery, Stripe (US$10/100 runs), and 100reactions.com deployment. Hosted acceptance and public launch are complete; preserve the verified account, payment and privacy boundaries. No Hooli dependency.
+- September 19 history review: automatic Desktop JSON history backups are removed in every environment. Preserve existing files; curation uses explicitly selected local shared results.
 - Keep roster and palette in static JSON. Preserve stable IDs and their documented meanings.
 - Crowd Impact scoring is authorized locally and hosted. Keep its versioned weights separate from the palette/prompt; score saved results without rewriting them or calling Jev.
 - Secrets belong only in ignored local environment files or the hosting provider's server environment. Never print, commit, or expose them to the browser.

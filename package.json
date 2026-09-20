@@ -12,7 +12,7 @@
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm test",
     "test:live": "node --env-file=.env.local --import tsx scripts/live-jev.ts",
-    "gallery": "tsx scripts/curate-gallery.ts",
+    "gallery": "NODE_ENV=development tsx scripts/curate-gallery.ts",
     "gallery:publish": "node --env-file=.env.hosted.local --import tsx scripts/publish-gallery.ts",
     "check:hosted": "node --env-file=.env.hosted.local --import tsx scripts/check-hosted.ts"
   },

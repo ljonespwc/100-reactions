@@ -5,7 +5,6 @@ const allowance = (remaining = 3, paidRemaining = 0) => ({ remaining, limit: 3, 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null } }));
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: allowance() } }));
-  await page.route("**/api/history-backup", route => route.fulfill({ json: { saved: 0 } }));
   await page.route("**/api/react", route => route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: allowance(2) } }));
 });
 
@@ -90,7 +89,7 @@ test("account history loads older pages, preserves loaded records on failure, an
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Account", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "History", exact: true }).click();
-  const history = page.getByRole("dialog", { name: "Your past crowds" });
+  const history = page.getByRole("dialog", { name: "Your past reactions" });
   await expect(history.getByRole("alert")).toContainText("Your account history couldn’t load");
   await expect(history.locator(".history-empty")).toHaveCount(0);
   failFirst = false;

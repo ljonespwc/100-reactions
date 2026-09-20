@@ -29,7 +29,7 @@ The full product direction is in `docs/SPEC.md`. Lance requested a local scaffol
 - [x] Restore exact saved crowds after refresh without a Jev call.
 - [x] Keyboard/close/focus behaviour and mobile layout.
 - [x] Validate stored data; preserve current results and previous saves on storage failure.
-- [x] Automatically merge browser history into a readable Desktop JSON backup during local testing; retain older runs if browser data is cleared.
+- [x] Historical: Desktop JSON backup implemented, then removed at Lance’s request in the September 19 history review.
 - [x] Verify the Desktop file and test restoring its exact saved crowds without Jev calls.
 - [ ] Lance's hands-on review of History.
 
@@ -216,3 +216,57 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Lint/types, 56 unit tests, 36 relevant desktop/mobile tests, production build and actual Leaderboard check pass; no paid model calls.
 - [x] Lance authorized the combined slower-reveal, 404, white-card and grouping-toggle release. Deployment evidence: HOSTED-ROLLOUT.md.
 - [x] People order / Group reactions now settle the current faces before moving cards, preventing CSS reveal restarts. New results and History selections still reveal. Lint/types, 56 unit tests, 34 relevant browser cases across initial/focused runs, build and actual toggle checks pass. Local only.
+
+## September 19 — Missing-crowd and site chrome cleanup
+
+- [x] Removed the missing-crowd dashed outline and supporting sentence; CTA reads “Create your own 100 reactions,” with more space below the heading.
+- [x] Removed shared header/footer divider rules and all three footer disclaimer sentences; credit links remain and align to the right.
+- [x] Lint/types, 56 unit tests, desktop/mobile missing-crowd regression, production build and in-app visual review pass. Local changes only; not committed or deployed.
+
+## September 19 - Modal polish
+
+- [x] Bold modal headings, pale-green close-button hover, and inline optional report label.
+- [x] Lint/types, 56 unit tests, six desktop/mobile sharing/report checks and production build pass. Local only.
+
+## September 19 - Purchase notices
+
+- [x] Cancelled checkouts show only an X dismissal; purchase verification actions remain for other return states.
+- [x] X dismissal matches modal controls, with an accessible label and pale-green hover. Lint/types, 56 unit tests, eight desktop/mobile payment cases and build pass. Local only.
+
+- [x] Follow-up: all X hover backgrounds now use light gray (#e8e8e5), including green purchase notices.
+
+## September 19 - Moderation notice
+
+- [x] Blocked-event notices omit the repeated event and retry button, preserve the guidance, use regular-weight text and an accessible X dismissal with gray hover.
+- [x] Draft is retained after dismissal; other generation errors retain recovery actions. Lint/types, 56 unit tests, 20 desktop/mobile browser cases and build pass. Local only.
+
+- [x] Homepage placeholder now reads “Create an event that’ll get this crowd reacting.” in lighter gray; actual input and example buttons are unchanged. Local browser verification and two desktop/mobile basic-play checks pass.
+
+## September 19 - History review
+
+- [x] Bold “Your past 100 reactions” heading, gray close hover, concise import confirmation, compact Reaction score, and outlined See it control with separate emoji-row spacing.
+- [x] Removed automatic Desktop backups, route, writer and obsolete tests/mocks. Browser/account storage and existing files are preserved. Local curator reads an explicitly selected shared result instead.
+- [x] Saved cards wait for account readiness before replay. Lint/types, 54 unit tests, 82 browser cases across full/focused runs, production build and desktop/mobile visual checks pass. Local only.
+
+- [x] History follow-up: heading is “Your Past Reactions”; removed See it and centered the bottom emoji row. Entire cards remain accessible buttons.
+
+- [x] Sentence-case “Your past reactions” heading and simplified “Continue” code-verification button. Six desktop/mobile account checks pass. Local only.
+
+- [x] Email entry uses “Continue with email” and “Access your saved reactions and remaining runs on any device.” Initial focus goes to email; standard X/focus styling is retained. Checks, six account browser cases and build pass. Local only.
+
+## September 19 - Consistent three-run purchase flow
+
+- [x] Hosted signed-in and anonymous visitors see the same three-run offer after the last free result's ripple when no paid runs remain. Further attempts, server quota rejection and More runs open that offer.
+- [x] Get 100 more runs opens Checkout for signed-in visitors; anonymous visitors verify email and continue automatically. Closing sign-in cancels that intent; ordinary sign-in never initiates a purchase. Failed checkout remains retryable with the same request ID.
+- [x] Unlimited local mode and Stripe sandbox preview remain separate. Lint/types, 54 unit tests, 36 desktop/mobile account/payment/limit checks, preview capture and production build pass. No real payment, email or model calls; local only.
+
+- [x] Three-run modal polish: removed clap, shortened supporting copy, displayed $10 with half-size USD, consolidated the pack description, and spaced actions with “Back to My Reactions.” Checks, 30 desktop/mobile payment/limit cases, build and screenshot review pass. Local only.
+
+- [x] Named homepage navigation “My Reactions” and aligned Gallery/Leaderboard return links to “Back to My Reactions.” Existing purchase-modal label matches; ordinary headings remain sentence case. Eighteen desktop/mobile gallery/navigation/quality checks pass. Local only.
+
+- [x] Naming follow-up: restored Play in navigation and used Back to play for purchase-modal and Gallery/Leaderboard returns. History and Your past reactions remain unchanged. Forty desktop/mobile navigation/payment/limit checks pass. Local only.
+
+## September 19 - Reviewed UI checkpoint release
+
+- [x] Lance authorized committing, pushing and deploying the accumulated modal, history, notice and purchase-flow edits before continuing the remaining screen reviews.
+- [x] Fresh combined checks: lint/types, 54 unit tests, all 98 desktop/mobile browser cases and production build pass. Hosted acceptance: docs/HOSTED-ROLLOUT.md.

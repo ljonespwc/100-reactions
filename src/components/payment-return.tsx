@@ -8,6 +8,7 @@ export default function PaymentReturn() {
   const userId = user?.id;
   const [notice, setNotice] = useState(""); const [retry, setRetry] = useState(0);
   const [dismissed, setDismissed] = useState(false);
+  const [cancelled, setCancelled] = useState(false);
   useEffect(() => {
     if (dismissed || !ready) return;
     const query = new URLSearchParams(window.location.search);
@@ -17,6 +18,7 @@ export default function PaymentReturn() {
     let stopped = false; let timer: ReturnType<typeof setTimeout> | undefined;
     const controller = new AbortController();
     async function check(attempt = 0) {
+      setCancelled(result === "cancelled" || result === "test-cancelled");
       if (result === "cancelled" || result === "test-cancelled") { setNotice("Checkout was cancelled. No runs were added."); return; }
       if ((result !== "success" && result !== "test-success") || !query.get("session_id")) return;
       if (!isTest && !userId) { setNotice("Sign in to check your purchase and available runs."); return; }
@@ -38,8 +40,8 @@ export default function PaymentReturn() {
     return () => { stopped = true; controller.abort(); clearTimeout(timer); };
   }, [userId, retry, dismissed, localCheckout, ready]);
   if (!notice) return null;
-  return <div className="payment-notice" role="status"><p>{notice}</p><div>{!user && !localCheckout ? <button onClick={open}>Sign in</button> : <button onClick={() => setRetry(n => n + 1)}>Check purchase</button>}<button aria-label="Dismiss purchase status" onClick={() => {
+  return <div className="payment-notice purchase-notice" role="status"><p>{notice}</p>{!cancelled && <div>{!user && !localCheckout ? <button onClick={open}>Sign in</button> : <button onClick={() => setRetry(n => n + 1)}>Check purchase</button>}</div>}<button className="history-close purchase-close" aria-label="Dismiss purchase status" onClick={() => {
     setDismissed(true);
     const url = new URL(window.location.href); url.searchParams.delete("checkout"); url.searchParams.delete("session_id"); window.history.replaceState(null, "", url.pathname + url.search); setNotice("");
-  }}>Dismiss</button></div></div>;
+  }}>×</button></div>;
 }

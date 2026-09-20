@@ -14,6 +14,8 @@ test("checkout return waits for verified credits and supports cancellation", asy
   expect(new URL(page.url()).search).toBe("");
   await page.goto("/?checkout=cancelled");
   await expect(page.locator(".payment-notice")).toContainText("No runs were added");
+  await expect(page.locator(".payment-notice").getByRole("button")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Dismiss purchase status" })).toHaveText("×");
 });
 
 test("dismissing a pending purchase stops polling", async ({ page }) => {
@@ -53,6 +55,8 @@ test("local offer opens sandbox checkout and verifies its return without sign-in
   expect(new URL(page.url()).search).toBe("");
   await page.goto("/?checkout=test-cancelled");
   await expect(page.locator(".payment-notice")).toContainText("No runs were added");
+  await expect(page.locator(".payment-notice").getByRole("button")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Dismiss purchase status" })).toHaveText("×");
   expect(reads).toBe(1);
 });
 

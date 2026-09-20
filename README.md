@@ -16,9 +16,7 @@ Shares are separate immutable snapshots, not Gallery submissions or access to ac
 
 For anonymous visitors, browser history is available from **History** above the right side of the grid. Each completed run saves its event and exact 100 reactions in this browser, newest first; selecting an entry restores it without another Jev call. Repeating an event creates a separate saved run. History survives refreshes but is specific to this browser profile and site address (including the port), and clearing site data removes it. Runs from before this feature was added were not saved. If browser storage is blocked or full, the current crowd remains available for this visit and the page explains the save failure. Signed-in visitors instead use private Supabase account history across browsers, with an explicit option to import this browser’s older crowds.
 
-During local development, saved browser history is also backed up on page load and after each completed run to `~/Desktop/100-reactions-history.json`. The readable JSON contains full results, timestamps, roster, and palette. Each update merges with the existing file, so clearing browser data does not delete the backup's older crowds. Writes replace the file atomically; unreadable backups are left intact and failures are shown on the page. History displays a confirmation when the Desktop backup succeeds. This feature requires the local development server on this Mac; the write endpoint is disabled in production.
-
-To recover browser history later, the backup's version-1 document can be validated with `parseHistory`, merged with any current entries, and written to the browser's `100-reactions:history:v1` local-storage key. There is no JSON-file import button; Codex can perform recovery from the file. This is separate from the existing button that imports browser-local history into a signed-in account. The personal backup is outside the repository and is never pushed to GitHub.
+History uses browser storage for anonymous visitors and private account storage for signed-in visitors. Automatic Desktop JSON backups have been removed in all environments. Existing backup files are left untouched.
 
 - [Canonical product spec](docs/SPEC.md)
 - [Implementation checklist](CHECKLIST.md)
@@ -85,18 +83,18 @@ The top navigation opens Play, Gallery, Leaderboard, and About. Play stays mount
 
 Each saved crowd includes person cards, grouping, image export, and a prominent 👏 control below the grid. Every tap gives one clap, up to 50 per entry. Gallery and Leaderboard share the allowance. Hosted counts persist in Supabase, enforcing 50 lifetime claps per IP/account per entry. In local file mode, counts persist in `.local/gallery.json` and all loopback browsers share one allowance, explicitly labelled in the UI. Saved replay and claps make no Jev calls.
 
-Four owner-selected saved crowds seeded both the local and hosted collections, with no invented scores. The local store file is ignored by Git, written with owner-only permissions, and excluded from deployment uploads. Only explicitly curated entries are published to Supabase. It contains exact results, publication state, and clap records. Back up this file separately to preserve the collection and claps; the Desktop history backup only preserves generated crowds. A fresh clone starts with an empty Gallery. The file-backed Gallery API requires the loopback development server. Production uses the Supabase Gallery API.
+Four owner-selected saved crowds seeded both the local and hosted collections, with no invented scores. The local store file is ignored by Git, written with owner-only permissions, and excluded from deployment uploads. Only explicitly curated entries are published to Supabase. It contains exact results, publication state, and clap records. Back up this file separately to preserve the collection and claps. A fresh clone starts with an empty Gallery. The file-backed Gallery API requires the loopback development server. Production uses the Supabase Gallery API.
 
-Curate from validated entries in the existing Desktop history backup:
+To curate a new local entry, open a saved result and choose **Copy link** in its Share dialog. Use the ID after `/s/` from that local share URL:
 
 ```sh
 npm run gallery -- list
-npm run gallery -- add RUN_ID
+npm run gallery -- add SHARE_ID
 npm run gallery -- hide RUN_ID
 npm run gallery -- order FIRST_ID,SECOND_ID,THIRD_ID
 ```
 
-`add` explicitly includes one saved run; it never imports history automatically. Re-adding a hidden run restores it without resetting claps. `order` must include every stored ID exactly once, including hidden entries. Refresh the local Gallery to see curation changes. After reviewing the collection, `npm run gallery:publish` applies its selected results, order and visibility to Supabase; this is an explicit public publication action and preserves hosted votes. A catalog fingerprint prevents reinterpreting old results after a cast/palette edit; migrate deliberately if definitions change. File writes are atomic and serialized across the app and curator CLI. If a process crashes while holding `.local/gallery.json.lock`, stop the dev server and curator processes before removing that empty lock directory and restarting; never delete the store to recover a lock.
+`add` explicitly includes one validated local shared result; it never imports history automatically. Re-adding a hidden run restores it without resetting claps. `order` must include every stored ID exactly once, including hidden entries. Refresh the local Gallery to see curation changes. After reviewing the collection, `npm run gallery:publish` applies its selected results, order and visibility to Supabase; this is an explicit public publication action and preserves hosted votes. A catalog fingerprint prevents reinterpreting old results after a cast/palette edit; migrate deliberately if definitions change. File writes are atomic and serialized across the app and curator CLI. If a process crashes while holding `.local/gallery.json.lock`, stop the dev server and curator processes before removing that empty lock directory and restarting; never delete the store to recover a lock.
 
 About links to Trolley Game, its AI research microsite, Mondo Clock, and The Abundance Trap, as selected by Lance.
 
@@ -125,7 +123,7 @@ The local ledger uses the same atomic file/lock pattern as local Gallery; hosted
 
 ## Hosted accounts and payments
 
-With `APP_BACKEND=supabase`, six-digit email sign-in, private account history, explicit browser-history import, and durable IP/account quotas replace the local-only backend. Resend SMTP uses the existing verified sending domain. Anonymous history stays local; sharing remains available to everyone. Signing out clears the private crowd from the screen. Production does not write Desktop backups. Local file-mode instructions above still apply when `APP_BACKEND` is unset.
+With `APP_BACKEND=supabase`, six-digit email sign-in, private account history, explicit browser-history import, and durable IP/account quotas replace the local-only backend. Resend SMTP uses the existing verified sending domain. Anonymous history stays local; sharing remains available to everyone. Signing out clears the private crowd from the screen. Neither local development nor production writes Desktop history backups. Local file-mode instructions above still apply when `APP_BACKEND` is unset.
 
 Stripe Checkout sells **US$10 for 100 additional full-crowd runs**. It is available only when all three Stripe environment variables are configured. Only a verified webhook can grant credits; a success redirect cannot. The server validates the exact price, currency, amount, quantity, account identity, and payment, with atomic duplicate handling. Full refunds and disputes revoke the pack without a later payment event restoring it. Provider checkout and webhook acceptance are tracked separately from implementation.
 

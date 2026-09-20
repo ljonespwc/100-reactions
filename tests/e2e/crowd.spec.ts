@@ -64,7 +64,6 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/history-backup", (route) => route.fulfill({ json: { saved: 0 } }));
   // No automated browser test is allowed to spend real API credits.
   await page.route("**/api/react", (route) => route.fulfill({ status: 503, json: { error: "Test response not configured." } }));
 });

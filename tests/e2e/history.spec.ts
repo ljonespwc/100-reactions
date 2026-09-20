@@ -3,12 +3,13 @@ import people from "../../src/data/people.json";
 import { HISTORY_KEY } from "../../src/lib/history";
 
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/history-backup", (route) => route.fulfill({ json: { saved: 0 } }));
   await page.route("**/api/react", (route) => route.fulfill({ status: 503, json: { error: "Test response not configured." } }));
 });
 
 test("saved runs survive reload and restore exact crowds without another API call", async ({ page }, testInfo) => {
   let calls = 0;
+  const backupRequests: string[] = [];
+  page.on("request", request => { if (request.url().includes("/api/history-backup")) backupRequests.push(request.url()); });
   const event = "Animals can now talk, but only for five minutes a day.";
   const firstChoices = people.map((p, i) => ({ personId: p.id, reactionId: i % 2 ? "celebrating" : "worried" }));
   await page.route("**/api/react", async (route) => {
@@ -30,7 +31,7 @@ test("saved runs survive reload and restore exact crowds without another API cal
   await expect(page.locator(".crowd-section").getByRole("alert")).toContainText("Please try again.");
   await page.reload();
   await page.getByRole("button", { name: "History", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Your past crowds" });
+  const dialog = page.getByRole("dialog", { name: "Your past reactions" });
   await expect(dialog.locator(".history-entry")).toHaveCount(2);
   await expect(dialog.getByRole("button", { name: `Reopen: ${event}`, exact: true })).toHaveCount(2);
   await page.screenshot({ path: `work/history-${testInfo.project.name}.png` });
@@ -51,6 +52,7 @@ test("saved runs survive reload and restore exact crowds without another API cal
   await expect(page.locator('.emoji[data-previous="🥳"]')).toHaveCount(50);
   await expect(page.locator('.emoji[data-previous="😟"]')).toHaveCount(50);
   expect(calls).toBe(3);
+  expect(backupRequests).toEqual([]);
 });
 
 test("blocked storage leaves a successful crowd available for this visit", async ({ page }) => {
@@ -83,4 +85,22 @@ test("corrupt history is reported without overwriting existing bytes", async ({ 
 // UI fixtures never consume or depend on the owner’s local allowance.
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+});
+
+
+test("history replay waits for the initial account check", async ({ page }) => {
+  let release!: () => void;
+  const ready = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/account", async route => { await ready; await route.fulfill({ json: { enabled: false, user: null } }); });
+  const saved = { requestId: "waiting-account", event: "A saved event", savedAt: "2026-09-18T12:00:00Z", reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })) };
+  await page.addInitScript(saved => localStorage.setItem("100-reactions:history:v1", JSON.stringify({ version: 1, entries: [saved] })), saved);
+  await page.goto("/");
+  await page.getByRole("button", { name: "History", exact: true }).click();
+  const reopen = page.getByRole("button", { name: "Reopen: A saved event", exact: true });
+  await expect(reopen).toBeDisabled();
+  release();
+  await expect(reopen).toBeEnabled();
+  await reopen.click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(page.locator(".event-result")).toContainText(saved.event);
 });

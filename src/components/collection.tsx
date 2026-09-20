@@ -125,7 +125,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
         <h2>{ranked ? "Leaderboard" : "Gallery"}</h2>
         <nav className="viewer-destinations" aria-label="Collection destinations">
           <Link href="/gallery">{ranked ? "Browse Gallery" : "Back to Gallery"}</Link>
-          <Link href="/">Back to my crowd</Link>
+          <Link href="/">Back to play</Link>
         </nav>
       </header>
       <div className="collection-controls">

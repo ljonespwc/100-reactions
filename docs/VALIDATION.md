@@ -463,3 +463,86 @@ Added an explicit wait for all 100 reveal nodes. Focused feature/replay rerun:
 14/14 passed, covering that failure. Production build and diff check passed.
 Actual homepage toggles were verified in the in-app browser. Logs:
 work/group-toggle-{check,e2e,rerun,build}.log. Not committed or deployed.
+
+### Missing-crowd and site chrome cleanup
+
+Removed the missing-share outline and subheading, changed its home link to
+“Create your own 100 reactions,” and removed the shared header/footer rules and
+footer disclaimer. The missing-page border override is scoped so other empty
+collection states retain their existing styling.
+
+`npm run check` passed (lint/types and 56 tests); the existing missing-crowd
+browser regression passed on desktop and mobile after updating its link label,
+including real 404/noindex, reloads and navigation back from Play. Production
+build and diff check passed. Refreshed the actual final review tab and visually
+verified the simplified page and footer. Logs: work/missing-page-cleanup-*.log.
+Local only; no commit, push, deployment or paid model calls.
+
+Follow-up: footer credit pills align to the right globally, including when
+wrapping on narrow screens. The CTA now reads “Create your own 100 reactions.”
+Desktop/mobile missing-crowd tests passed again; the actual review tab confirms
+the footer and pill container have the same right edge. Still local only.
+
+Spacing follow-up: increased only the missing-crowd heading-to-button gap from
+15px to 32px. Confirmed the rendered 32px gap after refreshing the review tab;
+diff check passed. Local only.
+
+### Modal polish
+
+All six dialog types share bold h2 headings (weight 700) and pale-green close-button hover (#edf1df). The complete optional report label is in one span, preventing an extra grid row. Reasons and submission behavior are unchanged.
+
+Lint/types, 56 unit tests, six desktop/mobile sharing/report checks and production build passed. Reviewed the mobile screenshot for heading weight, inline optional label and spacing. Logs: work/modal-polish-check.log, work/modal-polish-e2e.log, work/modal-polish-build.log. Local only; no live reports or Jev calls.
+
+### Purchase notice dismissal
+
+Cancelled live/test returns omit purchase-check and sign-in actions. Purchase notices use the shared X styling with an accessible dismissal label; URL cleanup, polling cancellation and verification behavior remain intact. Lint/types, 56 unit tests, eight desktop/mobile payment cases and build pass. Browser review confirms cancellation shows only the message and X. Logs: work/purchase-dismiss-{check,e2e,build}.log. No real checkout or payment; local only.
+
+### Moderation notice
+
+The server content_blocked code selects a dismissible moderation notice without event repetition or immediate retry. The original guidance remains. Error message text uses normal weight; the moderation notice matches the purchase notice font size and X control, including the global gray hover. Dismissal clears only the notice and preserves the draft. Other failure types retain their retry or same-request recovery actions.
+
+Lint/types, 56 unit tests, 20 desktop/mobile moderation, crowd and run-limit cases, build and diff check passed. Regression checks cover removed retry/event repetition, dismissal with draft retention, and existing request recovery. Logs: work/moderation-notice-{check,e2e,build}.log. Local only; no paid calls or deployment.
+
+### Homepage placeholder
+
+Changed only the composer placeholder copy and its color (#747970); entered text retains #26382b and the draft still initializes empty. Verified the loaded placeholder and colors in the actual homepage tab. Existing desktop/mobile basic-play tests passed (work/placeholder-e2e.log), and diff check passed. Local only.
+
+### History review and removal of Desktop backup
+
+History now uses the bold title “Your past 100 reactions,” confirms imports with “History imported.” and shows compact “Reaction score 37/100” nearer the event, with 18px before the emoji/action row. The See it control is outlined with light neutral shading, remains right-aligned when wrapped, and belongs to the existing full-card button (no nested button). Signed-in storage copy remains conditional on account identity.
+
+Removed the automatic backup client calls/state/UI, backup route/writer and their obsolete tests and mocks. Anonymous localStorage and private account history are unchanged, and existing Desktop files were not modified. Curator add now reads a selected local share ID using the existing validated share reader. Verified list/invalid input and a valid add in an isolated temporary store; real Gallery unchanged.
+
+The first typecheck found stale generated .next-hosted types referencing the removed route; removed those generated files. The full browser run passed 79/80; its failure exposed an early History click being silently ignored while account readiness was pending. Saved-card buttons now reflect that guard with disabled state, with a delayed-account regression. Lint/types and 54 unit tests passed, then all 26 relevant browser cases passed, covering the prior failure plus the new desktop/mobile cases. Thus all 82 current browser cases are covered across the full and focused runs. Production build and diff check pass. Reviewed desktop/mobile import screenshots and opened the actual local History modal. No paid calls, public changes or deployment. Logs: work/history-polish-{check,e2e,rerun,build}.log.
+
+History follow-up: removed the separate See it label/styling, centered emoji previews, and renamed the heading “Your Past Reactions.” All eight desktop/mobile history cases passed for the card change. Updated heading locators afterward and verified the actual open modal title, centered alignment and enabled full-card buttons. Diff check passed. Local only.
+
+Code-entry follow-up: replaced “Verify and continue” with “Continue”; disabled and checking states remain unchanged. All six desktop/mobile account tests passed, including incorrect/valid code, draft preservation, private history import and sign-out. No real email or sign-in. Log: work/code-entry-label-e2e.log. History title is now sentence-case “Your past reactions.” Local only.
+
+### Email-entry modal
+
+Shortened the heading to “Continue with email” and broadened the supporting copy to “Access your saved reactions and remaining runs on any device.” The email field receives initial focus, moving the initial focus ring off the already-standard X without removing keyboard focus indicators. Bold sentence-case heading and shared gray hover remain.
+
+Lint/types, 54 unit tests, six desktop/mobile account tests and production build passed. The updated account regression confirms initial email focus; inspected the desktop screenshot. No real email or account changes. Logs: work/email-modal-{check,e2e,build}.log. Local only.
+
+### Consistent three-run offer and checkout continuation
+
+The production-capable UI now uses the three-run offer for both account states instead of routing quota exhaustion straight into the account modal. The automatic offer follows the visible reveal; paid balances and local unlimited mode suppress it. More runs, a blocked client attempt and a server free_limit response all use the same offer. The offer's purchase action opens Checkout directly for authenticated visitors or continues there after successful email verification. Closing account entry clears the pending purchase intent; ordinary sign-in remains independent. Checkout failures stay visible and retry with the existing idempotency ID. Server authorization, pricing and credit fulfilment are unchanged.
+
+Validation: lint/types and 54 unit tests pass; 32 desktop/mobile cases across purchase-flow, account, payments and run-limits pass, plus four desktop/mobile edge cases for closing during pending verification and stale-client server quota rejection. Coverage includes third-result timing, dismissal/reopening, no extra generation, wrong-code correction, both checkout paths, retry idempotency, draft retention, ordinary sign-in, paid balances, and the separate local sandbox path. Production build and diff check pass. One additional mocked preview capture verified the real hosted offer rendering without sandbox instructions. No real email, Stripe session or Jev call was made. Logs: work/offer-flow-{check,e2e,edge-e2e,preview,build}.log. Local only; not committed, pushed or deployed.
+
+### Three-run modal visual revision
+
+Removed the clap and its spacing, changed saved crowds to saved reactions, and rendered $10 with USD at half the price font size. The pack now says “for 100 more runs (100 reactions each)” without the extra purchase sentence. A wrapping flex action row separates the buttons by 14px; the secondary action reads “Back to My Reactions,” as requested. Local sandbox instructions remain available only in their existing test branch. Lint/types, 54 unit tests, 30 desktop/mobile payment and quota cases, production build, and diff check pass. Updated and inspected the non-sandbox screenshot. Logs: work/offer-polish-{preview,e2e,check,build}.log. Local only.
+
+### My Reactions section naming
+
+Renamed the main Play navigation label to My Reactions and Gallery/Leaderboard return links to Back to My Reactions. The purchase modal already uses that label; no other modal contained the phrase. Ordinary sentence-case headings remain unchanged. Eighteen desktop/mobile Gallery and quality regression checks and diff check pass (work/my-reactions-labels-e2e.log). Copy-only local change.
+
+### Play label clarification
+
+Restored Play for the homepage navigation; return controls now say Back to play. History labels remain unchanged, keeping gameplay distinct from saved results. Forty existing desktop/mobile Gallery, quality, purchase-flow and run-limit cases pass, along with diff check (work/play-labels-e2e.log). Copy-only local change; not deployed.
+
+### Reviewed UI and purchase-flow release checkpoint
+
+Fresh combined pre-release validation passes: lint/types, 54 unit tests, all 98 desktop/mobile browser cases, production build, and diff check. The complete suite exercises the accumulated UI/history changes together with quota, account, purchase, moderation and sharing flows. Logs: work/checkpoint-release-{check,e2e,build}.log. Hosted acceptance is tracked in HOSTED-ROLLOUT.md.

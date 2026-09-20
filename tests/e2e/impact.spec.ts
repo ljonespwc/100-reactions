@@ -4,7 +4,6 @@ import people from "../../src/data/people.json";
 const saved = { requestId: "old-crowd", event: "An event saved before scoring existed.", savedAt: "2026-09-18T12:00:00Z", reactions: people.map((p, i) => ({ personId: p.id, reactionId: ["neutral", "watching", "happy", "fired_up", "heartbroken"][i % 5] })) };
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 3, available: false, reason: "free_limit" } } }));
-  await page.route("**/api/history-backup", route => route.fulfill({ json: { saved: 1 } }));
   await page.route("**/api/gallery", route => route.fulfill({ json: { entries: [{ id: saved.requestId, publishedAt: saved.savedAt, result: saved, claps: 8, yourClaps: 0 }] } }));
 });
 
@@ -34,7 +33,7 @@ test("old history, Gallery, Leaderboard and exports agree without spending a run
   await page.goto("/"); await expect(page.locator(".crowd-impact")).toHaveCount(0);
   const before = await page.evaluate(() => localStorage.getItem("100-reactions:history:v1"));
   await page.getByRole("button", { name: "History", exact: true }).click();
-  await expect(page.locator(".history-impact")).toHaveText("Crowd Impact · 50 / 100");
+  await expect(page.locator(".history-impact")).toHaveText("Reaction score 50/100");
   await page.getByRole("button", { name: `Reopen: ${saved.event}`, exact: true }).click();
   await checkReplay();
   // Reopening the same snapshot must replay too, without changing its ID/data.

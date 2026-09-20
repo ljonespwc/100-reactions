@@ -125,3 +125,19 @@ attributes. In-app browser verification retained 100 cards and zero replaying
 faces after switching each grouping toggle. The five-minute Vercel runtime
 error scan returned none. The following documentation-only commit records
 this release; no live generation, payment, email or data mutation was tested.
+
+## Modal, history and purchase-flow checkpoint — September 19
+
+Lance authorized commit, push and production deployment of the current review
+checkpoint. Includes missing-crowd/site-chrome cleanup, consistent modal and
+notice controls, clearer History cards, removal of automatic Desktop backups,
+email-entry copy, and a consistent three-run offer before email verification
+and Stripe Checkout. Play/Back to play distinguish gameplay from saved history.
+Existing browser/account histories and Desktop files are preserved.
+
+Fresh combined validation: lint/types, 54 unit tests, all 98 desktop/mobile
+browser cases and production build pass. Tests mock generation, email and
+payment requests. No schema, environment, credential, pricing or provider
+configuration changes are included. Hosted read-only acceptance follows the
+Git-triggered deployment; earlier local-only notes describe their state at
+that point in the review.

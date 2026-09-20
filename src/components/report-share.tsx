@@ -22,7 +22,7 @@ export default function ReportShare({ shareId }: { shareId:string }) {
       <div className="history-heading"><h2 id={title}>Report this crowd</h2><button type="button" className="history-close" aria-label="Close report" onClick={()=>dialog.current?.close()}>×</button></div>
       {sent?<p role="status">Report sent for review.</p>:<form onSubmit={e=>{e.preventDefault();void submit();}}>
         <label>Reason<select aria-label="Reason" value={reason} onChange={e=>setReason(e.target.value)}>{reasons.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-        <label>Anything else? <span>(optional)</span><textarea aria-label="Anything else? (optional)" value={detail} onChange={e=>setDetail(e.target.value)} maxLength={500} rows={3}/></label>
+        <label><span>Anything else? (optional)</span><textarea aria-label="Anything else? (optional)" value={detail} onChange={e=>setDetail(e.target.value)} maxLength={500} rows={3}/></label>
         {error&&<p role="alert">{error}</p>}<button className="collection-cta" disabled={busy}>{busy?"Sending…":"Send report"}</button>
       </form>}
     </dialog></>;

@@ -48,24 +48,25 @@ test("email-code modal preserves the draft; explicit history import, private rep
     if (route.request().method() === "POST") { imported++; return route.fulfill({ json: { imported: 1 } }); }
     return route.fulfill({ json: { version: 1, entries: imported ? [privateCrowd, local] : [privateCrowd] } });
   });
-  await page.route("**/api/history-backup", route => route.fulfill({ json: { saved: 1 } }));
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, paidRemaining: 0, limit: 3, available: false, reason: "free_limit" } } }));
   await page.route("**/api/react", route => { jev++; return route.abort(); });
   await page.addInitScript(entry => localStorage.setItem("100-reactions:history:v1", JSON.stringify({ version: 1, entries: [entry] })), local);
   await page.goto("/");
   await page.getByRole("textbox", { name: "What happened?" }).fill("Preserve this draft");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Continue with email" })).toBeVisible();
+  await expect(page.getByLabel("Email address")).toBeFocused();
   await page.screenshot({ path: `work/account-email-${info.project.name}.png` });
   await page.getByLabel("Email address").fill("lance@example.com");
   await page.getByRole("button", { name: "Send code", exact: true }).click();
   await expect(page.getByRole("button", { name: /Resend in/ })).toBeDisabled();
   await page.getByLabel("Digit 1 of 6").fill("000000");
-  await page.getByRole("button", { name: "Verify and continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator(".account-dialog").getByRole("alert")).toContainText("incorrect or expired");
   await page.getByLabel("Digit 1 of 6").fill("123456");
   await expect(page.getByLabel("Digit 6 of 6")).toHaveValue("6");
   await page.screenshot({ path: `work/account-code-${info.project.name}.png` });
-  await page.getByRole("button", { name: "Verify and continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("button", { name: "Account", exact: true })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "What happened?" })).toHaveValue("Preserve this draft");
   expect(sent).toBe(1); expect(imported).toBe(0);
@@ -75,6 +76,8 @@ test("email-code modal preserves the draft; explicit history import, private rep
   await page.getByRole("button", { name: "Import this browser’s history" }).click();
   await expect(page.getByRole("button", { name: "Reopen: My local crowd" })).toBeVisible();
   expect(imported).toBe(1);
+  await expect(page.locator(".history-dialog").getByRole("alert")).toHaveText("History imported.");
+  await page.screenshot({ path: `work/history-import-${info.project.name}.png` });
   await page.getByRole("button", { name: "Reopen: My private account crowd" }).click();
   await expect(page.locator(".event-result")).toContainText(privateCrowd.event);
   await expect(page.getByRole("button", { name: "Share this reaction" })).toBeEnabled();
