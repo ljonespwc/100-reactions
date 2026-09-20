@@ -1,3 +1,4 @@
+import { crowdIdentity } from "../src/lib/crowd-catalog";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
@@ -26,7 +27,7 @@ test("claps persist, deduplicate retries, cap concurrent last votes and stay sep
     assert.equal((await giveClap("second", "other-entry", "ip-a", path))?.claps, 1);
     const reloaded = await readGallery("ip-a", path);
     assert.deepEqual(reloaded.map((e) => [e.claps, e.yourClaps]), [[51, 50], [1, 1]]);
-    assert.deepEqual(reloaded[0].result, crowd("first"));
+    assert.deepEqual(reloaded[0].result, { ...crowd("first"), ...crowdIdentity() });
     assert.equal(JSON.stringify(reloaded).includes("secret"), false);
     assert.equal(JSON.stringify(reloaded).includes("votes"), false);
     assert.equal((await readFile(path, "utf8")).includes("ip-a"), false);

@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   } }));
 });
 
-test("person cards navigate, wrap, swipe and return focus; Spotlight persists with five-pin limit", async ({ page }, testInfo) => {
+test("person cards navigate, wrap, swipe and return focus; Spotlight persists with ten-pin limit", async ({ page }, testInfo) => {
   await page.goto("/");
   const trigger = page.getByRole("button", { name: "Meet Mom", exact: true });
   await trigger.click();
@@ -28,7 +28,7 @@ test("person cards navigate, wrap, swipe and return focus; Spotlight persists wi
   });
   await expect(card).toContainText("2 of 100");
   await page.keyboard.press("ArrowLeft");
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 10; i++) {
     await card.getByRole("button", { name: "Pin to Spotlight", exact: true }).click();
     await card.getByRole("button", { name: "Next", exact: true }).click();
   }
@@ -37,16 +37,16 @@ test("person cards navigate, wrap, swipe and return focus; Spotlight persists wi
   await page.screenshot({ path: `work/person-card-${testInfo.project.name}.png` });
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  await expect(page.locator(".spotlight-person")).toHaveCount(5);
+  await expect(page.locator(".spotlight-person")).toHaveCount(10);
   await page.reload();
-  await expect(page.locator(".spotlight-person")).toHaveCount(5);
+  await expect(page.locator(".spotlight-person")).toHaveCount(10);
   await page.getByRole("textbox").fill("An event for everyone");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".spotlight-open").nth(1)).toContainText("Feels happy about the news");
   await page.getByRole("button", { name: "Unpin Mom", exact: true }).click();
-  await expect(page.locator(".spotlight-person")).toHaveCount(4);
+  await expect(page.locator(".spotlight-person")).toHaveCount(9);
   await page.reload();
-  await expect(page.locator(".spotlight-person")).toHaveCount(4);
+  await expect(page.locator(".spotlight-person")).toHaveCount(9);
 });
 
 test("grouping preserves 100 people, canonical card navigation and mode across runs without extra calls", async ({ page }, testInfo) => {
@@ -165,10 +165,23 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
 });
 
-test("closing a person with the pointer does not leave its hover tooltip pinned", async ({ page }) => {
+test("person previews require hover support; touch opens the modal without a tooltip", async ({ page, isMobile }) => {
   await page.goto("/");
   const mom = page.getByRole("button", { name: "Meet Mom", exact: true });
   const dad = page.getByRole("button", { name: "Meet Dad", exact: true });
+  if (isMobile) {
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1024, height: 1366 }]) {
+      await page.setViewportSize(viewport);
+      await mom.hover();
+      await expect(page.locator('.person[data-person-id="p001"] .person-context')).toBeHidden();
+      await mom.tap();
+      await expect(page.locator(".person-dialog")).toBeVisible();
+      await expect(page.locator('.person[data-person-id="p001"] .person-context')).toBeHidden();
+      await page.getByRole("button", { name: "Close person", exact: true }).tap();
+      await expect(page.locator('.person[data-person-id="p001"] .person-context')).toBeHidden();
+    }
+    return;
+  }
   await mom.click();
   await page.getByRole("button", { name: "Close person", exact: true }).click();
   await expect(mom).toBeFocused();

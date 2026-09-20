@@ -8,7 +8,7 @@ test("checkout return waits for verified credits and supports cancellation", asy
   await page.goto("/?checkout=success&session_id=cs_test_example123456789");
   await expect(page.locator(".payment-notice")).toContainText("Confirming your purchase");
   await expect(page.locator(".payment-notice")).toContainText("100 runs added to your account.");
-  await expect(page.locator(".run-allowance")).toContainText("100 paid runs");
+  await expect(page.locator(".run-allowance")).toContainText("100 runs left");
   await page.getByRole("button", { name: "Dismiss purchase status" }).click();
   await expect(page.locator(".payment-notice")).toHaveCount(0);
   expect(new URL(page.url()).search).toBe("");

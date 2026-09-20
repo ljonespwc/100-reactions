@@ -746,3 +746,33 @@ Scoring caption follow-up: removed the conditional arrow and rounded-result anno
 Reused ShareReaction inside CrowdImpact, outside the collapsed details, across all four result screens. Passed the existing public sharePath through the explorer so resharing keeps the same URL. Removed the former toolbar/collection/shared-page copies. The action sits beside the scoring disclosure on desktop and beneath it on narrow screens, using the same solid green, weight and hover treatment as History. Homepage History aligns to the right edge; compact leaderboard rank navigation remains centered after removing Share. Calculation caption now 16px.
 
 Reviewed actual local desktop layout and mobile scoring screenshot. Existing mocked sharing tests cover publication only on request, immutable results, native share cancellation, clipboard failure, shared URLs and pending-state behavior. All 106 desktop/mobile cases, lint/types, 55 unit tests, build and diff check pass. React review found no added effects, requests, dependencies or state. Evidence: work/score-share-{check,e2e,build}.log. Local only.
+
+### Touch card previews
+
+Scoped person hover highlighting and dark previews to (hover: hover) and (pointer: fine). Touch-only devices open person modals without the hover preview; keyboard focus-visible behavior remains. Shared CSS applies across all grids. The interaction regression covers phone and tablet viewport sizes with touch emulation, plus retained desktop hover/focus behavior. All 14 relevant browser cases, lint/types, 55 unit tests, build and diff check pass. Evidence: work/touch-preview-{e2e,check,build}.log. No paid calls. Local only; physical iPad review remains with Lance.
+
+### Ten Spotlight pins
+
+Raised the Spotlight cap to ten through MAX_PINS, shared by UI enforcement/counter and saved-pin parsing. Kept the existing storage key and format so existing pins remain. Updated current README/spec and existing unit/browser coverage. Verified ten pins survive reload, the eleventh is rejected, unpinning persists and reactions update. All 14 relevant desktop/mobile browser cases, lint/types, 55 unit tests, build and diff check pass. Evidence: work/spotlight-ten-{check,e2e,build}.log. Local only.
+
+### Run status and offer dismissal
+
+Changed allowance copy to N free runs left while free runs remain, N runs left when only paid runs remain, and No runs left when exhausted; singular run is supported. More runs now requires both balances to be zero. Keep exploring replaces Back to play in the run-limit modal. Generation/account/checkout behavior is unchanged. Existing paid-run test now verifies link absence before and after the last free run; purchase-refresh test verifies the paid balance without the offer link. Of 38 relevant browser cases, 34 initially passed and four retained old wording expectations. Updated those expectations; all 16 payment/quality desktop/mobile reruns pass. Lint/types, 55 unit tests, build and diff check pass. Logs: work/run-status-{check,e2e,rerun,build}.log. Local only.
+
+Share-preview label: added small, bold, left-aligned WHAT HAPPENED above the full scenario, with an 8px gap. Confirmed in the user’s open local sharing modal; diff check passes. Local only.
+
+### Everyday People crowd identity — September 20, 2026
+
+Added a one-entry JSON crowd catalog, validated result identity and shared CrowdLabel UI. Both generation paths preserve identity through existing result snapshots; no SQL migration. Legacy history, gallery and shares normalize to Everyday People v1 on read. Unit coverage verifies source snapshots remain unchanged, share identity remains stable, and unknown/partial identities are rejected. Local curation compares normalized results to preserve older entries. This is a single-roster foundation; additional crowds still need roster routing and identity-aware idempotency/cache/share handling before activation.
+
+Reviewed desktop collection/sharing layouts and the mobile sharing screenshot. Lint/types and all 57 unit tests pass; all 106 browser cases passed, followed by 18 final desktop/mobile gallery/shared-link cases with explicit legacy sharing metadata and badge assertions. Production build and diff check pass. Evidence: work/crowd-catalog-{check,e2e,targeted,build}.log and work/crowd-share-{desktop,mobile}.png. No paid model calls. Social link image content unchanged. Local only, not deployed.
+
+Crowd-label styling follow-up: all badges now use pale yellow with a darker yellow border and dark amber text, including the sharing modal. Homepage label top margin increased from -8px to 24px to clear the heading. Leaderboard and public shared scenario headers remove the badge bottom margin and reduce title top margin to 12px; Gallery spacing retained. Actual local homepage, Leaderboard and existing shared-page screenshots reviewed; CSS-only change and diff check pass. Local only.
+
+Homepage crowd dropdown: native select reuses the yellow label styling, adds a down arrow, keyboard focus ring and 44px touch target. Verified open/close and disabled options through local browser accessibility state. Lint/types, 57 unit tests, both desktop/mobile inspiration flows, build and diff check pass (work/crowd-picker-{check,e2e,build}.log). Final follow-up replaces the single placeholder with three disabled Coming soon options; verified all three are disabled in the live local browser. No actual additional roster or generation behavior added. Local only.
+
+Dropdown copy follow-up: removed the Coming soon optgroup; all four options are now peers, with each future crowd individually disabled. Local browser accessibility state and diff check verified.
+
+### Crowd identity release checkpoint — September 20, 2026
+
+Reviewed the final single-crowd catalog, legacy snapshot normalization, yellow badges/dropdown, share scenario label, ten-pin Spotlight cap, touch-only hover suppression and allowance wording. React review found no new effects, network requests or dependencies; existing client/server boundaries retained. Final lint/types, 57 unit tests, all 106 desktop/mobile browser cases and production build pass. Evidence: work/catalog-release-{check,e2e,build}.log. No paid Jev calls. Commit, push and deployment authorized; verify the matching production commit and hosted UI after push.

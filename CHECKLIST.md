@@ -366,3 +366,15 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Sharing now lives in the always-visible score panel on Play, Gallery details, Leaderboard and public shared reactions, with solid green styling matching History. Homepage History aligns to the grid right edge. Desktop/mobile visual review, 106 browser cases, lint/types, 55 unit tests and build pass. Local only.
 
 - [x] Score-panel sharing release reviewed for commit/push/deploy. Footer shortened to Powered by Jev; verified official link destinations and retained new-tab attributes. Prior full checks pass; final footer change is text-only.
+
+- [x] Grid hover previews now require a fine pointer with hover support, preventing touch-device flashes before person modals. Keyboard focus previews remain. Phone/tablet touch emulation and desktop interaction checks pass. Local only.
+
+- [x] Spotlight supports ten pins, using one shared cap for selection, counter and stored-pin parsing. Existing pins preserved. Desktop/mobile reload and eleventh-pin rejection checks, lint/types, unit tests and build pass. Local only.
+
+- [x] Run status uses free-runs-left, paid-runs-left or No runs left copy; More runs is hidden while either balance is positive. Offer dismissal says Keep exploring. Relevant desktop/mobile flow checks, lint/types, unit tests and build pass. Local only.
+
+- [x] Added the Everyday People JSON catalog and crowd ID/version on results. Legacy history/gallery/shares resolve to the original roster without changing reactions or links; compact labels appear throughout the result and sharing views. 57 unit tests, 106 browser cases plus 18 final sharing/gallery checks, lint/types and build pass. Local only; social preview image unchanged.
+
+- [x] Homepage crowd badge is now a yellow native dropdown with a down arrow, 44px touch target and disabled choices at the same level: Prominent U.S. presidents, Historical game changers and Pop culture icons. Everyday People remains the sole enabled roster. Local only.
+
+- [x] Everyday People release checkpoint: reviewed final changes; 57 unit tests, 106 desktop/mobile cases, lint/types and build pass. Commit, push and production deployment authorized.

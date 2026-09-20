@@ -1,4 +1,6 @@
 "use client";
+import CrowdLabel from "./crowd-label";
+import { crowdIdentity } from "@/lib/crowd-catalog";
 import { requestJson } from "@/lib/client-request";
 
 import { useId, useRef, useState } from "react";
@@ -17,7 +19,7 @@ export default function ShareReaction({ result, pending, sharePath }: { result: 
   const [url, setUrl] = useState("");
   const [nativeShare, setNativeShare] = useState(false);
   function open() {
-    const value = structuredClone({ requestId: result.requestId, event: result.event, reactions: result.reactions });
+    const value = structuredClone({ ...crowdIdentity(result), requestId: result.requestId, event: result.event, reactions: result.reactions });
     generation.current++; setMessage("");
     setSnapshot(value); setUrl(""); setNativeShare(typeof navigator.share === "function");
     dialog.current?.showModal();
@@ -61,6 +63,7 @@ export default function ShareReaction({ result, pending, sharePath }: { result: 
     <dialog ref={dialog} className="share-dialog" aria-labelledby={titleId} onClose={() => { generation.current++; }}>
       <div className="history-heading"><div><h2 id={titleId}>Share this reaction</h2></div><button className="history-close" type="button" aria-label="Close sharing" onClick={() => dialog.current?.close()}>×</button></div>
       {snapshot && <div className="share-preview">
+        <div className="share-preview-heading"><p className="share-event-label">WHAT HAPPENED</p><CrowdLabel result={snapshot} /></div>
         <p className="share-event">{snapshot.event}</p>
         <div className="share-people">{crowdSections(snapshot, "people")[0].entries.map(({ person, reaction }) => <div className="share-person" key={person.id}>
           <span className="share-emoji" role="img" aria-label={reaction.meaning}>{reaction.emoji}</span><span>{person.role}</span>

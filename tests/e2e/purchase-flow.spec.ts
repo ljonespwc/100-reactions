@@ -56,7 +56,7 @@ for (const signedIn of [false, true]) {
     await expect(page.locator(".limit-dialog")).toBeVisible();
     await expect(page.locator(".account-dialog")).not.toBeVisible();
     await expect(page.locator(".limit-dialog")).not.toContainText("4242");
-    await page.getByRole("button", { name: "Back to play", exact: true }).click();
+    await page.getByRole("button", { name: "Keep exploring", exact: true }).click();
     await page.getByRole("textbox", { name: "What happened?" }).fill("A new unsent draft");
     await page.getByRole("button", { name: "Show their reactions" }).click();
     await expect(page.locator(".limit-dialog")).toBeVisible();
@@ -114,8 +114,12 @@ test("dismissing purchase sign-in clears the checkout intent for ordinary sign-i
 
 test("paid runs prevent an automatic offer when the last free run finishes", async ({ page }) => {
   const flow = await hostedFlow(page, { signedIn: true, remaining: 1, paid: 100 });
+  await expect(page.locator(".run-allowance")).toHaveText("1 free run left");
+  await expect(page.getByRole("button", { name: "More runs", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".crowd-impact .share-trigger")).toBeVisible();
+  await expect(page.locator(".run-allowance")).toHaveText("100 runs left");
+  await expect(page.getByRole("button", { name: "More runs", exact: true })).toHaveCount(0);
   await page.locator(".person").first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(3200);
   await expect(page.locator(".limit-dialog")).not.toBeVisible();

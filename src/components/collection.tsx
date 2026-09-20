@@ -8,6 +8,7 @@ import { people, reactionById, type CrowdResult } from "@/lib/crowd";
 import { parseGallery, rankGallery, type GalleryEntry, type LeaderboardRanking } from "@/lib/gallery";
 import type { ViewMode } from "@/lib/views";
 import CrowdExplorer from "./crowd-explorer";
+import CrowdLabel from "./crowd-label";
 import ClapButton from "./clap-button";
 import { scoreCrowd } from "@/lib/impact";
 import { useAccount } from "./account";
@@ -114,7 +115,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
     {status === "ready" && selectedId && !entry && <div className="collection-empty"><h2>This crowd has left the collection.</h2><Link className="collection-cta" href={collectionUrl}>Back to {ranked ? "Leaderboard" : "Gallery"}</Link></div>}
     {status === "ready" && !ranked && !selectedId && entries.length > 0 && <>
       <div className="gallery-cards">{entries.map((item) => <Link className="gallery-card" href={`/gallery?entry=${encodeURIComponent(item.id)}`} scroll={false} key={item.id} onClick={() => { galleryScroll.current = window.scrollY; }} aria-label={`Open crowd: ${item.result.event}`}>
-        <h2>{item.result.event}</h2><EmojiPreview entry={item} />
+        <CrowdLabel result={item.result} /><h2>{item.result.event}</h2><EmojiPreview entry={item} />
         <p className="gallery-more">+80 more</p>
         <div className="gallery-card-bottom">
           <p className="gallery-impact">Reaction score <strong>{scoreCrowd(item.result).score}/100</strong></p>
@@ -149,6 +150,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
         const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
         if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.5) navigate(dx < 0 ? 1 : -1);
       }}>
+        <CrowdLabel result={entry.result} />
         {ranked ? <h2 className="entry-title">{entry.result.event}</h2> : <h1 className="entry-title">{entry.result.event}</h1>}
         {!ranked && <div className="entry-meta"><span><span aria-hidden="true">👏</span> {entry.claps.toLocaleString()} claps</span><span><span aria-hidden="true">⚡</span> Reaction score {scoreCrowd(entry.result).score}/100</span></div>}
       </div>

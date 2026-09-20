@@ -1,10 +1,11 @@
+import { crowdIdentity, type CrowdIdentity } from "./crowd-catalog";
 import peopleData from "@/data/people.json";
 import reactionData from "@/data/reactions.json";
 
 export type Person = { id: string; role: string; profile: string };
 export type Reaction = { id: string; emoji: string; meaning: string; group: string };
 export type PersonReaction = { personId: string; reactionId: string };
-export type CrowdResult = { requestId: string; event: string; reactions: PersonReaction[] };
+export type CrowdResult = CrowdIdentity & { requestId: string; event: string; reactions: PersonReaction[] };
 export const people: Person[] = peopleData;
 export const reactions: Reaction[] = reactionData;
 export const reactionById = new Map(reactions.map((reaction) => [reaction.id, reaction]));
@@ -27,11 +28,11 @@ export function parseSavedEvent(value: unknown): { requestId: string; event: str
   return { requestId: value.requestId, event };
 }
 
-export function parseSubmission(value: unknown): { requestId: string; event: string } {
+export function parseSubmission(value: unknown) {
   if (isRecord(value) && typeof value.event === "string" && Array.from(value.event.trim()).length > MAX_EVENT_LENGTH) throw new Error("Please write an event between 1 and 500 characters.");
   const submission = parseSavedEvent(value);
-  if (Object.keys(value as object).length !== 2) throw new Error("Send only the event and request ID.");
-  return submission;
+  if (Object.keys(value as object).some(key => !["event", "requestId", "crowdId", "crowdVersion"].includes(key))) throw new Error("Send only the event, request ID and crowd identity.");
+  return { ...submission, ...crowdIdentity(value as Record<string, unknown>) };
 }
 
 export function parseCrowdResult(value: unknown, requestId: string, event: string): CrowdResult {
@@ -39,6 +40,7 @@ export function parseCrowdResult(value: unknown, requestId: string, event: strin
       !Array.isArray(value.reactions) || value.reactions.length !== people.length) {
     throw new Error("The crowd returned an incomplete response. Please try again.");
   }
+  const identity = crowdIdentity(value);
   const entries = new Map<string, string>();
   for (const entry of value.reactions) {
     if (!isRecord(entry) || typeof entry.personId !== "string" ||
@@ -48,7 +50,7 @@ export function parseCrowdResult(value: unknown, requestId: string, event: strin
     }
     entries.set(entry.personId, entry.reactionId);
   }
-  return { requestId, event, reactions: people.map((person) => {
+  return { requestId, event, ...identity, reactions: people.map((person) => {
     const reactionId = entries.get(person.id);
     if (!reactionId) throw new Error("The crowd returned an incomplete response. Please try again.");
     return { personId: person.id, reactionId };

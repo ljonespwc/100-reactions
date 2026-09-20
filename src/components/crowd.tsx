@@ -1,6 +1,8 @@
 "use client";
 import { requestJson } from "@/lib/client-request";
 import LocalCheckout from "./local-checkout";
+import CrowdLabel from "./crowd-label";
+import { crowdIdentity, DEFAULT_CROWD } from "@/lib/crowd-catalog";
 import IdeaReel from "./idea-reel";
 
 import { useEffect, useRef, useState } from "react";
@@ -176,7 +178,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
     try {
       const response = await fetch("/api/react", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event, requestId }), signal: AbortSignal.timeout(30_000),
+        body: JSON.stringify({ event, requestId, ...crowdIdentity() }), signal: AbortSignal.timeout(30_000),
       });
       const data: unknown = await response.json();
       const a = isRecord(data) ? readAllowance(data.allowance) : null;
@@ -234,7 +236,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
         <div className="limit-actions">
         {account.localCheckout ? <LocalCheckout /> : account.enabled && account.checkout ? <button className="collection-cta" disabled={account.purchaseBusy} onClick={() => void purchaseRuns()}>{account.purchaseBusy ? "Opening checkout…" : "Get 100 more runs"}</button> : <p className="checkout-note">Checkout is unavailable.</p>}
         {purchaseError && <p className="history-notice" role="alert">{purchaseError}</p>}
-        <button className="collection-cta secondary" type="button" onClick={() => limitDialog.current?.close()}>Back to play</button>
+        <button className="collection-cta secondary" type="button" onClick={() => limitDialog.current?.close()}>Keep exploring</button>
         </div>
       </dialog>
       <dialog ref={historyDialog} className="history-dialog" aria-labelledby="history-title" aria-describedby="history-description">
@@ -249,6 +251,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
           <ol className="history-list">{visibleHistory.map((entry) => <li key={entry.requestId}>
             <button type="button" className="history-entry" disabled={!account.ready || !!pending} onClick={() => restore(entry)} aria-label={`Reopen: ${entry.event}`}>
               <time dateTime={entry.savedAt}>{new Date(entry.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>
+              <CrowdLabel result={entry} />
               <span className="history-event">{entry.event}</span>
               <span className="history-impact">Reaction score {scoreCrowd(entry).score}/100</span>
               <span className="history-preview"><span aria-hidden="true">{entry.reactions.slice(0, 6).map((r) => reactionById.get(r.reactionId)!.emoji).join(" ")}</span></span>
@@ -259,6 +262,17 @@ export default function Crowd({ active = true }: { active?: boolean }) {
       </dialog>
       <section className="intro" aria-labelledby="page-title">
         <h1 id="page-title">What just <span>happened?</span></h1>
+        <div className="composer-crowd">
+          <div className="crowd-picker">
+            <select className="crowd-label" aria-label="Choose your crowd" defaultValue={DEFAULT_CROWD.id}>
+              <option value={DEFAULT_CROWD.id}>Crowd: {DEFAULT_CROWD.name}</option>
+              <option value="presidents" disabled>Prominent U.S. presidents</option>
+              <option value="history" disabled>Historical game changers</option>
+              <option value="pop-culture" disabled>Pop culture icons</option>
+            </select>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </div>
+        </div>
         <div className="event-entry-layout">
           <div className="event-compose-column">
             <form onSubmit={(e) => { e.preventDefault(); void submit(draft); }} className="composer">
@@ -274,11 +288,14 @@ export default function Crowd({ active = true }: { active?: boolean }) {
             </form>
             <IdeaReel open={inspirationOpen} onOpenChange={setInspirationOpen} onChoose={event => { setDraft(event); textArea.current?.focus(); }} />
             {!allowance?.localUnlimited && <div className="run-allowance">{allowanceError ? "Couldn’t check your remaining runs." : allowance ? <>
-              <span>{allowance.remaining} of 3 free runs left</span>
-              {!!allowance.paidRemaining && <span> · {allowance.paidRemaining} paid runs left</span>}
+              <span>{allowance.remaining > 0
+                ? `${allowance.remaining} free ${allowance.remaining === 1 ? "run" : "runs"} left`
+                : allowance.paidRemaining
+                  ? `${allowance.paidRemaining} ${allowance.paidRemaining === 1 ? "run" : "runs"} left`
+                  : "No runs left"}</span>
               {allowance.reason === "paused" && <span> · New reactions are paused.</span>}
               {allowance.reason === "daily_limit" && <span> · Today’s generation limit has been reached.</span>}
-              {!allowance.localUnlimited && allowance.remaining === 0 && <button type="button" onClick={() => limitDialog.current?.showModal()}>More runs</button>}
+              {!allowance.localUnlimited && allowance.remaining === 0 && !allowance.paidRemaining && <button type="button" onClick={() => limitDialog.current?.showModal()}>More runs</button>}
             </> : "Checking free runs…"}</div>}
           </div>
         </div>

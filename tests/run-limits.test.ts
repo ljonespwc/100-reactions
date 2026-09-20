@@ -1,3 +1,4 @@
+import { crowdIdentity } from "../src/lib/crowd-catalog";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
@@ -46,7 +47,7 @@ test("atomic reservations cap lifetime and daily runs; retries replay and identi
   assert.equal((await allowance("one", 100, path, now)).remaining, 0);
   assert.equal((await allowance("two", 100, path, now)).remaining, 3);
   const replay = await reserve("one", { requestId: "run-0", event }, 100, true, path, now);
-  assert.deepEqual(replay.result, result("run-0"));
+  assert.deepEqual(replay.result, { ...result("run-0"), ...crowdIdentity() });
   await assert.rejects(reserve("one", { requestId: "run-0", event: "Different" }, 100, false, path, now), /another event/);
   await assert.rejects(reserve("two", { requestId: "daily", event }, 3, false, path, now), /Today/);
   // New UTC day resets only the global cap; consumed lifetime runs persist.

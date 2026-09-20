@@ -24,6 +24,8 @@ September 18 hosted authorization supersedes earlier local-only sequencing: prov
 
 ### Required product decisions
 
+September 20 crowd identity: the original roster is named **Everyday People**, defined in `src/data/crowds.json` with ID `everyday-people` and version 1. Results retain this identity alongside their event and reactions in existing JSON/JSONB storage. Missing identity on legacy results means Everyday People v1; unsupported identities are rejected. Show a compact all-caps crowd label on the homepage, history entries, Gallery cards/details, Leaderboard, public shared page and sharing modal. Keep existing person/reaction IDs, reactions and share URLs intact. Only this roster is enabled. The homepage yellow badge is a native crowd dropdown with a down arrow and three disabled options at the same level: Prominent U.S. presidents, Historical game changers and Pop culture icons; other screens retain static badges. No extra database table. Before enabling another roster, wire its people into generation/validation/display and include its identity in cache, idempotency and share identity handling. Social preview image changes remain a separate discussion.
+
 - Exactly 100 distinct, persistent fictional characters.
 - Every character starts with a neutral 😐 before the first event.
 - Every character has a visible role label and an available personality description.
@@ -44,7 +46,7 @@ The following are concrete implementation defaults, rather than additional produ
 - The palette in Appendix B preserves the 100 emojis and meanings shown in the conversation, with stable IDs and display groups added.
 - Submission is explicit through a button or keyboard action; typing does not make API calls.
 - Events are evaluated independently. The cast's identities persist, but prior events do not accumulate as character memory.
-- Up to five characters can be pinned to Spotlight; pins are saved in browser local storage.
+- Up to ten characters can be pinned to Spotlight; pins are saved in browser local storage.
 - Grouping uses fixed palette metadata, without another model call.
 - The initial integration uses five batches of 20 characters with at most three requests in flight. Live tests may adjust these values.
 - All 100 results are validated before a single collective reveal.
@@ -197,16 +199,16 @@ Let visitors follow a small recurring cast while keeping the full crowd availabl
 
 ### Behaviour
 
-- Allow up to five pinned characters.
+- Allow up to ten pinned characters.
 - Put their larger tiles between the composer and crowd controls.
 - Show each pinned person's role, reaction, and reaction meaning.
-- Pins remain part of the 100-person crowd; Spotlight is a second presentation of the same result, not five extra characters or queries.
+- Pins remain part of the 100-person crowd; Spotlight is a second presentation of the same result, not ten extra characters or queries.
 - Preserve pin order as the order in which characters were pinned.
 - Clicking a Spotlight tile opens that person's individual card.
 - Pinning and unpinning update immediately without Jev calls.
 - Store only the ordered person IDs in browser local storage. Validate them against the current roster on load.
 - If storage is unavailable, pinning still works for the current page session.
-- At five pins, explain “Unpin someone to add another.” Do not silently replace a favourite.
+- At ten pins, explain “Unpin someone to add another.” Do not silently replace a favourite.
 
 Show a brief invitation near the crowd, such as “Tap someone to meet them or add them to your spotlight,” until the visitor pins their first person. Do not reserve a large empty area above the crowd.
 
@@ -545,7 +547,7 @@ Jev's documented weaknesses include adversarial input, distracting context, and 
 5. Individual cards show the correct profile, emoji, and exact reaction meaning.
 6. Previous/Next, keyboard, and touch navigation work with preserved return focus.
 7. Group counts total 100 and returning to People order restores canonical positions.
-8. Up to five pins persist after reload; Spotlight updates with each new event without extra queries.
+8. Up to ten pins persist after reload; Spotlight updates with each new event without extra queries.
 9. Rapid interactions, timeout, missing batch, and retry do not mislabel old results or expose partial crowds.
 10. The API key stays server-side.
 11. Mobile layout, long role labels, reduced motion, and keyboard access are checked in the rendered UI.

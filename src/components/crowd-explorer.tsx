@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { people, reactionById, type CrowdResult, type Person } from "@/lib/crowd";
-import { crowdSections, parsePins, PINS_KEY, type ViewMode } from "@/lib/views";
+import { crowdSections, parsePins, PINS_KEY, MAX_PINS, type ViewMode } from "@/lib/views";
 import CrowdImpact from "./crowd-impact";
 
 type Props = { sharePath?: string; gridInactive?: boolean; result: CrowdResult | null; previousResult: CrowdResult | null; pending: boolean; replayVersion?: number; onRevealStart?: (requestId: string) => void; mode: ViewMode; onMode: (mode: ViewMode) => void; historyButton: ReactNode; toolbarAction?: ReactNode; toolbarEnd?: ReactNode; children: ReactNode; showSpotlight?: boolean; impactPosition?: "above" | "below"; idPrefix?: string };
@@ -89,7 +89,7 @@ export default function CrowdExplorer({ sharePath, gridInactive = false, result,
     onMode(next);
   }
   function togglePin(id: string) {
-    if (!pins.includes(id) && pins.length === 5) { setPinNotice("Unpin someone to add another."); return; }
+    if (!pins.includes(id) && pins.length >= MAX_PINS) { setPinNotice("Unpin someone to add another."); return; }
     const next = pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id];
     setPins(next);
     try { localStorage.setItem(PINS_KEY, JSON.stringify({ version: 1, ids: next })); setPinNotice(""); }
@@ -113,7 +113,7 @@ export default function CrowdExplorer({ sharePath, gridInactive = false, result,
 
   return <>
     {showSpotlight && pins.length > 0 && <section className="spotlight" aria-labelledby="spotlight-title">
-      <div className="spotlight-heading"><div><h2 id="spotlight-title">Spotlight</h2></div><span>{pins.length} of 5 pinned</span></div>
+      <div className="spotlight-heading"><div><h2 id="spotlight-title">Spotlight</h2></div><span>{pins.length} of {MAX_PINS} pinned</span></div>
       <div className="spotlight-grid">{pins.map((id) => {
         const p = people.find((entry) => entry.id === id)!;
         const r = reactionById.get(selected.get(id) ?? "neutral")!;

@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile, rename, unlink, rmdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
-import { isRecord, people, reactions, type CrowdResult } from "./crowd";
+import { isRecord, people, reactions, parseCrowdResult, type CrowdResult } from "./crowd";
 import { CLAP_LIMIT, parseGallery, type GalleryEntry } from "./gallery";
 
 export const GALLERY_PATH = join(process.cwd(), ".local", "gallery.json");
@@ -56,7 +56,7 @@ async function updateStore<T>(path: string, change: (store: Store) => T): Promis
 function publicEntry(store: Store, entry: StoredEntry, identity: string): GalleryEntry {
   const key = createHmac("sha256", store.secret).update(identity).digest("hex");
   const votes = Object.hasOwn(store.votes, entry.id) ? store.votes[entry.id] : {};
-  return { id: entry.id, publishedAt: entry.publishedAt, result: entry.result,
+  return { id: entry.id, publishedAt: entry.publishedAt, result: parseCrowdResult(entry.result, entry.id, entry.result.event),
     claps: Object.values(votes).reduce((sum, actions) => sum + actions.length, 0), yourClaps: votes[key]?.length ?? 0 };
 }
 
@@ -83,12 +83,12 @@ export async function giveClap(entryId: string, actionId: string, identity: stri
 export async function curateGallery(change: { add?: CrowdResult; hide?: string; order?: string[] }, path = GALLERY_PATH) {
   return updateStore(path, (store) => {
     if (change.add) {
-      parseGallery({ entries: [{ id: change.add.requestId, result: change.add, publishedAt: new Date().toISOString(), claps: 0, yourClaps: 0 }] });
+      const [added] = parseGallery({ entries: [{ id: change.add.requestId, result: change.add, publishedAt: new Date().toISOString(), claps: 0, yourClaps: 0 }] });
       const existing = store.entries.find((e) => e.id === change.add!.requestId);
       if (existing) {
-        if (JSON.stringify(existing.result) !== JSON.stringify(change.add)) throw new Error("A saved entry cannot change its reactions.");
+        if (JSON.stringify(parseCrowdResult(existing.result, existing.id, existing.result.event)) !== JSON.stringify(added.result)) throw new Error("A saved entry cannot change its reactions.");
         existing.visible = true;
-      } else store.entries.push({ id: change.add.requestId, result: change.add, publishedAt: new Date().toISOString(), visible: true });
+      } else store.entries.push({ id: change.add.requestId, result: added.result, publishedAt: added.publishedAt, visible: true });
     }
     if (change.hide) {
       const entry = store.entries.find((e) => e.id === change.hide);

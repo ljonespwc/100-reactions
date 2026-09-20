@@ -10,12 +10,14 @@ test("anonymous sharing publishes only on request and opens exact public results
   await page.route("**/api/allowance",route=>route.fulfill({json:{allowance:{limit:3,remaining:0,available:false,reason:"free_limit"}}}));
   await page.addInitScript(saved=>localStorage.setItem("100-reactions:history:v1",JSON.stringify({version:1,entries:[saved]})),saved);
   let publications=0, generations=0;
-  page.on("request",r=>{if(r.url().endsWith("/api/shares")) publications++; if(r.url().endsWith("/api/react")) generations++;});
+  page.on("request",r=>{if(r.url().endsWith("/api/shares")) { publications++; expect(r.postDataJSON().result).toMatchObject({crowdId:"everyday-people",crowdVersion:1}); } if(r.url().endsWith("/api/react")) generations++;});
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (value: string) => { (window as unknown as { copiedLink: string }).copiedLink = value; } }, configurable: true }));
   await page.goto("/"); await page.getByRole("button",{name:"History",exact:true}).click();
   await page.getByRole("button",{name:`Reopen: ${saved.event}`,exact:true}).click();
   await page.getByRole("button",{name:"Share this reaction",exact:true}).click();
   await expect(page.locator(".share-event")).toHaveText(saved.event);
+  await expect(page.locator(".share-dialog .crowd-label")).toHaveText("Crowd: Everyday People");
+  await page.screenshot({path:`work/crowd-share-${info.project.name}.png`});
   expect(publications).toBe(0);
   await page.getByRole("button",{name:"Copy link",exact:true}).click();
   await expect(page.locator(".share-dialog [role=status]")).toContainText("copied");
@@ -32,6 +34,7 @@ test("anonymous sharing publishes only on request and opens exact public results
     const png=await image.body(); expect(png.readUInt32BE(16)).toBe(1200); expect(png.readUInt32BE(20)).toBe(630);
     const {writeFile}=await import("node:fs/promises"); await writeFile(`work/social-preview-${info.project.name}.png`,png);
     await page.goto(url); await expect(page.getByRole("heading",{name:saved.event,exact:true})).toBeVisible();
+    await expect(page.locator(".shared-page .entry-hero .crowd-label")).toHaveText("Crowd: Everyday People");
     await expect(page.locator(".shared-page .person")).toHaveCount(100);
     await page.getByRole("button",{name:"Meet Mom",exact:true}).click(); await expect(page.locator(".person-dialog:visible")).toContainText("Mom");
     await page.getByRole("button",{name:"Close person"}).click();

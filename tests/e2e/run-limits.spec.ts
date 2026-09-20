@@ -11,7 +11,7 @@ test("third result precedes paid placeholder; sharing/history remain free after 
     return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: { remaining: 0, limit: 3, available: false, reason: "free_limit" } } });
   });
   await page.goto("/");
-  await expect(page.locator(".run-allowance")).toContainText("1 of 3");
+  await expect(page.locator(".run-allowance")).toContainText("1 free run left");
   await expect(page.getByRole("button", { name: "Preview payment modal" })).toHaveCount(0);
   await page.getByRole("textbox").fill("😀".repeat(501));
   await expect(page.locator("#event-hint")).toHaveText("501 / 500 characters");
@@ -33,12 +33,12 @@ test("third result precedes paid placeholder; sharing/history remain free after 
   await page.getByRole("textbox").fill("My next event draft");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".limit-dialog")).toBeVisible(); expect(calls).toBe(1);
-  await page.getByRole("button", { name: "Back to play", exact: true }).click();
+  await page.getByRole("button", { name: "Keep exploring", exact: true }).click();
   await expect(page.getByRole("textbox")).toHaveValue("My next event draft");
   await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
   await expect(page.locator(".share-dialog .share-preview")).toBeVisible();
   await page.getByRole("button", { name: "Close sharing" }).click();
-  await page.reload(); await expect(page.locator(".run-allowance")).toContainText("0 of 3");
+  await page.reload(); await expect(page.locator(".run-allowance")).toContainText("No runs left");
   await page.getByRole("button", { name: "History", exact: true }).click();
   await page.getByRole("button", { name: "Reopen: Everyone gets a garden.", exact: true }).click();
   await expectResultEvent(page, "Everyone gets a garden."); expect(calls).toBe(1);

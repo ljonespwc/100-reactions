@@ -17,8 +17,8 @@ test("grouping covers every person exactly once, preserving group order for ties
   assert.deepEqual(crowdSections(result, "people")[0].entries.map((e) => e.person.id), people.map((p) => p.id));
 });
 
-test("stored pins retain order, reject unknown IDs and duplicates, and stop at five", () => {
-  assert.deepEqual(parsePins(JSON.stringify({ version: 1, ids: ["p004", "bad", "p002", "p004", 17, "p005", "p001", "p006", "p007"] })), ["p004", "p002", "p005", "p001", "p006"]);
+test("stored pins retain order, reject unknown IDs and duplicates, and stop at ten", () => {
+  assert.deepEqual(parsePins(JSON.stringify({ version: 1, ids: ["p004", "bad", "p002", "p004", 17, "p005", "p001", "p006", "p007", "p008", "p009", "p010", "p011", "p012"] })), ["p004", "p002", "p005", "p001", "p006", "p007", "p008", "p009", "p010", "p011"]);
   assert.deepEqual(parsePins(null), []);
   assert.throws(() => parsePins('{"version":2,"ids":[]}'));
 });

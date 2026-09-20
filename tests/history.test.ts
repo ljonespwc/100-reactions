@@ -1,3 +1,4 @@
+import { crowdIdentity } from "../src/lib/crowd-catalog";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { people } from "../src/lib/crowd";
@@ -12,7 +13,7 @@ const second = crowd("second", "2026-09-18T21:00:00.000Z");
 test("history round-trips full crowds, keeps repeated events, and deduplicates run IDs", () => {
   const entries = mergeHistory([first], [second, first]);
   assert.deepEqual(entries, [second, first]);
-  assert.deepEqual(parseHistory(JSON.stringify({ version: 1, entries })), entries);
+  assert.deepEqual(parseHistory(JSON.stringify({ version: 1, entries })), entries.map(entry => ({ ...entry, ...crowdIdentity() })));
   assert.deepEqual(parseHistory(null), []);
 });
 
@@ -32,7 +33,7 @@ test("saving merges existing runs and preserves stored data on corruption or quo
     getItem(key: string) { assert.equal(key, HISTORY_KEY); return raw; },
     setItem(key: string, value: string) { assert.equal(key, HISTORY_KEY); raw = value; },
   };
-  assert.deepEqual(persistHistory(storage, [second]), [second, first]);
+  assert.deepEqual(persistHistory(storage, [second]), [second, { ...first, ...crowdIdentity() }]);
   const saved = raw;
   assert.throws(() => persistHistory({ ...storage, setItem() { throw new Error("QuotaExceededError"); } }, [first]));
   assert.equal(raw, saved);

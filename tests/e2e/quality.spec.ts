@@ -36,20 +36,21 @@ test("late allowance replies cannot overwrite generation or purchase updates", a
     await route.fulfill({ json: { allowance: allowance() } });
   });
   await page.goto("/");
-  await expect(page.locator(".run-allowance")).toContainText("3 of 3 free runs left");
+  await expect(page.locator(".run-allowance")).toContainText("3 free runs left");
   slow = true;
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await expect.poll(() => started).toBe(true);
   await page.getByRole("textbox", { name: "What happened?" }).fill("Everybody gets a day off");
   await page.getByRole("button", { name: "Show their reactions" }).click();
-  await expect(page.locator(".run-allowance")).toContainText("2 of 3 free runs left");
+  await expect(page.locator(".run-allowance")).toContainText("2 free runs left");
   const delayedReply = page.waitForResponse(response => response.url().endsWith("/api/allowance"));
   release();
   await delayedReply;
-  await expect(page.locator(".run-allowance")).toContainText("2 of 3 free runs left");
+  await expect(page.locator(".run-allowance")).toContainText("2 free runs left");
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: allowance(0, 100) } }));
   await page.evaluate(() => window.dispatchEvent(new Event("reactions-account-change")));
-  await expect(page.locator(".run-allowance")).toContainText("100 paid runs left");
+  await expect(page.locator(".run-allowance")).toHaveText("100 runs left");
+  await expect(page.getByRole("button", { name: "More runs", exact: true })).toHaveCount(0);
 });
 
 test("About defers Play work, then preserves the draft and suspends hidden allowance refresh", async ({ page }) => {
@@ -61,7 +62,7 @@ test("About defers Play work, then preserves the draft and suspends hidden allow
   expect(reads).toBe(0);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Play", exact: true }).click();
   await page.getByRole("textbox", { name: "What happened?" }).fill("My unfinished event");
-  await expect(page.locator(".run-allowance")).toContainText("3 of 3");
+  await expect(page.locator(".run-allowance")).toContainText("3 free runs left");
   await page.getByRole("link", { name: "About", exact: true }).click();
   await expect(page.locator(".composer")).toBeHidden();
   const before = reads;

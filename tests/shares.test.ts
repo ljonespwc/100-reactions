@@ -1,3 +1,4 @@
+import { crowdIdentity } from "../src/lib/crowd-catalog";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtemp, rm, readdir } from "node:fs/promises";
@@ -32,7 +33,7 @@ test("shared snapshots are idempotent, owner-scoped and readable without private
   const ids = await Promise.all(Array.from({length:5},()=>saveSharedCrowd(result,"anonymous-a","saved-preview",dir)));
   assert.equal(new Set(ids).size,1); assert.equal((await readdir(dir)).length,1);
   const saved = await readSharedCrowd(ids[0],dir);
-  assert.deepEqual(saved,{...result,requestId:ids[0]});
+  assert.deepEqual(saved,{...result,...crowdIdentity(),requestId:ids[0]});
   await saveSharedCrowd(result,"anonymous-a","replacement",dir);
   assert.equal(await readSharedPreview(ids[0],dir),"saved-preview");
   assert.equal(await readSharedCrowd("../secret",dir),null);

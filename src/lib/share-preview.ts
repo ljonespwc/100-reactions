@@ -5,7 +5,7 @@ export const PREVIEW_WIDTH = 1200;
 export const PREVIEW_HEIGHT = 630;
 export const SHARE_ID = /^[a-f0-9]{32}$/;
 export function parseShareResult(value: unknown): CrowdResult {
-  if (!isRecord(value) || Object.keys(value).some(key => !["requestId", "event", "reactions"].includes(key))) throw new Error("Choose one completed crowd to share.");
+  if (!isRecord(value) || Object.keys(value).some(key => !["requestId", "event", "reactions", "crowdId", "crowdVersion"].includes(key))) throw new Error("Choose one completed crowd to share.");
   const { requestId, event } = parseSavedEvent(value);
   return parseCrowdResult(value, requestId, event);
 }

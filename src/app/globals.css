@@ -70,13 +70,17 @@ h2 { font-size: 24px; letter-spacing: -.8px; font-weight: 500; margin: 0; }
 .status { font-size: 14px; line-height: 1.5; color: var(--muted); margin: 14px 0 24px; }
 .crowd-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 9px; }
 .person { min-height: 108px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; padding: 14px 6px; background: var(--crowd-tile); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; text-align: center; }
-.person:hover, .person:focus-visible { background: var(--crowd-tile); border-color: #b6baa9; z-index: 2; }
+.person:focus-visible { background: var(--crowd-tile); border-color: #b6baa9; z-index: 2; }
 .emoji { display: block; font-size: 35px; line-height: 1.15; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .person h3 { font-size: 10px; font-weight: 500; line-height: 1.3; margin: 0; min-height: 26px; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
 .person-context { display: none; position: absolute; bottom: calc(100% + 9px); left: 0; width: 235px; padding: 15px; background: var(--ink); color: white; box-shadow: 0 8px 24px #2223; border-radius: 10px; font-size: 14px; line-height: 1.5; text-align: left; z-index: 5; pointer-events: none; }
 .person:nth-child(10n) .person-context, .person:nth-child(10n - 1) .person-context { left: auto; right: 0; }
 .person-context p { margin: 7px 0 0; color: #d2d8c9; }
-.person:hover .person-context, .person:focus-visible .person-context { display: block; }
+.person:focus-visible .person-context { display: block; }
+@media (hover: hover) and (pointer: fine) {
+  .person:hover { background: var(--crowd-tile); border-color: #b6baa9; z-index: 2; }
+  .person:hover .person-context { display: block; }
+}
 .is-pending .emoji { opacity: .55; }
 .emoji { position: relative; --reveal-delay: var(--delay-10); }
 .emoji-current { display: block; }
@@ -169,6 +173,7 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .share-dialog .eyebrow { font-size: 12px; letter-spacing: 1.8px; color: var(--muted); }
 .share-dialog .share-status { margin: 16px 0; color: var(--muted); font-size: 15px; }
 .share-preview { max-height: 55dvh; overflow-y: auto; padding: 20px; background: var(--lavender-soft); border: 1px solid var(--lavender-line); border-radius: 14px; }
+.share-event-label { margin: 0 0 8px; color: var(--ink); font-size: 12px; line-height: 1.5; font-weight: 700; letter-spacing: 1.2px; }
 .share-event { margin: 0 0 24px; color: var(--ink); font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
 .share-people { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px; }
 .share-person { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; background: white; border-radius: 8px; text-align: center; font-size: 10px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
@@ -538,3 +543,18 @@ dialog h2 { font-weight: 700; }
 .crowd-grid.is-inactive { filter: blur(3px); pointer-events: none; }
 .crowd-grid.is-inactive .person-context { display: none; }
 @media (prefers-reduced-motion: reduce) { .crowd-grid { transition: none; } }
+
+/* Crowd identity stays separate from scenario copy and selection controls. */
+.crowd-label { display: inline-block; width: fit-content; padding: 5px 9px; border: 1px solid #d6b74e; border-radius: 7px; background: #fff3bf; color: #665015; font-size: 11px; font-weight: 700; line-height: 1.5; letter-spacing: .7px; text-transform: uppercase; }
+.composer-crowd { margin: 24px 0 16px; text-align: center; }
+.crowd-picker { display: inline-flex; position: relative; color: #665015; }
+.crowd-picker select { appearance: none; min-height: 44px; padding: 10px 32px 10px 12px; cursor: pointer; font-family: inherit; }
+.crowd-picker select:hover { background: #ffedaa; }
+.crowd-picker select:focus-visible { outline: 2px solid #99791d; outline-offset: 3px; }
+.crowd-picker svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.entry-hero > .crowd-label, .gallery-card > .crowd-label { margin-bottom: 14px; }
+.scenario-clap-row .entry-hero > .crowd-label, .shared-page .entry-hero > .crowd-label { margin-bottom: 0; }
+.scenario-clap-row .entry-hero .entry-title, .shared-page .entry-hero h1 { margin-top: 12px; }
+.history-entry > .crowd-label { margin: 8px 0; }
+.share-preview-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; }
+.share-preview-heading .share-event-label { margin: 0; }
