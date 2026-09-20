@@ -4,7 +4,7 @@ import { requestJson } from "@/lib/client-request";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { reactionById, type CrowdResult } from "@/lib/crowd";
+import { people, reactionById, type CrowdResult } from "@/lib/crowd";
 import { parseGallery, rankGallery, type GalleryEntry, type LeaderboardRanking } from "@/lib/gallery";
 import type { ViewMode } from "@/lib/views";
 import CrowdExplorer from "./crowd-explorer";
@@ -14,7 +14,10 @@ import { scoreCrowd } from "@/lib/impact";
 import { useAccount } from "./account";
 
 function EmojiPreview({ entry }: { entry: GalleryEntry }) {
-  return <div className="gallery-mosaic" aria-hidden="true">{entry.result.reactions.filter((_, i) => i % 5 === 0).map((r) => <span key={r.personId}>{reactionById.get(r.reactionId)!.emoji}</span>)}</div>;
+  return <div className="gallery-mosaic" aria-hidden="true">{entry.result.reactions.filter((_, i) => i % 5 === 0).map((r) => <div className="gallery-preview-person" key={r.personId}>
+    <span className="gallery-preview-emoji">{reactionById.get(r.reactionId)!.emoji}</span>
+    <span className="gallery-preview-role">{people.find(person => person.id === r.personId)!.role}</span>
+  </div>)}</div>;
 }
 
 function CrowdPager({ index, count, ranked, bottom = false, onNavigate }: {
@@ -106,20 +109,18 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
     {(ranked || !selectedId) && <header className="collection-intro">
       <h1>{ranked ? "Leaderboard" : "Gallery"}</h1>
     </header>}
-    {!ranked && !selectedId && <nav className="collection-overview-actions viewer-destinations" aria-label="Collection destinations">
-      <Link href="/leaderboard">Explore the Leaderboard</Link>
-    </nav>}
     {status === "loading" && <div className="collection-empty" role="status"><span className="collection-spinner" aria-hidden="true">✳</span><p>Loading crowds…</p></div>}
     {status !== "loading" && status !== "ready" && <div className="collection-empty" role="alert"><h2>Couldn’t load crowds.</h2><p>{status}</p><button className="collection-cta" onClick={refresh}>Try again</button></div>}
     {status === "ready" && !entries.length && !selectedId && <div className="collection-empty"><span aria-hidden="true">🌱</span><h2>No crowds yet.</h2><Link href="/" className="collection-cta">Create a crowd <span aria-hidden="true">→</span></Link></div>}
     {status === "ready" && selectedId && !entry && <div className="collection-empty"><h2>This crowd has left the collection.</h2><Link className="collection-cta" href={collectionUrl}>Back to {ranked ? "Leaderboard" : "Gallery"}</Link></div>}
     {status === "ready" && !ranked && !selectedId && entries.length > 0 && <>
-      <div className="collection-caption"><span>{entries.length} crowds</span><span>Picked by Lance</span></div>
-      <div className="gallery-cards">{entries.map((item, i) => <Link className="gallery-card" href={`/gallery?entry=${encodeURIComponent(item.id)}`} scroll={false} key={item.id} onClick={() => { galleryScroll.current = window.scrollY; }} aria-label={`Open crowd: ${item.result.event}`}>
-        <div className="gallery-card-top"><span>NO. {String(i + 1).padStart(2, "0")}</span><span className="card-arrow" aria-hidden="true">→</span></div>
+      <div className="gallery-cards">{entries.map((item) => <Link className="gallery-card" href={`/gallery?entry=${encodeURIComponent(item.id)}`} scroll={false} key={item.id} onClick={() => { galleryScroll.current = window.scrollY; }} aria-label={`Open crowd: ${item.result.event}`}>
         <h2>{item.result.event}</h2><EmojiPreview entry={item} />
-        <p className="gallery-impact">Crowd Impact <strong>{scoreCrowd(item.result).score} / 100</strong></p>
-        <div className="gallery-card-bottom"><span>Open crowd</span><span><span aria-hidden="true">👏</span> {item.claps.toLocaleString()}</span></div>
+        <p className="gallery-more">+80 more</p>
+        <div className="gallery-card-bottom">
+          <p className="gallery-impact">Reaction score <strong>{scoreCrowd(item.result).score}/100</strong></p>
+          <span className="gallery-claps" aria-label={`${item.claps.toLocaleString()} claps`}><span aria-hidden="true">👏</span><strong>{item.claps.toLocaleString()}</strong></span>
+        </div>
       </Link>)}</div>
     </>}
     {status === "ready" && detail && <div className="collection-viewer" ref={viewer} tabIndex={-1}>
@@ -151,7 +152,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
         if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.5) navigate(dx < 0 ? 1 : -1);
       }}>
         {ranked ? <h2 className="entry-title">{entry.result.event}</h2> : <h1 className="entry-title">{entry.result.event}</h1>}
-        {!ranked && <div className="entry-meta"><span><span aria-hidden="true">👏</span> {entry.claps.toLocaleString()} claps</span><span><span aria-hidden="true">⚡</span> Crowd Impact {scoreCrowd(entry.result).score} / 100</span></div>}
+        {!ranked && <div className="entry-meta"><span><span aria-hidden="true">👏</span> {entry.claps.toLocaleString()} claps</span><span><span aria-hidden="true">⚡</span> Reaction score {scoreCrowd(entry.result).score}/100</span></div>}
       </div>
       {ranked && <ClapButton key={`claps-${entry.id}`} entry={entry} onSaved={onSaved} compact />}
       </div>

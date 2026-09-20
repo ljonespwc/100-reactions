@@ -646,3 +646,33 @@ The complete 100-case browser suite passed 98 cases initially; both old-history/
 ### Person-card hover recovery
 
 The persistent dark card was the person tooltip held open by :focus-within after dialog focus restoration. Tooltip/card emphasis now follow hover or :focus-visible on the inner button. Focus still returns to the opener for accessibility. A pointer-open/close regression verifies the original tooltip disappears when hovering another card, and Tab still reveals the keyboard-focused card. Both desktop/mobile cases pass. An overlapping test invocation initially removed shared Playwright trace artifacts; a standalone combined rerun passed all 24 features/collection cases (work/card-focus-e2e-final.log). Lint/types, 54 unit tests and build pass.
+
+### Gallery header cleanup
+
+Removed the overview destination button and caption row (count, curator note and divider), plus unused styles. Existing cards and entry controls are unchanged. Live local Gallery confirms heading directly precedes the four cards. Lint/types, 54 unit tests, 12 desktop/mobile collection cases, production build and diff check pass. Logs: work/gallery-header-cleanup-{check,e2e,build}.log. Local only.
+
+### Gallery card simplification and score terminology
+
+Removed card numbering, arrows, divider and Open crowd text. Each whole-card link shows 20 role-labelled preview emojis, +80 more, a compact score and an informational green clap-count circle. Live local desktop appearance reviewed; all 16 desktop/mobile Gallery/scoring cases, lint/types, 54 unit tests and build passed (work/gallery-card-redesign-{check,e2e,build}.log).
+
+Standardized visible score labels to singular Reaction score, including Gallery detail metadata, downloaded images and public preview images; scorecard headings retain uppercase. Image scores now also use compact 50/100 formatting. Source scan confirms no old Crowd Impact or Reactions Score labels remain in application code. Updated current spec/scoring documentation, leaving historical validation records intact. All four desktop/mobile scoring and export cases pass after terminology changes (work/reaction-score-language-e2e.log); diff check passes. Local only.
+
+### Simpler person modal
+
+Removed repeated event and numerical reaction intensity from the shared person dialog. Retained emoji, role, meaning, character profile, Previous/Next and existing Play Spotlight controls. Added a count of other people with the exact same reaction ID; no count appears before a result. Handles zero and singular counts naturally. Removed unused styling/import. Live local Leaderboard dialog reviewed. All 14 desktop/mobile feature cases pass, including counts excluding self, navigation updates, pre-result state, focus restoration and Spotlight. Lint/types, 54 unit tests, build and diff check pass. Logs: work/person-simple-{check,e2e,build}.log. Local only.
+
+### Person modal header placement
+
+Moved the existing h2 to the header beside the close button, preserving font family, size and weight. Emoji and meaning now follow without the intervening role label. Other content and controls unchanged; heading changes retain polite announcement. Live local dialog reviewed; six desktop/mobile person checks pass (work/person-header-e2e.log), diff check passes. Local only.
+
+Person-header follow-up: centered the name using equal 44px side columns around a flexible title, retaining the right close button and existing typography. Long names can wrap. Live local screenshot confirms alignment; diff check passes.
+
+Person-emoji spacing follow-up: reduced header/detail gap to 16px, emoji line-height to 1.15, and emoji/meaning margins to 8px. Emoji remains 80px; remaining content unchanged. Live local modal visually verified and diff check passes.
+
+### Reaction group ordering
+
+Shared crowdSections now orders nonempty groups by descending membership, with stable category order for ties. People order and ordering inside each group remain unchanged. Updated the original fixed-order test and added a 60/20/20 fixture to verify ordering, ties and empty-category omission. Lint/types, all 55 unit tests, two desktop/mobile grouping cases, production build and diff check pass. Logs: work/group-order-{check,e2e,build}.log. Local only.
+
+### Gallery/person release checkpoint — September 20, 2026
+
+Latest lint/types, 55 unit tests and production build pass. Combined feature/Gallery/scoring browser run passed 28 of 30; two stale Gallery assertions expected the removed event in person dialogs. Updated those to confirm the event is absent and the exact reaction meaning remains; all 12 Gallery cases passed on rerun. All affected cases now pass across desktop/mobile. Logs: work/gallery-person-release-e2e.log and work/gallery-person-release-gallery-rerun.log. No paid provider calls.

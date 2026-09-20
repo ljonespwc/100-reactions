@@ -1,10 +1,10 @@
-# Crowd Impact v1
+# Reaction score v1
 
 A deterministic game score for the existing fictional crowd. Every person contributes exactly one authored intensity, based on the selected reaction's canonical written meaning. Positive and negative emotions both count; they never cancel. This is not a measure of approval, agreement, realism, or importance.
 
 ## Calculation
 
-`Crowd Impact = round(sum of the 100 intensity values / 4)`
+`Reaction score = round(sum of the 100 intensity values / 4)`
 
 The range is 0–100. All neutral = 0; all mild = 25; all clear = 50; all strong = 75; all intense = 100. Exactly half a point rounds up. No curve, diversity bonus, clap multiplier, role weighting, or event-text analysis is applied.
 
@@ -22,7 +22,7 @@ The range is 0–100. All neutral = 0; all mild = 25; all clear = 50; all strong
 
 The sole weight source is `src/data/impact-weights.json`, separate from the cast and reaction palette. It does not enter Jev prompts or alter the Gallery/history catalog fingerprint. Every saved crowd is rescored on display using the currently bundled version. No migration, saved-result rewrite, allowance use, or Jev call is required. New renders of old crowds will reflect future weight revisions; downloaded images remain fixed and display the scoring version.
 
-Scores appear above completed grids, inside History entries, on Gallery cards, in person-card intensity labels, and in exported PNGs. No score is shown for the initial waiting crowd. While a new run is pending, the previous result and score stay together with a previous-crowd label. Unsubmitted drafts, grouping, pins, and claps never change the score. The Leaderboard defaults to **Most applauded** (claps) and also offers **Biggest reactions** (displayed Crowd Impact). Both show up to 20 curated Gallery entries. Scores and claps remain independent; ties use earlier publication, then stable entry ID. Switching views opens the new #1. No results are regenerated or rewritten.
+Scores appear above completed grids, inside History entries, on Gallery cards, in person-card intensity labels, and in exported PNGs. No score is shown for the initial waiting crowd. While a new run is pending, the previous result and score stay together with a previous-crowd label. Unsubmitted drafts, grouping, pins, and claps never change the score. The Leaderboard defaults to **Most applauded** (claps) and also offers **Biggest reactions** (displayed Reaction score). Both show up to 20 curated Gallery entries. Scores and claps remain independent; ties use earlier publication, then stable entry ID. Switching views opens the new #1. No results are regenerated or rewritten.
 
 For calibration, compare the breakdowns of saved events. Change the relevant weight in the JSON and bump its version; do not tune weights per event or invent more intense reactions. Run scoring tests and compare old/new results before adopting a new version. These are explicit editorial values, not a validated psychological scale. No in-app weight editor is included in this first version.
 

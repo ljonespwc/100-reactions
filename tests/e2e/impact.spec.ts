@@ -53,7 +53,7 @@ test("old history, Gallery, Leaderboard and exports agree without spending a run
   await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
   await expect(page.getByRole("link", { name: "Save preview image", exact: true })).toBeVisible();
   const drawn = await page.evaluate(() => (window as unknown as { drawn: string[] }).drawn);
-  expect(drawn).toContain("Crowd Impact 50 / 100");
+  expect(drawn).toContain("Reaction score 50/100");
   expect(drawn).toContain("10 featured people · A fictional crowd, not a poll");
   const download = page.waitForEvent("download"); await page.getByRole("link", { name: "Save preview image", exact: true }).click();
   await (await download).saveAs(`work/impact-share-${info.project.name}.png`);
@@ -61,7 +61,7 @@ test("old history, Gallery, Leaderboard and exports agree without spending a run
   expect(await page.evaluate(() => localStorage.getItem("100-reactions:history:v1"))).toBe(before);
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await nav.getByRole("link", { name: "Gallery", exact: true }).click();
-  await expect(page.locator(".gallery-impact")).toContainText("50 / 100");
+  await expect(page.locator(".gallery-impact")).toHaveText("Reaction score 50/100");
   await page.locator(".gallery-card").click();
   await checkReplay();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");

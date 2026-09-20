@@ -10,7 +10,7 @@ export async function renderShareImage(snapshot: ShareSnapshot) {
   const ctx = canvas.getContext("2d"); if (!ctx) throw new Error("Image rendering unavailable");
   ctx.fillStyle = "#f5f6ed"; ctx.fillRect(0, 0, 1200, 630);
   ctx.fillStyle = "#252923"; ctx.font = "bold 26px Arial"; ctx.fillText("100 reactions", 32, 49);
-  ctx.textAlign = "right"; ctx.font = "24px Arial"; ctx.fillText(`Crowd Impact ${details.score} / 100`, 1168, 49); ctx.textAlign = "left";
+  ctx.textAlign = "right"; ctx.font = "24px Arial"; ctx.fillText(`Reaction score ${details.score}/100`, 1168, 49); ctx.textAlign = "left";
   ctx.font = "bold 40px Arial";
   previewLines(snapshot.result.event, 49, 2).forEach((line, i) => ctx.fillText(line, 32, 110 + 48 * i));
   details.people.forEach(({ person, reaction }, index) => {

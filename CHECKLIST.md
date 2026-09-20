@@ -321,3 +321,18 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Leaderboard/About release checkpoint: combined suite has 100 desktop/mobile cases; 98 passed initially, and the two stale scenario-metadata assertions pass after updating to the compact clap total (all four scoring cases rerun). Latest lint/types, 54 unit tests and build pass. Commit/push/production rollout authorized.
 
 - [x] Leaderboard/About implementation 7f70b3c verified Ready on Vercel and live. Follow-up fixes the retained mouse-focus card tooltip globally while preserving keyboard focus; 24 relevant browser checks, unit/type/lint checks and build pass. Included in the authorized release checkpoint.
+
+- [x] Gallery overview removes Explore the Leaderboard, the divider, crowd count and Picked by Lance notes. Heading now leads directly into unchanged cards. Local browser verified; checks, 12 browser cases and build pass. Local only.
+
+- [x] Gallery cards remove numbering, arrows, divider and Open crowd; show 20 role-labelled emojis, +80 more, compact score and a green clap-count circle. Whole card remains clickable. Local desktop/mobile checks and build pass.
+- [x] Standardized the metric as Reaction score across Gallery, History, scorecards and both image export paths, retaining uppercase scorecard headings and compact score formatting. Local only.
+
+- [x] Simplified shared person modal: retained emoji, role, meaning, profile and navigation; removed repeated event/intensity and added exact matching-reaction count excluding the selected person. Live local review, 14 browser cases, check and build pass. Local only.
+
+- [x] Person name moved to the close-button header row with existing typography; emoji followed directly by its meaning. Local visual review and six desktop/mobile person checks pass.
+
+- [x] Person modal heading centered across the modal using balanced side columns, with the close button on the right and wrapping room for long labels. Existing font retained; local visual review and diff check pass.
+
+- [x] Tightened space above/below the person-modal emoji without changing its size; live local visual review and diff check pass.
+
+- [x] Group reactions now sorts categories by descending person count, retaining category order for ties and roster order within groups. 55 unit tests, desktop/mobile grouping checks and build pass. Local only.

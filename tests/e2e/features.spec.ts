@@ -17,6 +17,7 @@ test("person cards navigate, wrap, swipe and return focus; Spotlight persists wi
   await expect(card.getByRole("heading", { name: "Mom", exact: true })).toBeVisible();
   await expect(card).toContainText(people[0].profile);
   await expect(card).toContainText("Awaiting an event");
+  await expect(card.locator(".person-reaction-count")).toHaveCount(0);
   await card.getByRole("button", { name: "Previous", exact: true }).click();
   await expect(card).toContainText("100 of 100");
   await page.keyboard.press("ArrowRight");
@@ -189,4 +190,22 @@ test("closing a person with the pointer does not leave its hover tooltip pinned"
   await page.keyboard.press("Tab");
   await expect(dad).toBeFocused();
   await expect(page.locator('.person[data-person-id="p002"] .person-context')).toBeVisible();
+});
+
+
+test("person detail counts exact matching reactions without repeating the event or intensity", async ({ page }) => {
+  const event = "A saved scenario for the simplified person modal.";
+  await page.route("**/api/gallery", route => route.fulfill({ json: { entries: [{ id: "person-counts", publishedAt: "2026-09-18T12:00:00Z", claps: 0, yourClaps: 0, result: { requestId: "person-counts", event, reactions: people.map((p, i) => ({ personId: p.id, reactionId: i === 0 ? "neutral" : i < 3 ? "happy" : "fired_up" })) } }] } }));
+  await page.goto("/leaderboard");
+  await page.getByRole("button", { name: "Meet Mom", exact: true }).click();
+  const modal = page.locator(".person-dialog[open]");
+  await expect(modal).not.toContainText(event);
+  await expect(modal).not.toContainText("Reaction intensity");
+  await expect(modal.locator(".person-reaction-count")).toHaveText("No one else reacted this way.");
+  await modal.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(modal.locator(".person-reaction-count")).toHaveText("1 other person reacted this way.");
+  await modal.getByRole("button", { name: "Next", exact: true }).click();
+  await modal.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(modal.locator(".person-reaction-count")).toHaveText("96 others reacted this way.");
+  await expect(modal).toContainText(people[3].profile);
 });

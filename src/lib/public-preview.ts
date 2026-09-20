@@ -23,7 +23,7 @@ export async function renderPublicPreview(result: CrowdResult) {
   }));
   const response = new ImageResponse(h("div", { style: { position: "relative", width: 1200, height: 630, display: "flex", background: "#f5f6ed", color: "#252923" } },
     text("100 reactions",32,24,26,300,"left",true),
-    text(`Crowd Impact ${details.score} / 100`,700,25,24,468,"right"),
+    text(`Reaction score ${details.score}/100`,700,25,24,468,"right"),
     ...previewLines(result.event,49,2).map((line,i)=>text(line,32,72+i*48,40,1136,"left",true)),
     ...cards,
     text("10 featured people · A fictional crowd, not a poll",32,561,22,650),

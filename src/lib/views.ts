@@ -15,6 +15,6 @@ export function crowdSections(result: CrowdResult | null, mode: ViewMode) {
   const choices = new Map(result?.reactions.map((r) => [r.personId, r.reactionId]));
   const entries = people.map((person) => ({ person, reaction: reactionById.get(choices.get(person.id) ?? "neutral")! }));
   return mode === "groups" && result
-    ? GROUPS.map((name) => ({ name, entries: entries.filter((entry) => entry.reaction.group === name) })).filter((s) => s.entries.length)
+    ? GROUPS.map((name) => ({ name, entries: entries.filter((entry) => entry.reaction.group === name) })).filter((s) => s.entries.length).sort((a, b) => b.entries.length - a.entries.length)
     : [{ name: "", entries }];
 }

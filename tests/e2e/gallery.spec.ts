@@ -53,7 +53,8 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   const labels = await page.locator(".saved-crowd .person").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("aria-label")));
   expect(labels).toEqual(people.map((p, i) => `${p.role}: ${palette[i].meaning}`));
   await page.locator(".saved-crowd").getByRole("button", { name: "Meet Mom", exact: true }).click();
-  await expect(page.locator(".saved-crowd .person-dialog")).toContainText(fixtures()[0].result.event);
+  await expect(page.locator(".saved-crowd .person-dialog")).not.toContainText(fixtures()[0].result.event);
+  await expect(page.locator(".saved-crowd .person-dialog .person-meaning")).toHaveText(palette[0].meaning);
   await page.getByRole("button", { name: "Close person" }).click();
   await page.getByRole("button", { name: "Next crowd", exact: true }).first().click();
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(fixtures()[1].result.event);

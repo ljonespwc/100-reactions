@@ -4,7 +4,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { people, reactionById, type CrowdResult, type Person } from "@/lib/crowd";
 import { crowdSections, parsePins, PINS_KEY, type ViewMode } from "@/lib/views";
 import CrowdImpact from "./crowd-impact";
-import { reactionIntensity } from "@/lib/impact";
 
 type Props = { result: CrowdResult | null; previousResult: CrowdResult | null; pending: boolean; replayVersion?: number; onRevealStart?: (requestId: string) => void; mode: ViewMode; onMode: (mode: ViewMode) => void; historyButton: ReactNode; toolbarAction?: ReactNode; children: ReactNode; showSpotlight?: boolean; impactPosition?: "above" | "below"; idPrefix?: string };
 
@@ -29,6 +28,7 @@ export default function CrowdExplorer({ result, previousResult, pending, replayV
   const previous = new Map(previousResult?.reactions.map((r) => [r.personId, r.reactionId]));
   const person = people[personIndex];
   const reaction = reactionById.get(selected.get(person.id) ?? "neutral")!;
+  const othersWithReaction = result?.reactions.filter(r => r.personId !== person.id && r.reactionId === reaction.id).length ?? 0;
 
   useEffect(() => {
     if (!resultId || !grid.current) return;
@@ -151,10 +151,10 @@ export default function CrowdExplorer({ result, previousResult, pending, replayV
       const dx = event.changedTouches[0].clientX - start.x, dy = event.changedTouches[0].clientY - start.y;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) navigate(dx < 0 ? 1 : -1);
     }}>
-      <div className="history-heading"><button className="history-close" type="button" aria-label="Close person" onClick={() => dialog.current?.close()}>×</button></div>
-      <p className="person-event">{result ? `“${result.event}”` : "Awaiting your first event"}</p>
-      <div className="person-detail" aria-live="polite"><span className="detail-emoji" aria-hidden="true">{reaction.emoji}</span><h2 id={`${idPrefix}-person-title`}>{person.role}</h2><p className="person-meaning">{result ? reaction.meaning : "Awaiting an event"}</p><p className="person-profile">{person.profile}</p></div>
-      {result && <p className="person-impact">Reaction intensity: {reactionIntensity(reaction.id)} / 4</p>}
+      <div className="history-heading person-heading"><h2 id={`${idPrefix}-person-title`} aria-live="polite">{person.role}</h2><button className="history-close" type="button" aria-label="Close person" onClick={() => dialog.current?.close()}>×</button></div>
+      <div className="person-detail" aria-live="polite"><span className="detail-emoji" aria-hidden="true">{reaction.emoji}</span><p className="person-meaning">{result ? reaction.meaning : "Awaiting an event"}</p><p className="person-profile">{person.profile}</p>
+        {result && <p className="person-reaction-count">{othersWithReaction === 0 ? "No one else reacted this way." : `${othersWithReaction} ${othersWithReaction === 1 ? "other person" : "others"} reacted this way.`}</p>}
+      </div>
       {showSpotlight && <button className="pin-button" type="button" aria-pressed={pins.includes(person.id)} onClick={() => togglePin(person.id)}>{pins.includes(person.id) ? "Unpin from Spotlight" : "Pin to Spotlight"}</button>}
       {showSpotlight && pinNotice && <p className="pin-notice" role="status">{pinNotice}</p>}
       <div className="person-nav"><button type="button" onClick={() => navigate(-1)}>Previous</button><span>{personIndex + 1} of 100</span><button type="button" onClick={() => navigate(1)}>Next</button></div>
