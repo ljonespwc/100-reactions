@@ -1,3 +1,4 @@
+import { expectResultEvent } from "./helpers/result";
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
 import { HISTORY_KEY } from "../../src/lib/history";
@@ -38,7 +39,7 @@ test("saved runs survive reload and restore exact crowds without another API cal
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await dialog.locator(".history-entry").last().click();
   await expect(dialog).not.toBeVisible();
-  await expect(page.locator(".event-result")).toContainText(event);
+  await expectResultEvent(page, event);
   await expect(page.getByRole("textbox")).toHaveValue(event);
   await expect(page.getByRole("status")).toContainText("Saved reactions restored.");
   await expect(page.locator(".emoji-current").filter({ hasText: "🥳" })).toHaveCount(50);
@@ -102,5 +103,5 @@ test("history replay waits for the initial account check", async ({ page }) => {
   await expect(reopen).toBeEnabled();
   await reopen.click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
-  await expect(page.locator(".event-result")).toContainText(saved.event);
+  await expectResultEvent(page, saved.event);
 });

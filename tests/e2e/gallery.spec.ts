@@ -1,3 +1,4 @@
+import { expectResultEvent } from "./helpers/result";
 import { expect, test, type Page } from "@playwright/test";
 import people from "../../src/data/people.json";
 import palette from "../../src/data/reactions.json";
@@ -42,7 +43,7 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   await page.route("**/api/react", (route) => { jevCalls++; return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map((p) => ({ personId: p.id, reactionId: "happy" })) } }); });
   await page.goto("/");
   await page.getByRole("textbox").fill("My original event"); await page.getByRole("button", { name: "Show their reactions" }).click();
-  await expect(page.locator(".event-result")).toContainText("My original event");
+  await expectResultEvent(page, "My original event");
   await page.getByRole("textbox").fill("My unfinished next event");
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Gallery", exact: true }).click();
   await expect(page.locator(".gallery-card")).toHaveCount(3);
@@ -89,7 +90,7 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   await page.screenshot({ path: `work/leaderboard-${testInfo.project.name}.png`, fullPage: true });
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Play", exact: true }).click();
   await expect(page.getByRole("textbox")).toHaveValue("My unfinished next event");
-  await expect(page.locator(".event-result")).toContainText("My original event"); expect(jevCalls).toBe(1);
+  await expectResultEvent(page, "My original event"); expect(jevCalls).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

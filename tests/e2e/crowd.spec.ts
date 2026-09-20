@@ -1,3 +1,4 @@
+import { expectResultEvent } from "./helpers/result";
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
 
@@ -81,7 +82,8 @@ test("100 neutral people, explicit submission, and one complete reveal", async (
   await expect(page.locator(".person")).toHaveCount(100);
   await expect(page.getByRole("article", { name: /Awaiting an event/ })).toHaveCount(100);
   await expect(page.getByRole("button", { name: "Show their reactions" })).toBeDisabled();
-  await page.getByRole("button", { name: "A three-day weekend" }).click();
+  await page.getByRole("button", { name: "Need some inspiration?" }).click();
+  await page.getByRole("button", { name: "Add to text box" }).click();
   expect(calls).toBe(0);
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.getByRole("status")).toContainText("100 reactions ready");
@@ -108,11 +110,11 @@ test("failed event keeps previous crowd and retries the failed text rather than 
   await page.getByRole("textbox").fill("Second event");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.getByRole("region", { name: "100 people" }).getByRole("alert")).toBeVisible();
-  await expect(page.locator(".event-result")).toContainText("First event");
+  await expectResultEvent(page, "First event");
   await expect(page.locator(".person .emoji").filter({ hasText: "🥳" })).toHaveCount(100);
   await page.getByRole("textbox").fill("Third draft");
   await page.getByRole("button", { name: "Try this event again" }).click();
-  await expect(page.locator(".event-result")).toContainText("Second event");
+  await expectResultEvent(page, "Second event");
   expect(submitted).toEqual(["First event", "Second event", "Second event"]);
   await expect(page.getByRole("textbox")).toHaveValue("Third draft");
 });

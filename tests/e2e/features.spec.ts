@@ -1,3 +1,4 @@
+import { expectResultEvent } from "./helpers/result";
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
 import palette from "../../src/data/reactions.json";
@@ -81,7 +82,7 @@ test("grouping preserves 100 people, canonical card navigation and mode across r
   expect(calls).toBe(1);
   await page.getByRole("textbox").fill("A second event");
   await page.getByRole("button", { name: "Show their reactions" }).click();
-  await expect(page.locator(".event-result")).toContainText("A second event");
+  await expectResultEvent(page, "A second event");
   await expect(page.locator(".emoji-current").first()).toHaveCSS("animation-name", "ripple-in");
   await expect(page.getByRole("button", { name: "Group reactions", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -144,7 +145,7 @@ test("failed link creation retries and native-share cancellation preserves the p
   await expect(page.getByRole("textbox", { name: "Share link", exact: true })).toHaveValue("http://127.0.0.1:3100/s/11111111111111111111111111111111");
   expect(attempts).toBe(2);
   await page.getByRole("button", { name: "Close sharing" }).click();
-  await expect(page.locator(".event-result")).toContainText("Export this crowd");
+  await expectResultEvent(page, "Export this crowd");
 });
 
 test("Spotlight still works when browser storage is blocked", async ({ page }) => {

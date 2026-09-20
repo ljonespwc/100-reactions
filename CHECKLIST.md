@@ -340,3 +340,23 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Simplified sharing modal to the complete scenario, ten labelled reactions, a one-line visibility notice, Copy link and native Share. Removed download and redundant preview notes; selectable link appears only on clipboard failure. Local check/build and affected desktop/mobile flows pass.
 
 - [x] Sharing modal now previews all 100 exact saved reactions with role labels and full scenario text in a compact scrollable grid; public social previews remain ten reactions. Desktop/mobile checks and build pass. Local only.
+
+- [x] Homepage score moved below grid; hero subheading, local developer row/payment-preview button, extra Leaderboard shortcut and duplicate event card removed. History and Share join view toggles in one desktop toolbar, wrapping on mobile. Live visual alignment, affected browser flows, check and build pass. Local only.
+
+- [x] Replaced the three homepage examples with a vertical reel of 16 playful ideas. Arrows, keyboard and vertical swipes browse without changing the draft; Try this idea fills and focuses the textbox. Desktop/mobile visual checks, 12 browser cases, lint/types, 55 unit tests and build pass. Local only.
+
+- [x] Homepage composer and inspiration sit side by side on wide screens. Reel displays complete scenarios; Need some inspiration? and Add to text box clarify its purpose. All 16 choices verified on desktop/mobile with no generation calls. Local only.
+
+- [x] Full-width, fixed-height composer with an attached inspiration tab. Tray overlays the grid without moving it and closes on selection, tab toggle or Escape; sample draft preserved. Local only.
+
+- [x] Inspiration tab centered and attached to the drawer’s bottom edge; panel unfolds above it with no gap. Composer bottom corners transition to square while open and restore on close. Desktop/mobile checks and build pass. Local only.
+
+- [x] Open inspiration drawer softly blurs the homepage grid and disables grid hover, pointer and keyboard interactions; closing restores them. Local only.
+
+- [x] Inspiration Add to text box button centered beneath the ideas after local visual comparison. Local screenshot and diff check verified.
+
+- [x] Removed faded next-scenario preview from inspiration, keeping one complete scenario, vertical motion, arrows and centered action. Desktop/mobile reel checks pass. Local only.
+
+- [x] Slowed idea reel transition to 450ms and moved the centered action 10px closer. Removed excess mobile minimum height; scenarios wrap naturally. Desktop/mobile reel checks pass. Local only.
+
+- [x] Homepage release checkpoint: reviewed accumulated layout/inspiration changes; lint/types, 55 unit tests, all 106 desktop/mobile browser tests and production build pass. Commit, push and deployment authorized.

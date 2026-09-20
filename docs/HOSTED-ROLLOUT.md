@@ -193,3 +193,7 @@ Authorized release includes simplified Gallery cards with 20 labelled previews, 
 ## September 20 sharing-modal checkpoint
 
 Authorized release simplifies sharing to full scenario text, all 100 labelled saved reactions in a responsive scrollable preview, a short link-visibility notice, Copy link and native Share. Removes image download and unused client canvas renderer; public social preview images retain ten reactions. Clipboard failure preserves a selectable link. Latest lint/types, 55 unit tests, 24 affected desktop/mobile browser checks and production build pass; Gallery and allowance sharing checks also passed during the preceding simplification pass. Push to main triggers production deployment; confirm the matching deployment and hosted modal before reporting completion.
+
+## September 20 homepage and inspiration drawer checkpoint
+
+Lance authorized commit, push and production deployment of the reviewed homepage. Full-width fixed-height composer, attached centered inspiration drawer with 16 complete scenarios, 450ms reel motion, centered Add to text box, and a blurred/inert grid while open. History/share moved into the view toolbar and scoring below the grid; redundant homepage notes and completed-event card removed. No provider, environment, schema, pricing or scoring-algorithm changes. All 106 desktop/mobile browser cases, 55 unit tests, lint/types and production build pass. Push to main triggers Vercel production deployment; verify matching commit readiness and actual hosted drawer before reporting completion.

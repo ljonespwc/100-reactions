@@ -1,3 +1,4 @@
+import { expectResultEvent } from "./helpers/result";
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
 
@@ -103,6 +104,6 @@ test("account history loads older pages, preserves loaded records on failure, an
   await expect(history.locator(".history-entry")).toHaveCount(100);
   await expect(history.getByRole("button", { name: "Load older" })).toHaveCount(0);
   await history.getByRole("button", { name: "Reopen: Saved event 99", exact: true }).click();
-  await expect(page.locator(".event-result")).toContainText("Saved event 99");
+  await expectResultEvent(page, "Saved event 99");
   expect(generated).toBe(0);
 });

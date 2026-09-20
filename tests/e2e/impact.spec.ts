@@ -1,3 +1,4 @@
+import { expectResultEvent } from "./helpers/result";
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
 
@@ -89,5 +90,5 @@ test("score follows the completed result through draft edits, pending runs, and 
   await page.getByRole("textbox").fill("Failed event"); await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".error[role=alert]")).toContainText("A test failure");
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "100 out of 100");
-  await expect(page.locator(".event-result")).toContainText("Second event");
+  await expectResultEvent(page, "Second event");
 });

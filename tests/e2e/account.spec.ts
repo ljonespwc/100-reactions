@@ -1,3 +1,4 @@
+import { expectResultEvent } from "./helpers/result";
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
 
@@ -11,7 +12,7 @@ test("server-owned account results never enter anonymous browser history", async
   await page.goto("/");
   await page.getByRole("textbox", { name: "What happened?" }).fill("A private request finished during an identity transition");
   await page.getByRole("button", { name: "Show their reactions" }).click();
-  await expect(page.locator(".event-result")).toContainText("private request");
+  await expectResultEvent(page, "A private request finished during an identity transition");
   expect(await page.evaluate(() => localStorage.getItem("100-reactions:history:v1"))).toBeNull();
 });
 
@@ -79,12 +80,12 @@ test("email-code modal preserves the draft; explicit history import, private rep
   await expect(page.locator(".history-dialog").getByRole("alert")).toHaveText("History imported.");
   await page.screenshot({ path: `work/history-import-${info.project.name}.png` });
   await page.getByRole("button", { name: "Reopen: My private account crowd" }).click();
-  await expect(page.locator(".event-result")).toContainText(privateCrowd.event);
+  await expectResultEvent(page, privateCrowd.event);
   await expect(page.getByRole("button", { name: "Share this reaction" })).toBeEnabled();
   await page.getByRole("button", { name: "Account", exact: true }).click();
   await page.screenshot({ path: `work/account-signed-in-${info.project.name}.png` });
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(page.locator(".event-result")).toHaveCount(0);
+  await expect(page.locator(".crowd-toolbar-end .share-trigger")).toHaveCount(0);
   await page.getByRole("button", { name: "History", exact: true }).click();
   await expect(page.getByRole("button", { name: "Reopen: My local crowd" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Reopen: My private account crowd" })).toHaveCount(0);

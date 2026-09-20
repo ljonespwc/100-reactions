@@ -1,9 +1,9 @@
 "use client";
 import { requestJson } from "@/lib/client-request";
 import LocalCheckout from "./local-checkout";
+import IdeaReel from "./idea-reel";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { MAX_EVENT_LENGTH, isRecord, parseCrowdResult, reactionById, type CrowdResult } from "@/lib/crowd";
 import { HISTORY_KEY, mergeHistory, parseHistory, persistHistory, type SavedCrowd } from "@/lib/history";
 
@@ -14,15 +14,10 @@ import { readAllowance, type Allowance } from "@/lib/run-policy";
 import { scoreCrowd } from "@/lib/impact";
 import { useAccount } from "./account";
 
-const examples = [
-  { label: "A three-day weekend", event: "Starting tomorrow, everyone gets a three-day weekend." },
-  { label: "No more sleep", event: "Scientists announce that nobody needs to sleep anymore." },
-  { label: "Animals can talk", event: "Animals can now talk, but only for five minutes a day." },
-];
-
 export default function Crowd({ active = true }: { active?: boolean }) {
   const account = useAccount();
   const [draft, setDraft] = useState("");
+  const [inspirationOpen, setInspirationOpen] = useState(false);
   const [result, setResult] = useState<CrowdResult | null>(null);
   const [previousResult, setPreviousResult] = useState<CrowdResult | null>(null);
   const [pending, setPending] = useState<string | null>(null);
@@ -265,31 +260,33 @@ export default function Crowd({ active = true }: { active?: boolean }) {
       </dialog>
       <section className="intro" aria-labelledby="page-title">
         <h1 id="page-title">What just <span>happened?</span></h1>
-        <p className="lede">Enter an event. See how 100 people react.</p>
-        <form onSubmit={(e) => { e.preventDefault(); void submit(draft); }} className="composer">
-          <label className="sr-only" htmlFor="event">What happened?</label>
-          <textarea id="event" ref={textArea} value={draft} rows={2}
-            placeholder="Create an event that’ll get this crowd reacting."
-            aria-describedby="event-hint" aria-invalid={count > MAX_EVENT_LENGTH}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void submit(draft); } }} />
-          <div className="composer-bottom"><span id="event-hint" className={count > MAX_EVENT_LENGTH ? "limit-error" : "hint"}>{count.toLocaleString()} / 500 characters</span>
-            <button className="submit" type="submit" disabled={!account.ready || !!pending || count === 0 || count > MAX_EVENT_LENGTH}>{pending ? "Reacting…" : "Show their reactions"}</button>
+        <div className="event-entry-layout">
+          <div className="event-compose-column">
+            <form onSubmit={(e) => { e.preventDefault(); void submit(draft); }} className="composer">
+              <label className="sr-only" htmlFor="event">What happened?</label>
+              <textarea id="event" ref={textArea} value={draft} rows={2}
+                placeholder="Create an event that’ll get this crowd reacting."
+                aria-describedby="event-hint" aria-invalid={count > MAX_EVENT_LENGTH}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void submit(draft); } }} />
+              <div className="composer-bottom"><span id="event-hint" className={count > MAX_EVENT_LENGTH ? "limit-error" : "hint"}>{count.toLocaleString()} / 500 characters</span>
+                <button className="submit" type="submit" disabled={!account.ready || !!pending || count === 0 || count > MAX_EVENT_LENGTH}>{pending ? "Reacting…" : "Show their reactions"}</button>
+              </div>
+            </form>
+            <IdeaReel open={inspirationOpen} onOpenChange={setInspirationOpen} onChoose={event => { setDraft(event); textArea.current?.focus(); }} />
+            {!allowance?.localUnlimited && <div className="run-allowance">{allowanceError ? "Couldn’t check your remaining runs." : allowance ? <>
+              <span>{allowance.remaining} of 3 free runs left</span>
+              {!!allowance.paidRemaining && <span> · {allowance.paidRemaining} paid runs left</span>}
+              {allowance.reason === "paused" && <span> · New reactions are paused.</span>}
+              {allowance.reason === "daily_limit" && <span> · Today’s generation limit has been reached.</span>}
+              {!allowance.localUnlimited && allowance.remaining === 0 && <button type="button" onClick={() => limitDialog.current?.showModal()}>More runs</button>}
+            </> : "Checking free runs…"}</div>}
           </div>
-        </form>
-        <div className="run-allowance">{allowanceError ? "Couldn’t check your remaining runs." : allowance ? <>
-          <span>{allowance.localUnlimited ? "Local dev · unlimited runs" : `${allowance.remaining} of 3 free runs left`}</span>
-          {!!allowance.paidRemaining && <span> · {allowance.paidRemaining} paid runs left</span>}
-          {allowance.reason === "paused" && <span> · New reactions are paused.</span>}
-          {allowance.reason === "daily_limit" && <span> · Today’s generation limit has been reached.</span>}
-          {!allowance.localUnlimited && allowance.remaining === 0 && <button type="button" onClick={() => limitDialog.current?.showModal()}>More runs</button>}
-          {allowance.localUnlimited && <button type="button" onClick={() => limitDialog.current?.showModal()}>Preview payment modal</button>}
-        </> : "Checking free runs…"}</div>
-        <div className="examples"><span>Or try</span>{examples.map((example) => <button key={example.label} type="button" onClick={() => { setDraft(example.event); textArea.current?.focus(); }}>{example.label}<span aria-hidden="true"> +</span></button>)}</div>
+        </div>
       </section>
 
-      <CrowdExplorer result={result} previousResult={previousResult} pending={!!pending} replayVersion={replayVersion} onRevealStart={setRevealingResult} mode={mode} onMode={setMode}
-        historyButton={<div className="crowd-actions"><Link className="collection-shortcut" href="/leaderboard">Leaderboard <span aria-hidden="true">→</span></Link><button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button></div>}>
+      <CrowdExplorer gridInactive={inspirationOpen} impactPosition="below" result={result} previousResult={previousResult} pending={!!pending} replayVersion={replayVersion} onRevealStart={setRevealingResult} mode={mode} onMode={setMode}
+        historyButton={null} toolbarEnd={<><button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button>{result && <ShareReaction result={result} pending={!!pending} />}</>}>
         <div className={pending ? "status" : "status sr-only"} role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored." : result ? "100 reactions ready." : ""}</div>
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
         {pending && <p className="pending-event">Reacting to: “{pending}”</p>}
@@ -299,7 +296,6 @@ export default function Crowd({ active = true }: { active?: boolean }) {
             <button type="button" className="history-close" aria-label="Dismiss event notice" onClick={() => setFailure(null)}>×</button>
           </> : <><div><span>{failure.message}</span><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event, failure.requestId)}>{failure.requestId ? "Check this request again" : "Try this event again"}</button></>}
         </div>}
-        {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : restored ? "FROM HISTORY" : "REACTING TO"}</span><p>“{result.event}”</p><ShareReaction result={result} pending={!!pending} /></div>}
       </CrowdExplorer>
     </>
   );

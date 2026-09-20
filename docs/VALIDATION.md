@@ -686,3 +686,51 @@ Live local modal visually reviewed. React checklist review: bounded rendering, i
 ### Full-crowd sharing modal
 
 Reused crowdSections in people order to display all 100 saved reactions and canonical roles in the sharing modal. Widened the desktop modal and compacted tiles; ten/five/three-column breakpoints and a scrollable preview keep sharing actions accessible. Full event text remains untruncated. Public social image rendering still uses ten selected reactions. Live local screenshot reviewed. Tests confirm all 100 exact emoji/role pairs, final-card accessibility, action visibility and no horizontal overflow on desktop/mobile. Lint/types, 55 unit tests, 24 relevant browser cases, build and diff check pass (work/share-hundred-{check,e2e,build}.log). Local only.
+
+### Homepage layout simplification — September 20, 2026
+
+Moved homepage score below the grid using the existing placement prop. Removed hero subheading, local-unlimited explanatory row/payment-preview button, standalone Leaderboard shortcut and duplicate completed-event card. Reused ShareReaction alongside green History in a toolbar end slot; desktop controls share a centerline and narrow screens wrap. Hero now leads directly to the composer. Production allowance, account/payment flow, pending/failure messaging, examples and immutable sharing snapshot remain. Removed unused event-card/shortcut/lede CSS.
+
+Live local screenshot and DOM geometry confirm score below grid and all four visible toolbar controls aligned. Updated browser assertions to inspect the completed snapshot via the sharing modal (separate from a potentially edited draft), and exercise local sandbox checkout via the existing metered More runs offer. The full 104-case browser run passed 102 initially; two migrated account assertions used a partial event string where the new helper expects the complete event. Corrected the fixture expectation; all six account cases pass on rerun. Lint/types, 55 unit tests, production build and diff check pass. Logs: work/home-layout-{check,e2e,account-rerun,build}.log. No paid calls. Local only.
+
+### Homepage idea reel — September 20, 2026
+
+Added 16 static playful prompt/scenario pairs in a compact vertical reel. Arrow buttons, keyboard arrows and vertical swipes wrap through the list; explicit selection fills and focuses the composer. No timers, dependencies or provider calls added. Current and next prompts remain separate from the draft, with reduced-motion support and 44px arrow targets.
+
+Actual local desktop screenshot and mobile test screenshot reviewed. Tests exercise all 16 ideas, wrapping, draft preservation, selection/focus, keyboard/swipe navigation, touch-target size, text fit and horizontal overflow. Lint/types, all 55 unit tests, 12 desktop/mobile reel and generation cases, and production build pass. Logs: work/idea-reel-{check,e2e,build}.log. No paid calls. Local only.
+
+### Side-by-side composer and complete inspiration scenarios
+
+At 900px and above, the composer and smaller inspiration panel share a row aligned to the grid width; smaller screens stack. Removed separate teaser strings: each selected scenario appears in full and matches the text inserted by Add to text box. Heading is Need some inspiration? Only the next-item glimpse is clipped/faded. Existing arrows, keyboard, swipe, draft preservation and explicit generation remain.
+
+Local in-app desktop screenshot and mobile screenshot reviewed. All 16 scenarios fit and match inserted text; layout, touch targets, zero generation requests and existing submission flows verified. Lint/types, 55 unit tests, 12 desktop/mobile browser cases, production build and diff check pass. React review found no new effects, requests or dependencies. Logs: work/reel-layout-{check,e2e,build}.log. Local only.
+
+### Inspiration overlay tray
+
+Restored the full-width composer with a fixed 124px textarea and disabled manual resizing. Attached lavender disclosure tab opens an absolutely positioned tray above the crowd. Native hidden state removes closed content from keyboard/accessibility navigation. Selection closes and focuses the textbox, tab toggles, and Escape closes and restores tab focus. Preserved all 16 scenarios, browsing state and the current draft; no new provider calls. Reduced-motion disables tray/reel animations.
+
+Local desktop overlay and mobile screenshot reviewed. Lint/types and 55 unit tests pass. Ten generation/reveal browser checks passed; two new tray checks initially compared viewport coordinates after browser scrolling. Corrected them to compare document coordinates, and both desktop/mobile cases pass. Checks cover unchanged grid position, full scenario selection, no click-through, closed state, Escape/focus, fixed textarea sizing and zero generation calls. Production build and diff check pass. Logs: work/inspiration-tray-{check,e2e,e2e-rerun,build}.log. Local only.
+
+### Attached inspiration drawer and corner treatment
+
+Centered the inspiration tab and placed it at the bottom of an animated drawer. A CSS grid-row transition reveals the panel above the traveling tab; the absolute drawer preserves page geometry. Removed the detached gap, floating shadow and rounded panel top. Composer bottom corners transition to square while open and round when closed. Closed content is inert and hidden from accessibility; keyboard order still moves from the tab into the open panel. Escape and selection retain focus behavior. Reduced-motion disables transitions.
+
+Reviewed local open/closed screenshots, retaining the 500-character draft. Lint/types, 55 unit tests and ten generation browser cases pass. Updated two tray tests that assumed the former detached panel’s vertical position; both desktop/mobile reruns pass, verifying centered tab, contiguous panel edges, tab travel/return, corner state, unchanged grid position and pointer interception. Build and diff check pass. Logs: work/inspiration-drawer-{check,e2e,e2e-rerun,build}.log. Local only.
+
+### Inspiration drawer focus treatment
+
+Lifted drawer open state into the homepage and passed a default-off gridInactive option to the shared explorer. The homepage grid uses a 3px blur and inert state while inspiration is open, with pointer events and tooltip visibility disabled. Closing via tab, Escape or selection restores normal interaction. Other explorer consumers remain unchanged. Blur transition respects reduced motion; no provider calls or new effects/dependencies.
+
+Live local screenshot reviewed with the drawer open and sample text preserved. Lint/types, 55 unit tests, 12 desktop/mobile browser cases, build and diff check pass. Browser checks verify blur/inert state, blocked card focus, hidden tooltips, restored focus/click behavior, and no generation calls during browsing. Logs: work/inspiration-focus-{check,e2e,build}.log. Local only.
+
+Inspiration action alignment: moved Add to text box to the right beneath the arrow controls with CSS auto margin. Actual local open-drawer screenshot reviewed; diff check passes. Local only.
+
+Inspiration action follow-up: centered Add to text box beneath the ideas for visual comparison. Local open-drawer screenshot and diff check verified. Local only.
+
+Single-scenario reel: removed next-item markup and obsolete fade styles. Vertical selection animation, arrow controls and centered action remain. Actual local screenshot reviewed; both desktop/mobile reel checks pass (work/inspiration-single-e2e.log), including all 16 scenarios, drawer/grid behavior and no generation calls. Diff check passes. Local only.
+
+Reel timing/spacing follow-up: selection animation now 450ms (was 200ms); action top margin reduced from 12px to 2px. Removed the mobile-only 104px minimum in favor of the shared 64px minimum, which accommodates two lines and expands for longer text. Local appearance and computed timing verified; all 16 ideas pass desktop/mobile checks (work/inspiration-reel-timing-e2e.log). Reduced-motion remains supported; diff check passes. Local only.
+
+### Homepage release checkpoint — September 20, 2026
+
+Reviewed the accumulated homepage layout, toolbar and inspiration drawer changes. No backend, environment, payment, quota, schema or scoring-algorithm changes. Static scenarios, controlled drawer state, inert grid/closed panel, keyboard navigation, focus restoration, wrapping, reduced motion and immutable sharing snapshots checked. Removed styles match deleted UI. All 106 desktop/mobile browser tests, lint/types, 55 unit tests and production build pass. No paid calls. Evidence: work/homepage-release-{check,e2e,build}.log.

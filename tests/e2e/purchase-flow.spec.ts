@@ -1,3 +1,4 @@
+import { expectResultEvent } from "./helpers/result";
 import { expect, test, type Page } from "@playwright/test";
 import people from "../../src/data/people.json";
 
@@ -47,7 +48,7 @@ for (const signedIn of [false, true]) {
   test(`hosted third run reveals before the offer, then ${signedIn ? "direct checkout" : "email verification and checkout"}`, async ({ page }) => {
     const flow = await hostedFlow(page, { signedIn, remaining: 1 });
     await page.getByRole("button", { name: "Show their reactions" }).click();
-    await expect(page.locator(".event-result")).toContainText("Keep my next event draft");
+    await expectResultEvent(page, "Keep my next event draft");
     await page.locator(".person").first().scrollIntoViewIfNeeded();
     await expect(page.locator(".crowd-grid")).not.toHaveClass(/reveal-waiting/);
     await page.waitForTimeout(1500);
@@ -114,7 +115,7 @@ test("dismissing purchase sign-in clears the checkout intent for ordinary sign-i
 test("paid runs prevent an automatic offer when the last free run finishes", async ({ page }) => {
   const flow = await hostedFlow(page, { signedIn: true, remaining: 1, paid: 100 });
   await page.getByRole("button", { name: "Show their reactions" }).click();
-  await expect(page.locator(".event-result")).toBeVisible();
+  await expect(page.locator(".crowd-toolbar-end .share-trigger")).toBeVisible();
   await page.locator(".person").first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(3200);
   await expect(page.locator(".limit-dialog")).not.toBeVisible();

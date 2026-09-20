@@ -35,13 +35,13 @@ test("dismissing a pending purchase stops polling", async ({ page }) => {
 test("local offer opens sandbox checkout and verifies its return without sign-in", async ({ page }) => {
   let calls = 0, reads = 0;
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null, localCheckout: true } }));
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 3, available: true, reason: null, localUnlimited: true } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 3, available: false, reason: "free_limit", localUnlimited: false } } }));
   await page.route("**/api/react", route => route.abort());
   await page.route("**/api/dev/checkout", route => { calls++; return route.fulfill({ json: { url: "https://checkout.stripe.com/c/pay/cs_test_localfixture12345" } }); });
   await page.route("https://checkout.stripe.com/**", route => route.fulfill({ contentType: "text/html", body: "<h1>Sandbox checkout fixture</h1>" }));
   await page.route("**/api/dev/checkout?*", route => { reads++; return route.fulfill({ json: { state: "test_complete" } }); });
   await page.goto("/");
-  await page.getByRole("button", { name: "Preview payment modal" }).click();
+  await page.getByRole("button", { name: "More runs" }).click();
   await expect(page.locator(".checkout-note")).toContainText("Test only — no charge or live credits");
   await page.getByRole("button", { name: "Try Stripe test checkout" }).click();
   await expect(page.getByRole("heading", { name: "Sandbox checkout fixture" })).toBeVisible();
