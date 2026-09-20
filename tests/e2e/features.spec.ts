@@ -92,7 +92,7 @@ test("grouping preserves 100 people, canonical card navigation and mode across r
   expect(calls).toBe(2);
 });
 
-test("preview includes all 100 saved roles and full long events, excluding unsent drafts", async ({ page }, testInfo) => {
+test("preview includes six contrasting saved roles and full long events, excluding unsent drafts", async ({ page }, testInfo) => {
   let calls = 0;
   page.on("request", (request) => { if (request.url().endsWith("/api/react")) calls++; });
   const event = "A very long event with details. ".repeat(40).slice(0, 1000).trim();
@@ -110,10 +110,11 @@ test("preview includes all 100 saved roles and full long events, excluding unsen
     await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
     const modal = page.locator(".share-dialog");
     await expect(modal.locator(".share-event")).toHaveText(event);
-    await expect(modal.locator(".share-person")).toHaveCount(100);
+    await expect(modal.locator(".share-person")).toHaveCount(6);
     await expect(modal).not.toContainText("An unsent draft");
+    expect(await modal.locator(".share-event").evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
     await expect(modal.getByRole("link", { name: "Save preview image" })).toHaveCount(0);
-    expect(await modal.locator(".share-person").allTextContents()).toEqual(people.map((p, i) => `${palette[i].emoji}${p.role}`));
+    expect(await modal.locator(".share-person img").evaluateAll(nodes => nodes.every(n => (n as HTMLImageElement).getAttribute("src")?.startsWith("/emoji-preview/")))).toBe(true);
     await modal.locator(".share-person").last().scrollIntoViewIfNeeded();
     await expect(modal.locator(".share-person").last()).toBeVisible();
     await expect(modal.getByRole("button", {name: "Copy link", exact: true})).toBeInViewport();

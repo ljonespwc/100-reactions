@@ -108,6 +108,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
   return <div className="collection-page">
     {(ranked || !selectedId) && <header className="collection-intro">
       <h1>{ranked ? "Leaderboard" : "Gallery"}</h1>
+      <p className="collection-subtitle">{ranked ? "The biggest reactions. The loudest applause. Can you top them?" : "See what happens when a good “what if” meets 100 people."}</p>
     </header>}
     {status === "loading" && <div className="collection-empty" role="status"><span className="collection-spinner" aria-hidden="true">✳</span><p>Loading crowds…</p></div>}
     {status !== "loading" && status !== "ready" && <div className="collection-empty" role="alert"><h2>Couldn’t load crowds.</h2><p>{status}</p><button className="collection-cta" onClick={refresh}>Try again</button></div>}

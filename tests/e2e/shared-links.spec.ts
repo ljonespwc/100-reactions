@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { unlink } from "node:fs/promises";
+import { scoreCrowd } from "../../src/lib/impact";
 import people from "../../src/data/people.json";
 
 test.use({ reducedMotion: "reduce" });
@@ -28,6 +29,8 @@ test("anonymous sharing publishes only on request and opens exact public results
     const html=await request.get(url,{headers:{"User-Agent":"Slackbot-LinkExpanding 1.0"}});
     expect(html.status()).toBe(200); const text=await html.text();
     expect(text).toContain('property="og:image"'); expect(text).toContain('name="twitter:card" content="summary_large_image"'); expect(text).toContain('content="noindex, nofollow"');
+    expect(text).toContain(`Can you beat ${scoreCrowd(saved).score}?`);
+    expect(text).toContain("image?v=challenge-1");
     expect(text).not.toContain("SUPABASE_SERVICE_ROLE_KEY"); expect(text).not.toContain(saved.requestId);
     const image=await request.get(`${url}/image`); expect(image.status()).toBe(200);
     expect(image.headers()["content-type"]).toBe("image/png");
@@ -41,6 +44,13 @@ test("anonymous sharing publishes only on request and opens exact public results
     await page.getByRole("button",{name:"Group reactions",exact:true}).click();
     await expect(page.locator(".shared-page .person")).toHaveCount(100);
     await page.screenshot({path:`work/shared-page-${info.project.name}.png`});
+    await page.getByRole("link", {name: `Reaction score ${scoreCrowd(saved).score}. Try to beat it`, exact: true}).click();
+    await expect(page.locator(".challenge-target")).toContainText(`Try to beat ${scoreCrowd(saved).score}`);
+    await page.reload();
+    await expect(page.locator(".challenge-target")).toBeVisible();
+    await expect(page.getByRole("textbox", {name: "What happened?", exact: true})).toHaveValue("");
+    await page.getByRole("link", {name: "Clear challenge"}).click();
+    await expect(page.locator(".challenge-target")).toHaveCount(0);
     expect(generations).toBe(0);
     const stranger = await request.get(url); expect(stranger.status()).toBe(200);
     expect((await request.get("/s/00000000000000000000000000000000")).status()).toBe(404);

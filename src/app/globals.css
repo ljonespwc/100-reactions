@@ -183,13 +183,13 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .share-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .share-action { text-decoration: none; display: inline-block; }
 .share-action.secondary { background: transparent; border-color: var(--line); }
-.share-consent { font-size: 15px; color: var(--muted); line-height: 1.6; margin: 16px 0 0; }
 .share-link-label { display: block; margin-top: 18px; font-size: 14px; }
 .share-link-label input { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font: inherit; }
 .shared-note { color: var(--muted); font-size: 16px; }
 [hidden] { display: none !important; }
 .crowd-impact { margin: 22px 0; padding: 24px 28px 16px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
 .impact-overview { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.impact-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; }
 .impact-overview .impact-title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -.3px; color: var(--ink); }
 .impact-caption { line-height: 1.5; font-size: 16px; color: var(--muted); margin: 0; }
 .impact-number { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
@@ -197,15 +197,15 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .impact-number > span { font-size: 15px; color: var(--muted); }
 .impact-bar { margin: 20px 0 13px; height: 5px; background: var(--line); border-radius: 8px; overflow: hidden; }
 .impact-bar span { display: block; height: 100%; background: var(--olive); border-radius: inherit; }
-.impact-footer { position: relative; margin-top: 12px; min-height: 48px; }
+.impact-footer { margin-top: 12px; }
 .impact-details { margin-top: 0; }
-.impact-share { position: absolute; top: 0; right: 0; }
+.impact-share { flex-shrink: 0; }
 .impact-share .share-trigger { margin-top: 0; }
-.impact-footer .impact-details summary { min-height: 48px; padding: 12px 0; margin-right: 240px; }
+.impact-footer .impact-details summary { min-height: 44px; padding: 12px 0; }
 @media (max-width: 540px) {
-  .impact-footer { padding-bottom: 60px; }
-  .impact-share { top: auto; bottom: 0; }
-  .impact-footer .impact-details summary { margin-right: 0; }
+  .impact-overview { align-items: flex-start; }
+  .impact-heading-actions { gap: 14px; }
+  .impact-overview .impact-title { font-size: 18px; }
 }
 .impact-details summary { cursor: pointer; font-size: 14px; padding: 8px 0; width: fit-content; }
 .impact-details summary:focus-visible { outline: 2px solid var(--olive-dark); outline-offset: 4px; }
@@ -250,6 +250,7 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .site-nav a[aria-current="page"] { background: var(--olive-dark); color: #fff; }
 .collection-page { min-height: 65vh; padding-top: 12px; }
 .collection-intro { margin: 58px 0 30px; text-align: center; }
+.collection-subtitle { margin: 0 auto; max-width: 680px; font-size: clamp(17px, 2vw, 20px); line-height: 1.5; color: var(--ink); text-wrap: balance; }
 .collection-intro h1, .about-page h1 { font-size: clamp(40px, 5vw, 64px); line-height: 1.08; letter-spacing: -2.8px; font-weight: 600; margin: 18px 0; }
 .collection-intro h1 em, .about-page h1 em { font-family: Georgia, serif; font-weight: 400; }
 .collection-lede { max-width: 440px; font-size: 16px; line-height: 1.8; color: var(--muted); margin: 20px 0 0; }
@@ -440,7 +441,7 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .history-close:hover { background: #e8e8e5; }
 dialog h2 { font-weight: 700; }
 .share-dialog[open] { display: grid; gap: 24px; }
-.share-dialog .history-heading, .share-dialog .share-status, .share-dialog .share-consent, .share-dialog .share-actions, .share-dialog .share-link-label { margin: 0; }
+.share-dialog .history-heading, .share-dialog .share-status, .share-dialog .share-actions, .share-dialog .share-link-label { margin: 0; }
 .share-dialog .share-actions { gap: 12px; }
 .share-action { min-height: 48px; text-align: center; line-height: 22px; }
 .share-action:hover:not(:disabled), .pin-button:hover { background: var(--accent-hover); }
@@ -558,3 +559,17 @@ dialog h2 { font-weight: 700; }
 .history-entry > .crowd-label { margin: 8px 0; }
 .share-preview-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; }
 .share-preview-heading .share-event-label { margin: 0; }
+
+/* The share preview scales the same fixed composition used by ImageResponse. */
+.share-preview.challenge-preview { width: 100%; max-height: none; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: #faf9f5; box-shadow: 0 0 0 1px var(--line); }
+.challenge-target { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; margin: 0 0 16px; border: 1px solid #d6b74e; background: #fff3bf; border-radius: 12px; text-align: left; }
+.challenge-target p { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.challenge-target strong { font-size: 21px; }
+.challenge-target span, .challenge-target a { font-size: 14px; color: var(--ink); }
+.challenge-target a { flex-shrink: 0; }
+@media (max-width: 540px) { .challenge-target { align-items: flex-start; flex-direction: column; gap: 10px; } }
+
+.shared-challenge-button { flex-direction: column; gap: 4px; padding: 12px 24px; }
+.shared-challenge-button > .challenge-button-score { display: flex; align-items: baseline; gap: 5px; font-size: 12px; font-weight: 500; letter-spacing: .5px; line-height: 16px; }
+.challenge-button-score strong { font-size: inherit; font-weight: inherit; letter-spacing: inherit; }
+.shared-challenge-button > .challenge-button-invitation { font-size: 17px; font-weight: 700; line-height: 22px; }

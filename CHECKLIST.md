@@ -1,5 +1,7 @@
 # Implementation checklist
 
+- [x] Share action beside the score-panel heading across all four result screens; compact shared-page challenge button with clearer type hierarchy (local, September 20).
+
 The full product direction is in `docs/SPEC.md`. Lance requested a local scaffold and feature-by-feature implementation starting with the crowd on September 18, 2026. Complete and test each milestone before proceeding to the next requested feature.
 
 ## M1 — Local crowd and real Jev integration
@@ -378,3 +380,5 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Homepage crowd badge is now a yellow native dropdown with a down arrow, 44px touch target and disabled choices at the same level: Prominent U.S. presidents, Historical game changers and Pop culture icons. Everyday People remains the sole enabled roster. Local only.
 
 - [x] Everyday People release checkpoint: reviewed final changes; 57 unit tests, 106 desktop/mobile cases, lint/types and build pass. Commit, push and production deployment authorized.
+
+- [x] Score-challenge sharing: same card composition/font/emoji assets in modal and social PNG, six deterministic contrasting saved reactions, full scenario, score, crowd and aligned full-crowd link footer. Public page exposes Try to beat [score], retained as a display-only Play target. Perfect scores use match. Removed visibility note and added a light rounded preview border. 57 unit tests, 106 browser cases, final four sharing/long-event checks and build pass. Local only.

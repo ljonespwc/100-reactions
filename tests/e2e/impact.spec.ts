@@ -50,7 +50,7 @@ test("old history, Gallery, Leaderboard and sharing agree without spending a run
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
   await expect(page.locator(".share-dialog .share-event")).toHaveText(saved.event);
-  await expect(page.locator(".share-dialog .share-person")).toHaveCount(100);
+  await expect(page.locator(".share-dialog .share-person")).toHaveCount(6);
   await page.getByRole("button", { name: "Close sharing" }).click();
   expect(await page.evaluate(() => localStorage.getItem("100-reactions:history:v1"))).toBe(before);
   const nav = page.getByRole("navigation", { name: "Main navigation" });

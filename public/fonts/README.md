@@ -11,3 +11,5 @@ for the italic heading. Other routes retain their existing font stack while
 this local design is reviewed. Emoji glyphs use the existing native emoji stack.
 Characters outside Latin coverage use the declared fallback fonts. No external
 font service or new runtime dependency is required.
+
+The challenge card uses Inter in both the browser and social image. `inter-share-400.ttf` and `inter-share-700.ttf` are static instances of the existing licensed Inter WOFF2, converted with fontTools for Satori (which does not support WOFF2). The existing Inter SIL license applies. No new runtime dependency.

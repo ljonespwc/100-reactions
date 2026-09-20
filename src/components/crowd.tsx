@@ -3,9 +3,10 @@ import { requestJson } from "@/lib/client-request";
 import LocalCheckout from "./local-checkout";
 import CrowdLabel from "./crowd-label";
 import { crowdIdentity, DEFAULT_CROWD } from "@/lib/crowd-catalog";
+import ChallengeTarget from "./challenge-target";
 import IdeaReel from "./idea-reel";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { MAX_EVENT_LENGTH, isRecord, parseCrowdResult, reactionById, type CrowdResult } from "@/lib/crowd";
 import { HISTORY_KEY, mergeHistory, parseHistory, persistHistory, type SavedCrowd } from "@/lib/history";
 
@@ -273,12 +274,13 @@ export default function Crowd({ active = true }: { active?: boolean }) {
             <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </div>
         </div>
+        <Suspense fallback={null}><ChallengeTarget /></Suspense>
         <div className="event-entry-layout">
           <div className="event-compose-column">
             <form onSubmit={(e) => { e.preventDefault(); void submit(draft); }} className="composer">
               <label className="sr-only" htmlFor="event">What happened?</label>
               <textarea id="event" ref={textArea} value={draft} rows={2}
-                placeholder="Create an event that’ll get this crowd reacting."
+                placeholder="Give this crowd something to react to. How high can you score?"
                 aria-describedby="event-hint" aria-invalid={count > MAX_EVENT_LENGTH}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void submit(draft); } }} />

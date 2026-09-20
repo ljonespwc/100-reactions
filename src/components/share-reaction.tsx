@@ -1,12 +1,12 @@
 "use client";
-import CrowdLabel from "./crowd-label";
+import ChallengePreview from "./challenge-preview";
 import { crowdIdentity } from "@/lib/crowd-catalog";
 import { requestJson } from "@/lib/client-request";
 
 import { useId, useRef, useState } from "react";
+import { scoreCrowd } from "@/lib/impact";
 import type { CrowdResult } from "@/lib/crowd";
-import { crowdSections } from "@/lib/views";
-import { SHARE_ID } from "@/lib/share-preview";
+import { SHARE_ID, challengeShareText, challengeTitle } from "@/lib/share-preview";
 
 export default function ShareReaction({ result, pending, sharePath }: { result: CrowdResult; pending: boolean; sharePath?: string }) {
   const titleId = useId();
@@ -46,7 +46,7 @@ export default function ShareReaction({ result, pending, sharePath }: { result: 
       if (current !== generation.current || !dialog.current?.open) return;
       setUrl("");
       if (action === "share" && typeof navigator.share === "function") {
-        try { await navigator.share({ url: link.url, title: "100 Reactions", text: snapshot.event }); setMessage("Shared."); }
+        try { await navigator.share({ url: link.url, title: `${challengeTitle(scoreCrowd(snapshot).score)} — 100 Reactions`, text: challengeShareText(snapshot) }); setMessage("Shared."); }
         catch (error) {
           if (error instanceof Error && error.name === "AbortError") setMessage("");
           else setMessage("Couldn’t open sharing. Try Copy link.");
@@ -62,14 +62,7 @@ export default function ShareReaction({ result, pending, sharePath }: { result: 
     <button className="share-trigger" type="button" disabled={pending} onClick={open}>Share this reaction</button>
     <dialog ref={dialog} className="share-dialog" aria-labelledby={titleId} onClose={() => { generation.current++; }}>
       <div className="history-heading"><div><h2 id={titleId}>Share this reaction</h2></div><button className="history-close" type="button" aria-label="Close sharing" onClick={() => dialog.current?.close()}>×</button></div>
-      {snapshot && <div className="share-preview">
-        <div className="share-preview-heading"><p className="share-event-label">WHAT HAPPENED</p><CrowdLabel result={snapshot} /></div>
-        <p className="share-event">{snapshot.event}</p>
-        <div className="share-people">{crowdSections(snapshot, "people")[0].entries.map(({ person, reaction }) => <div className="share-person" key={person.id}>
-          <span className="share-emoji" role="img" aria-label={reaction.meaning}>{reaction.emoji}</span><span>{person.role}</span>
-        </div>)}</div>
-      </div>}
-      <p className="share-consent">Anyone with the link can view this reaction.</p>
+      {snapshot && <ChallengePreview result={snapshot} />}
       <div className="share-actions">
         <button type="button" className="share-action" disabled={busy} onClick={() => void copyOrShare("copy")}>{busy ? "Preparing link…" : "Copy link"}</button>
         {nativeShare && <button type="button" className="share-action secondary" disabled={busy} onClick={() => void copyOrShare("share")}>Share</button>}

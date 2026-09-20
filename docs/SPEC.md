@@ -24,7 +24,7 @@ September 18 hosted authorization supersedes earlier local-only sequencing: prov
 
 ### Required product decisions
 
-September 20 crowd identity: the original roster is named **Everyday People**, defined in `src/data/crowds.json` with ID `everyday-people` and version 1. Results retain this identity alongside their event and reactions in existing JSON/JSONB storage. Missing identity on legacy results means Everyday People v1; unsupported identities are rejected. Show a compact all-caps crowd label on the homepage, history entries, Gallery cards/details, Leaderboard, public shared page and sharing modal. Keep existing person/reaction IDs, reactions and share URLs intact. Only this roster is enabled. The homepage yellow badge is a native crowd dropdown with a down arrow and three disabled options at the same level: Prominent U.S. presidents, Historical game changers and Pop culture icons; other screens retain static badges. No extra database table. Before enabling another roster, wire its people into generation/validation/display and include its identity in cache, idempotency and share identity handling. Social preview image changes remain a separate discussion.
+September 20 crowd identity: the original roster is named **Everyday People**, defined in `src/data/crowds.json` with ID `everyday-people` and version 1. Results retain this identity alongside their event and reactions in existing JSON/JSONB storage. Missing identity on legacy results means Everyday People v1; unsupported identities are rejected. Show a compact all-caps crowd label on the homepage, history entries, Gallery cards/details, Leaderboard, public shared page and sharing modal. Keep existing person/reaction IDs, reactions and share URLs intact. Only this roster is enabled. The homepage yellow badge is a native crowd dropdown with a down arrow and three disabled options at the same level: Prominent U.S. presidents, Historical game changers and Pop culture icons; other screens retain static badges. No extra database table. Before enabling another roster, wire its people into generation/validation/display and include its identity in cache, idempotency and share identity handling. The score-challenge sharing design in section 15 now applies.
 
 - Exactly 100 distinct, persistent fictional characters.
 - Every character starts with a neutral 😐 before the first event.
@@ -33,7 +33,7 @@ September 20 crowd identity: the original roster is named **Everyday People**, d
 - Every character independently chooses one reaction from the same 100-option palette.
 - Every emoji has an explicit, concise meaning supplied to Jev and available to the visitor.
 - All four experiences ship: **Crowd**, **Meet the people**, **Group reactions**, and **Spotlight**.
-- After the four core experiences, add **Share this reaction**: a ten-person image preview and a shareable URL opening the full crowd, ready to copy, share or save.
+- After the four core experiences, add **Share this reaction**: a six-person score-challenge preview and a shareable URL opening the full crowd, ready to copy or share.
 - Before the remaining views, add **History**: browser-local saved events and their exact completed crowds, reopenable without a new model call.
 - Responses should feel fast. Actual end-to-end performance must be measured with the full roster and palette.
 - Jev supplies decisions. Ordinary application code handles state, presentation, grouping, navigation, and persistence of favourites.
@@ -58,7 +58,7 @@ Local file mode needs no accounts or database. The authorized hosted mode now us
 Public submissions remain deferred; deliberate sharing is a separate feature:
 
 - **Public submissions:** a visitor deliberately sends one of their crowds for consideration in Lance's public Gallery/Leaderboard. Today only Lance curates and publishes entries; there is no visitor submission button or review inbox.
-- **Shareable result URLs:** explicitly publish a single saved crowd with a ten-person image preview. The full 100-person viewer is free, without sign-in. This never submits the crowd to the Gallery or Leaderboard; account history stays private. See section 15.
+- **Shareable result URLs:** explicitly publish a single saved crowd with a six-person score-challenge preview. The full 100-person viewer is free, without sign-in. This never submits the crowd to the Gallery or Leaderboard; account history stays private. See section 15.
 
 Writing this document does not authorize building, deploying, purchasing access, or making paid model calls.
 
@@ -557,28 +557,28 @@ Jev's documented weaknesses include adversarial input, distracting context, and 
 
 First validate the full cast/palette request and batch behaviour; then implement the crowd and composer. At Lance's request, add browser history before proceeding to the individual card, grouped layout, and Spotlight. Add image sharing as milestone 5, after those four experiences, then verify the complete interaction on desktop and mobile. All four experiences, browser history, and the final sharing feature are part of the full product scope. Implement them in the stages requested by Lance; this specification is not an instruction to build every remaining milestone immediately.
 
-## 15. Share this reaction: ten-person preview and public link
+## 15. Share this reaction: score challenge and public link
 
 September 20 direction supersedes earlier image downloads. Offer **Copy link** and **Share** only, with a simplified modal and full scenario text (no truncation).
 
 ### Visitor flow
 
 1. Open Share this reaction for an existing completed crowd. Freeze its event and reactions, excluding unsent drafts, timestamps and account metadata.
-2. Show the complete event as wrapping text and all 100 labelled native emojis, in roster order. Use a compact responsive grid (ten columns desktop, five tablet, three phone) within a scrollable preview so sharing actions stay nearby. Social link images retain ten featured reactions. No embedded branding, score, image-download action or explanatory notes in this modal preview.
-3. Opening the preview stays entirely in the browser. Copy link or Share explicitly publishes the selected snapshot after the short notice: Anyone with the link can view this reaction.
+2. Show the same fixed 1200×630 composition used by the social image: Can you beat [score]?, prominent reaction score /100, full scenario, crowd identity, six contrasting labelled reactions, and an aligned two-column footer: 6 of 100 people above What would you say to get a stronger reaction? on the left; See all 100 at above 100reactions.com in the same dark ink as the reaction score on the right. The modal scales this card to fit, with a light rounded outline and Copy link / Share beneath it. No extra visibility notice or download action.
+3. Opening the preview stays entirely in the browser. Copy link or Share explicitly publishes the selected snapshot only after the visitor chooses an action.
 4. Copy the resulting URL, or invoke the native URL share sheet when supported. Show a selectable URL only when clipboard copying fails. Share errors offer Copy link; cancellation quietly preserves the preview.
-5. Recipients open the full saved event and all 100 reactions, person cards, grouped view and score without signing in, spending a run or invoking Jev. Include Try your own event.
+5. Recipients open the full saved event and all 100 reactions, person cards, grouped view and score without signing in, spending a run or invoking Jev. Keep the scenario first, with no large score hero above it. Use a centered two-line green link above the grid: REACTION SCORE [score] and Try to beat it. This links to Play, retaining a validated display-only target in the URL across refreshes. A 100 target says match rather than beat. Targets never change scoring, quota or results.
 
 ### Preview rendering
 
-- Use the same native emoji font stack as the homepage. No replacement flat artwork. On Apple devices this preserves Apple emoji appearance; other platforms use their native emojis.
+- Use the existing fixed emoji-preview PNG assets for both card renderings; do not let Satori substitute an emoji font or artwork set. Both card renderings use Inter with regular and bold fonts.
 - Render the modal in HTML with full text. Public social previews are built by the server from moderated text, canonical roles and fixed original-style emoji assets; do not accept uploaded pixels. Social crawlers get a server-readable PNG and Open Graph / large-image card metadata without JavaScript or authentication. Platform cropping and unfurl policy remain platform-controlled.
-- Ten featured roles are a deterministic spread across the roster, preferring distinct saved reaction meanings then filling remaining places. They are examples, not a statistically representative sample. Never invent, intensify or regenerate reactions.
-- Social link images stay 1200×630 regardless of viewport or grouping, with a short event excerpt; the modal and shared page show the full event. Use readable labels and no browser controls or duplicate Spotlight tiles. No account or payment requirement.
+- Six featured roles are selected deterministically: strongest and quietest first, then prefer unseen reaction groups and meanings with a fixed roster stride for ties. They are examples, not a statistically representative sample. Never invent, intensify or regenerate reactions.
+- Social link images stay 1200×630 regardless of viewport or grouping, with the full event; longer events use a smaller fitted font, including legacy events up to 1,000 characters. Use readable labels and no browser controls or duplicate Spotlight tiles. No account or payment requirement.
 
 ### Storage and privacy
 
-- Use immutable owner-scoped opaque share IDs. Repeated publication of the same snapshot reuses the original link and stored image. Keep only the public snapshot, image, catalog fingerprint and publication time; never expose email, account ID, visitor ID or original private run ID.
+- Use immutable owner-scoped opaque share IDs. Repeated publication of the same snapshot reuses the original link. The public image route renders the current card from the approved saved result, including older shares; moderation/removal checks run before rendering and responses remain no-store. The image metadata URL includes a design version to distinguish the new image for crawlers. Third-party preview caches may retain older versions. Keep only the public snapshot, image, catalog fingerprint and publication time; never expose email, account ID, visitor ID or original private run ID.
 - Browser-local historical crowds can also be shared. Validate all 100 person/reaction IDs, event length (including legacy 1,000-character events) and the exact allowed fields. This accepts client-held snapshots; it is not cryptographic proof of Jev provenance and does not make them eligible for Gallery/Leaderboard.
 - Supabase `app_shares` has RLS with no direct anonymous/authenticated read or write grants. Only server service-role access can publish/read. A public URL resolves only its deliberately published snapshot, not private history.
 - Limit creation to 30 requests per IP/account per hour, plus 20,000 site-wide per rolling day. No generation allowance is consumed. Bound request bodies to 450 KiB and previews to 300 KiB encoded as at most 409,600 base64 characters. Decode/re-encode PNGs, reject other formats, animation and incorrect dimensions, and remove metadata.

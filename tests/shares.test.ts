@@ -4,18 +4,23 @@ import test from "node:test";
 import { mkdtemp, rm, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { reactionIntensity } from "../src/lib/impact";
 import { people, reactions } from "../src/lib/crowd";
-import { parseShareResult, previewPeople, previewLines } from "../src/lib/share-preview";
+import { parseShareResult, previewPeople, previewLines, challengeTitle, challengeShareText } from "../src/lib/share-preview";
 import { readSharedCrowd, readSharedPreview, saveSharedCrowd, shareIdentity } from "../src/lib/share-store";
 
 const result = { requestId: "share-test", event: "A saved event", reactions: people.map((p, i) => ({ personId: p.id, reactionId: reactions[i].id })) };
-test("preview selects ten real, diverse reactions deterministically without mutating history", () => {
+test("preview selects six saved, contrasting reactions deterministically without mutating history", () => {
   const before = structuredClone(result), featured = previewPeople(result);
-  assert.equal(featured.length, 10); assert.equal(new Set(featured.map(f => f.person.id)).size, 10);
-  assert.equal(new Set(featured.map(f => f.reaction.id)).size, 10);
+  assert.equal(featured.length, 6); assert.equal(new Set(featured.map(f => f.person.id)).size, 6);
+  assert.equal(new Set(featured.map(f => f.reaction.id)).size, 6);
   for (const f of featured) assert.equal(result.reactions.find(r => r.personId === f.person.id)?.reactionId, f.reaction.id);
+  assert.equal(reactionIntensity(featured[0].reaction.id), 4);
+  assert.equal(reactionIntensity(featured[1].reaction.id), 0);
+  assert.equal(challengeTitle(100), "Can you match 100?");
+  assert.match(challengeShareText(result), /Reaction score: \d+\/100/);
   assert.deepEqual(result, before); assert.deepEqual(previewPeople(result), featured);
-  assert.equal(previewPeople({ ...result, reactions: people.map(p => ({personId:p.id,reactionId:"happy"})) }).length, 10);
+  assert.equal(previewPeople({ ...result, reactions: people.map(p => ({personId:p.id,reactionId:"happy"})) }).length, 6);
 });
 test("share input strips reaction extras, rejects private metadata and preserves legacy events", () => {
   assert.throws(() => parseShareResult({ ...result, email: "private@example.com" }));

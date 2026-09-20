@@ -6,7 +6,10 @@ export default function CrowdImpact({ result, pending, sharePath }: { result: Cr
   const impact = scoreCrowd(result);
   return <section className="crowd-impact" aria-label="Reaction score">
     <div className="impact-overview">
-      <h2 className="impact-title">{pending ? "PREVIOUS REACTION SCORE" : "REACTION SCORE"}</h2>
+      <div className="impact-heading-actions">
+        <h2 className="impact-title">{pending ? "PREVIOUS REACTION SCORE" : "REACTION SCORE"}</h2>
+        <div className="impact-share"><ShareReaction result={result} pending={pending} sharePath={sharePath} /></div>
+      </div>
       <div className="impact-number" aria-label={`${impact.score} out of 100`}><strong>{impact.score}</strong><span>/ 100</span></div>
     </div>
     <div className="impact-bar" aria-hidden="true"><span style={{ width: `${impact.score}%` }} /></div>
@@ -17,7 +20,6 @@ export default function CrowdImpact({ result, pending, sharePath }: { result: Cr
       <div className="impact-table-scroll"><table><caption>This crowd’s points: {impact.points} ÷ 4 = {impact.points / 4}</caption><thead><tr><th scope="col">Reaction meaning</th><th scope="col">Intensity</th><th scope="col">People</th><th scope="col">Points</th></tr></thead><tbody>{impact.breakdown.map(r => <tr key={r.id}><th scope="row"><span aria-hidden="true">{r.emoji}</span> {r.meaning}</th><td>{r.intensity}</td><td>{r.count}</td><td>{r.points}</td></tr>)}</tbody></table></div>
       <p className="impact-footnote">Each reaction scores 0–4 for intensity. Joy and anger both count. Add the 100 scores, divide by 4, and round for a score out of 100.</p>
     </details>
-    <div className="impact-share"><ShareReaction result={result} pending={pending} sharePath={sharePath} /></div>
     </div>
   </section>;
 }
