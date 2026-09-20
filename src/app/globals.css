@@ -162,8 +162,8 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .spotlight-open > span:last-child { font-size: 14px; line-height: 1.5; color: var(--muted); }
 .spotlight-emoji { font-size: 44px; }
 .unpin { display: block; margin: 18px 0 0; border: 0; padding: 0; background: transparent; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
-.share-trigger:not(:disabled):hover { background: #edf1df; }
-.share-trigger { margin-top: 14px; padding: 9px 12px; background: transparent; color: var(--ink); border: 1px solid #b9c49e; border-radius: 8px; font-size: 14px; }
+.share-trigger:not(:disabled):hover { background: var(--accent-hover); border-color: #a5b960; }
+.share-trigger { margin-top: 14px; padding: 12px 20px; background: var(--accent); color: var(--ink); border: 1px solid #bdcf7a; border-radius: 10px; font-size: 15px; font-weight: 700; }
 .share-dialog { width: min(1000px, calc(100% - 32px)); }
 
 .share-dialog .eyebrow { font-size: 12px; letter-spacing: 1.8px; color: var(--muted); }
@@ -192,7 +192,16 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .impact-number > span { font-size: 15px; color: var(--muted); }
 .impact-bar { margin: 20px 0 13px; height: 5px; background: var(--line); border-radius: 8px; overflow: hidden; }
 .impact-bar span { display: block; height: 100%; background: var(--olive); border-radius: inherit; }
-.impact-details { margin-top: 12px; }
+.impact-footer { position: relative; margin-top: 12px; min-height: 48px; }
+.impact-details { margin-top: 0; }
+.impact-share { position: absolute; top: 0; right: 0; }
+.impact-share .share-trigger { margin-top: 0; }
+.impact-footer .impact-details summary { min-height: 48px; padding: 12px 0; margin-right: 240px; }
+@media (max-width: 540px) {
+  .impact-footer { padding-bottom: 60px; }
+  .impact-share { top: auto; bottom: 0; }
+  .impact-footer .impact-details summary { margin-right: 0; }
+}
 .impact-details summary { cursor: pointer; font-size: 14px; padding: 8px 0; width: fit-content; }
 .impact-details summary:focus-visible { outline: 2px solid var(--olive-dark); outline-offset: 4px; }
 .impact-details p { font-size: 14px; line-height: 1.8; max-width: 760px; color: var(--muted); }
@@ -202,12 +211,12 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .impact-tiers span { color: var(--muted); }
 .impact-table-scroll { overflow-x: auto; }
 .impact-details table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
-.impact-details caption { text-align: left; font-weight: 600; margin: 14px 0; }
+.impact-details caption { text-align: left; font-size: 16px; font-weight: 600; margin: 14px 0; }
 .impact-details th, .impact-details td { padding: 10px 8px; border-bottom: 1px solid var(--line); }
 .impact-details tbody th { font-weight: 400; min-width: 145px; }
 .impact-details tbody th span { margin-right: 5px; }
 .impact-details td { font-variant-numeric: tabular-nums; }
-.impact-details .impact-footnote { font-size: 13px; margin-top: 18px; }
+.impact-details .impact-footnote { font-size: 13px; margin-top: 18px; max-width: none; }
 .history-impact { font-size: 14px; color: var(--muted); }
 .history-impact { display: block; margin-bottom: 18px; line-height: 1.5; }
 .gallery-impact { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); margin: 0; }
@@ -266,7 +275,6 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .collection-controls { max-width: 940px; margin: 0 auto 20px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
 .collection-controls.leaderboard-panel { max-width: none; }
 .leaderboard-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; }
-.leaderboard-controls > .share-trigger { justify-self: end; margin-top: 0; }
 .leaderboard-controls > .leaderboard-switch { justify-self: start; }
 .rank-circle-navigation { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .rank-circle-navigation .rank-position { display: grid; place-items: center; width: 64px; height: 64px; padding-bottom: 4px; flex-shrink: 0; border-radius: 50%; background: var(--lavender-soft); border: 1px solid var(--lavender-line); font-size: 28px; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
@@ -274,7 +282,8 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .rank-circle-navigation button:hover:not(:disabled) { background: var(--lavender-soft); }
 .rank-circle-navigation button:disabled { color: #b8bcb4; opacity: .5; cursor: default; }
 @media (max-width: 860px) {
-  .leaderboard-controls { grid-template-columns: 1fr 1fr; }
+  .leaderboard-controls { grid-template-columns: 1fr; }
+  .leaderboard-controls > .rank-circle-navigation { grid-column: 1 / -1; }
   .leaderboard-controls > .leaderboard-switch { grid-column: 1 / -1; }
 }
 .leaderboard-switch { max-width: 100%; background: var(--lavender-soft); }
@@ -411,7 +420,6 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 
 .report-trigger { display: block; margin: 1.5rem auto; font-size: .85rem; }
 .shared-crowd-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
-.shared-crowd-actions .share-trigger { margin-top: 0; }
 .shared-crowd-actions .report-trigger { margin: 0; }
 .report-dialog { max-width: 32rem; }
 .report-dialog label { display: grid; gap: .5rem; margin: 1rem 0; }
@@ -463,7 +471,6 @@ dialog h2 { font-weight: 700; }
   .leaderboard-controls > .leaderboard-switch { grid-column: 1 / -1; }
   .leaderboard-switch { width: 100%; }
   .leaderboard-switch button { flex: 1; padding: 10px 8px; }
-  .leaderboard-controls > .share-trigger { margin-left: auto; }
   .rank-navigation { gap: 12px; grid-template-columns: 1fr auto 1fr; }
   .rank-navigation button { padding: 12px 8px; gap: 6px; }
   .rank-position, .pager-position { font-size: 30px; }
@@ -497,8 +504,7 @@ dialog h2 { font-weight: 700; }
 
 .crowd-toolbar.has-end { flex-direction: row; flex-wrap: wrap; gap: 16px; }
 .crowd-toolbar-end { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-left: auto; }
-.crowd-toolbar-end .share-trigger { margin-top: 0; }
-@media (max-width: 540px) { .crowd-toolbar-end { width: 100%; justify-content: space-between; } }
+@media (max-width: 540px) { .crowd-toolbar-end { width: 100%; justify-content: flex-end; } }
 
 /* The tray overlays the crowd; only its tab takes space in the layout. */
 .event-entry-layout { margin-top: 30px; }

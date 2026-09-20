@@ -197,3 +197,7 @@ Authorized release simplifies sharing to full scenario text, all 100 labelled sa
 ## September 20 homepage and inspiration drawer checkpoint
 
 Lance authorized commit, push and production deployment of the reviewed homepage. Full-width fixed-height composer, attached centered inspiration drawer with 16 complete scenarios, 450ms reel motion, centered Add to text box, and a blurred/inert grid while open. History/share moved into the view toolbar and scoring below the grid; redundant homepage notes and completed-event card removed. No provider, environment, schema, pricing or scoring-algorithm changes. All 106 desktop/mobile browser cases, 55 unit tests, lint/types and production build pass. Push to main triggers Vercel production deployment; verify matching commit readiness and actual hosted drawer before reporting completion.
+
+### Score-panel sharing release checkpoint — September 20, 2026
+
+Authorized checkpoint for the shared score panel: moved Share this reaction into its visible footer on all four result screens, matched the solid green primary-button treatment, aligned homepage History, simplified scoring explanations and enlarged the calculation caption. Footer now says Powered by Jev; both existing credit links retain new-tab behavior. No backend, schema, environment, quota, payment or scoring-weight changes. Lint/types, 55 unit tests, 106 desktop/mobile browser tests and production build passed; the final footer edit is text-only. Production SHA, Ready status, domain alias and live sharing placement must be verified after push.

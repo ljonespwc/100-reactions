@@ -115,7 +115,7 @@ test("dismissing purchase sign-in clears the checkout intent for ordinary sign-i
 test("paid runs prevent an automatic offer when the last free run finishes", async ({ page }) => {
   const flow = await hostedFlow(page, { signedIn: true, remaining: 1, paid: 100 });
   await page.getByRole("button", { name: "Show their reactions" }).click();
-  await expect(page.locator(".crowd-toolbar-end .share-trigger")).toBeVisible();
+  await expect(page.locator(".crowd-impact .share-trigger")).toBeVisible();
   await page.locator(".person").first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(3200);
   await expect(page.locator(".limit-dialog")).not.toBeVisible();

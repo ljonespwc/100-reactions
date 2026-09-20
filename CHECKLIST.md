@@ -360,3 +360,9 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Slowed idea reel transition to 450ms and moved the centered action 10px closer. Removed excess mobile minimum height; scenarios wrap naturally. Desktop/mobile reel checks pass. Local only.
 
 - [x] Homepage release checkpoint: reviewed accumulated layout/inspiration changes; lint/types, 55 unit tests, all 106 desktop/mobile browser tests and production build pass. Commit, push and deployment authorized.
+
+- [x] Scoring explanation moved to the bottom footnote, replacing the version note; redundant strong/quiet sentence removed. Footnote uses full card width. Four relevant desktop/mobile browser cases and diff check pass. Local only.
+
+- [x] Sharing now lives in the always-visible score panel on Play, Gallery details, Leaderboard and public shared reactions, with solid green styling matching History. Homepage History aligns to the grid right edge. Desktop/mobile visual review, 106 browser cases, lint/types, 55 unit tests and build pass. Local only.
+
+- [x] Score-panel sharing release reviewed for commit/push/deploy. Footer shortened to Powered by Jev; verified official link destinations and retained new-tab attributes. Prior full checks pass; final footer change is text-only.

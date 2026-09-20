@@ -85,7 +85,7 @@ test("email-code modal preserves the draft; explicit history import, private rep
   await page.getByRole("button", { name: "Account", exact: true }).click();
   await page.screenshot({ path: `work/account-signed-in-${info.project.name}.png` });
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(page.locator(".crowd-toolbar-end .share-trigger")).toHaveCount(0);
+  await expect(page.locator(".crowd-impact .share-trigger")).toHaveCount(0);
   await page.getByRole("button", { name: "History", exact: true }).click();
   await expect(page.getByRole("button", { name: "Reopen: My local crowd" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Reopen: My private account crowd" })).toHaveCount(0);

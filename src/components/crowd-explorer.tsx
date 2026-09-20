@@ -5,9 +5,9 @@ import { people, reactionById, type CrowdResult, type Person } from "@/lib/crowd
 import { crowdSections, parsePins, PINS_KEY, type ViewMode } from "@/lib/views";
 import CrowdImpact from "./crowd-impact";
 
-type Props = { gridInactive?: boolean; result: CrowdResult | null; previousResult: CrowdResult | null; pending: boolean; replayVersion?: number; onRevealStart?: (requestId: string) => void; mode: ViewMode; onMode: (mode: ViewMode) => void; historyButton: ReactNode; toolbarAction?: ReactNode; toolbarEnd?: ReactNode; children: ReactNode; showSpotlight?: boolean; impactPosition?: "above" | "below"; idPrefix?: string };
+type Props = { sharePath?: string; gridInactive?: boolean; result: CrowdResult | null; previousResult: CrowdResult | null; pending: boolean; replayVersion?: number; onRevealStart?: (requestId: string) => void; mode: ViewMode; onMode: (mode: ViewMode) => void; historyButton: ReactNode; toolbarAction?: ReactNode; toolbarEnd?: ReactNode; children: ReactNode; showSpotlight?: boolean; impactPosition?: "above" | "below"; idPrefix?: string };
 
-export default function CrowdExplorer({ gridInactive = false, result, previousResult, pending, replayVersion = 0, onRevealStart, mode, onMode, historyButton, toolbarAction, toolbarEnd, children, showSpotlight = true, impactPosition = "above", idPrefix = "play" }: Props) {
+export default function CrowdExplorer({ sharePath, gridInactive = false, result, previousResult, pending, replayVersion = 0, onRevealStart, mode, onMode, historyButton, toolbarAction, toolbarEnd, children, showSpotlight = true, impactPosition = "above", idPrefix = "play" }: Props) {
   const [personIndex, setPersonIndex] = useState(0);
   const [pins, setPins] = useState<string[]>([]);
   const [pinNotice, setPinNotice] = useState("");
@@ -126,7 +126,7 @@ export default function CrowdExplorer({ gridInactive = false, result, previousRe
     <section className="crowd-section" aria-label="100 people">
       {historyButton && <div className="crowd-heading">{historyButton}</div>}
       {children}
-      {result && impactPosition === "above" && <CrowdImpact key={result.requestId} result={result} pending={pending} />}
+      {result && impactPosition === "above" && <CrowdImpact key={result.requestId} result={result} pending={pending} sharePath={sharePath} />}
       <div className={`crowd-toolbar${toolbarAction ? " has-action" : ""}${toolbarEnd ? " has-end" : ""}`}><div className="view-switch" role="group" aria-label="Crowd ordering">
         <button type="button" aria-pressed={mode === "people"} onClick={() => changeMode("people")}>People order</button>
         <button type="button" aria-pressed={mode === "groups"} disabled={!result} onClick={() => changeMode("groups")}>Group reactions</button>
@@ -137,7 +137,7 @@ export default function CrowdExplorer({ gridInactive = false, result, previousRe
           ...section.entries.map(({ person: p }) => tile(p, people.findIndex((entry) => entry.id === p.id))),
         ])}
       </div>
-      {result && impactPosition === "below" && <CrowdImpact key={result.requestId} result={result} pending={pending} />}
+      {result && impactPosition === "below" && <CrowdImpact key={result.requestId} result={result} pending={pending} sharePath={sharePath} />}
     </section>
     <dialog ref={dialog} className="person-dialog" aria-labelledby={`${idPrefix}-person-title`} onClose={() => {
       const target = opener.current;

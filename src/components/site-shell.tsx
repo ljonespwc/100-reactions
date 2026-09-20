@@ -37,7 +37,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
     <footer>
       <nav className="footer-credits" aria-label="Inspiration and technology">
         <a href="https://levels.io/" target="_blank" rel="noopener noreferrer">Inspired by Pieter Levels</a>
-        <a href="https://typesafe.ai/" target="_blank" rel="noopener noreferrer">Powered by Jev · TypeSafe</a>
+        <a href="https://typesafe.ai/" target="_blank" rel="noopener noreferrer">Powered by Jev</a>
       </nav>
     </footer>
   </main>;

@@ -734,3 +734,15 @@ Reel timing/spacing follow-up: selection animation now 450ms (was 200ms); action
 ### Homepage release checkpoint — September 20, 2026
 
 Reviewed the accumulated homepage layout, toolbar and inspiration drawer changes. No backend, environment, payment, quota, schema or scoring-algorithm changes. Static scenarios, controlled drawer state, inert grid/closed panel, keyboard navigation, focus restoration, wrapping, reduced motion and immutable sharing snapshots checked. Removed styles match deleted UI. All 106 desktop/mobile browser tests, lint/types, 55 unit tests and production build pass. No paid calls. Evidence: work/homepage-release-{check,e2e,build}.log.
+
+### Scoring footnote cleanup
+
+Moved the 0–4 intensity/formula explanation below the breakdown table, replacing the version/approval note, and removed the redundant strong/quiet sentence. Removed the footnote's inherited 760px width cap so it wraps naturally across the card. Scoring logic unchanged. All four existing desktop/mobile scoring cases pass (work/score-footnote-e2e.log); diff check passes. Local only.
+
+Scoring caption follow-up: removed the conditional arrow and rounded-result annotation; exact division and main rounded score remain. Diff check passes. Local only.
+
+### Sharing in the score panel
+
+Reused ShareReaction inside CrowdImpact, outside the collapsed details, across all four result screens. Passed the existing public sharePath through the explorer so resharing keeps the same URL. Removed the former toolbar/collection/shared-page copies. The action sits beside the scoring disclosure on desktop and beneath it on narrow screens, using the same solid green, weight and hover treatment as History. Homepage History aligns to the right edge; compact leaderboard rank navigation remains centered after removing Share. Calculation caption now 16px.
+
+Reviewed actual local desktop layout and mobile scoring screenshot. Existing mocked sharing tests cover publication only on request, immutable results, native share cancellation, clipboard failure, shared URLs and pending-state behavior. All 106 desktop/mobile cases, lint/types, 55 unit tests, build and diff check pass. React review found no added effects, requests, dependencies or state. Evidence: work/score-share-{check,e2e,build}.log. Local only.

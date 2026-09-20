@@ -8,7 +8,7 @@ A Next.js/React app using TypeSafe's Jev for 100 independent choices from a 100-
 
 ## Current scope
 
-The homepage uses a full-width event composer with an attached **Need some inspiration?** drawer. Browse 16 complete scenarios with arrows, keyboard or vertical swipes; **Add to text box** fills the editable draft without spending a run. The drawer overlays the grid, which blurs and becomes inactive until the drawer closes. History and sharing sit alongside the grid view controls; Reaction score appears below the grid.
+The homepage uses a full-width event composer with an attached **Need some inspiration?** drawer. Browse 16 complete scenarios with arrows, keyboard or vertical swipes; **Add to text box** fills the editable draft without spending a run. The drawer overlays the grid, which blurs and becomes inactive until the drawer closes. History sits at the right of the grid view controls; Reaction score appears below the grid. Sharing is available inside the score panel on Play, Gallery details, Leaderboard and public shared reactions.
 
 All four experiences are live and available locally: the crowd with its one-second ripple, individual person cards, grouped reactions, and Spotlight. Click a person to read their profile and reaction, navigate with Previous/Next, arrow keys, or a mobile swipe, and pin up to five favourites. Pins persist in this browser. Group reactions rearranges the same 100 people into named groups with counts, largest first (ties retain the standard category order); People order restores the original roster.
 

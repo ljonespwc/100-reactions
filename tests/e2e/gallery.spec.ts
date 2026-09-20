@@ -80,7 +80,7 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   await expect(page.getByRole("link", { name: "Back to play", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Refresh ranking" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Share this reaction", exact: true })).toHaveCount(1);
-  await page.locator(".leaderboard-controls").getByRole("button", { name: "Share this reaction" }).click();
+  await page.locator(".crowd-impact").getByRole("button", { name: "Share this reaction" }).click();
   await expect(page.getByRole("dialog").locator(".share-event")).toHaveText(fixtures()[0].result.event);
   await page.keyboard.press("Escape");
   await page.getByRole("navigation", { name: "Leaderboard navigation", exact: true }).getByRole("button", { name: "Previous crowd", exact: true }).click();
