@@ -9,6 +9,20 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("old history, Gallery, Leaderboard and exports agree without spending a run", async ({ page }, info) => {
+  async function checkReplay() {
+    const grid = page.locator(".crowd-grid:visible");
+    await expect(grid.locator(".revealed")).toHaveCount(100);
+    await grid.locator(".person").first().scrollIntoViewIfNeeded();
+    await expect(grid).not.toHaveClass(/reveal-waiting/);
+    const motion = await grid.evaluate(el => {
+      const animations = el.getAnimations({ subtree: true });
+      const current = animations.filter(a => (a as CSSAnimation).animationName === "ripple-in");
+      const fresh = current.some(a => a.playState === "running" && Number(a.currentTime) < 1000);
+      animations.forEach(a => a.finish());
+      return { count: current.length, fresh };
+    });
+    expect(motion).toEqual({ count: 100, fresh: true });
+  }
   let runs = 0; page.on("request", r => { if (r.url().endsWith("/api/react")) runs++; });
   await page.route("**/api/react", route => route.fulfill({ status: 500, json: { error: "Must not generate" } }));
   await page.addInitScript(saved => {
@@ -22,18 +36,21 @@ test("old history, Gallery, Leaderboard and exports agree without spending a run
   await page.getByRole("button", { name: "History", exact: true }).click();
   await expect(page.locator(".history-impact")).toHaveText("Crowd Impact · 50 / 100");
   await page.getByRole("button", { name: `Reopen: ${saved.event}`, exact: true }).click();
+  await checkReplay();
+  // Reopening the same snapshot must replay too, without changing its ID/data.
+  await page.getByRole("button", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: `Reopen: ${saved.event}`, exact: true }).click();
+  await checkReplay();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await expect(page.locator(".impact-summary:visible")).toContainText("40 strong reactions");
   await expect(page.locator(".impact-summary:visible")).toContainText("20 quiet");
-  await expect(page.locator('.person[data-intensity="3"]:visible')).toHaveCount(20);
-  await expect(page.locator('.person[data-intensity="4"]:visible')).toHaveCount(20);
+  const cardColors = await page.locator(".person:visible").evaluateAll(cards => [...new Set(cards.map(card => getComputedStyle(card).backgroundColor))]);
+  expect(cardColors).toEqual(["rgb(255, 255, 255)"]);
   await page.getByText("How is this scored?", { exact: true }).click();
   await expect(page.locator(".impact-details caption:visible")).toHaveText("This crowd’s points: 200 ÷ 4 = 50");
   await expect(page.locator(".impact-details tbody tr:visible")).toHaveCount(5);
   await page.locator(".crowd-impact:visible").screenshot({ path: `work/impact-${info.project.name}.png` });
   await page.getByRole("button", { name: "Group reactions", exact: true }).click();
-  await expect(page.locator('.person[data-intensity="3"]:visible')).toHaveCount(20);
-  await expect(page.locator('.person[data-intensity="4"]:visible')).toHaveCount(20);
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
   await expect(page.getByRole("link", { name: "Save preview image", exact: true })).toBeVisible();
@@ -48,8 +65,11 @@ test("old history, Gallery, Leaderboard and exports agree without spending a run
   await nav.getByRole("link", { name: "Gallery", exact: true }).click();
   await expect(page.locator(".gallery-impact")).toContainText("50 / 100");
   await page.locator(".gallery-card").click();
+  await checkReplay();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await nav.getByRole("link", { name: "Leaderboard", exact: true }).click();
+  await expect(page.locator(".leaderboard-controls")).toBeVisible();
+  await checkReplay();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await expect(page.locator(".entry-meta")).toContainText("8 claps");
   expect(runs).toBe(0);

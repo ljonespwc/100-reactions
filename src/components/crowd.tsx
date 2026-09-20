@@ -43,6 +43,8 @@ export default function Crowd({ active = true }: { active?: boolean }) {
   const [allowance, setAllowance] = useState<Allowance | null>(null);
   const [allowanceError, setAllowanceError] = useState(false);
   const [lastFreeResult, setLastFreeResult] = useState<string | null>(null);
+  const [revealingResult, setRevealingResult] = useState<string | null>(null);
+  const [replayVersion, setReplayVersion] = useState(0);
   const limitDialog = useRef<HTMLDialogElement>(null);
   const [history, setHistory] = useState<SavedCrowd[]>([]);
   const [accountHistory, setAccountHistory] = useState<SavedCrowd[]>([]);
@@ -98,14 +100,14 @@ export default function Crowd({ active = true }: { active?: boolean }) {
   useEffect(() => () => historyRequest.current?.abort(), []);
 
   useEffect(() => {
-    if (!lastFreeResult) return;
+    if (!lastFreeResult || revealingResult !== lastFreeResult) return;
     // Let the full ripple finish before offering the next step.
     const timer = setTimeout(() => {
       if (textArea.current?.checkVisibility() && !document.querySelector("dialog[open]")) { if (accountsEnabled) openAccount(); else limitDialog.current?.showModal(); }
       setLastFreeResult(null);
-    }, 1400);
+    }, 2800);
     return () => clearTimeout(timer);
-  }, [lastFreeResult, accountsEnabled, openAccount]);
+  }, [lastFreeResult, revealingResult, accountsEnabled, openAccount]);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
@@ -186,6 +188,9 @@ export default function Crowd({ active = true }: { active?: boolean }) {
 
   function restore(entry: SavedCrowd) {
     if (!account.ready || inFlight.current) return;
+    setPreviousResult(result);
+    setReplayVersion(version => version + 1);
+    setLastFreeResult(null);
     setResult(entry);
     setDraft(entry.event);
     setFailure(null);
@@ -309,7 +314,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
         <div className="examples"><span>Or try</span>{examples.map((example) => <button key={example.label} type="button" onClick={() => { setDraft(example.event); textArea.current?.focus(); }}>{example.label}<span aria-hidden="true"> +</span></button>)}</div>
       </section>
 
-      <CrowdExplorer result={result} previousResult={previousResult} pending={!!pending} restored={restored} mode={mode} onMode={setMode}
+      <CrowdExplorer result={result} previousResult={previousResult} pending={!!pending} replayVersion={replayVersion} onRevealStart={setRevealingResult} mode={mode} onMode={setMode}
         historyButton={<div className="crowd-actions"><Link className="collection-shortcut" href="/leaderboard">Leaderboard <span aria-hidden="true">→</span></Link><button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>History</button></div>}>
         <div className={pending ? "status" : "status sr-only"} role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored." : result ? "100 reactions ready." : ""}</div>
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}

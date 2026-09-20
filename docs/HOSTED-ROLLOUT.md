@@ -101,3 +101,17 @@ and Gallery APIs, Inter font and the existing public park crowd. The public
 crowd HTML contains intensity attributes and its deployed lavender cards were
 visually verified. Vercel's five-minute runtime-error scan returned none.
 The following documentation-only commit records this verified release.
+
+## Continuous crowd reveal release — September 19
+
+Lance authorized release of the current local checkpoint: roughly 2.4-second
+ripples on generation and saved-crowd selection, previous faces retained for
+History and collection browsing, white cards without intensity highlighting,
+and grouping toggles that rearrange cards without replaying faces. Includes
+the missing-share development-profiler workaround while preserving 404/noindex.
+
+Lint/types and 56 unit tests passed. Relevant desktop/mobile tests passed
+across the documented full/focused runs, including all 100 outgoing faces,
+repeated grouping toggles, History replay and missing-share navigation. The
+production build and local production-mode 404 check passed. No migrations,
+credentials, provider settings or paid model calls are part of this release.

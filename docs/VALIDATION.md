@@ -389,3 +389,77 @@ grouped views without generating a new crowd. Fresh combined check: lint,
 types, 56 unit tests, all 82 desktop/mobile browser cases and production build
 pass. Saved Play and Leaderboard visual checks passed, including both tiers.
 Logs: work/highlight-{check,e2e,build}.log. No paid model calls.
+
+### Slower reveal/replay and missing-crowd development error
+
+The new missing-crowd browser regression reproduced the negative Performance
+timestamp before the fix. The source is the bundled development RSC profiler,
+tracked at https://github.com/vercel/next.js/issues/86060. A small client
+boundary invokes Next's normal notFound path, avoiding rejection of the async
+Server Component. No Performance monkey patch, swallowed errors or dependency
+changes. Repeated reload/back-navigation passes on desktop/mobile with no
+page errors, true 404 and noindex. The built production server on temporary
+port 3102 also returned 404 with the correct message/noindex; it was stopped.
+The original browser review tab was refreshed and its issue badge is gone.
+
+Ripple now uses 800ms per tile and up to 1600ms diagonal stagger. An observer
+holds it until the grid intersects the viewport and disconnects after starting.
+New result IDs and explicit History selection replay it; an unchanged result
+does not restart on incidental re-renders. Saved replays start from neutral;
+new runs retain previous faces. Reduced motion shows final faces immediately.
+The automatic last-free-run offer waits 2800ms from reveal start and is cleared
+on History selection. No additional generation or data writes.
+
+Checks: lint/types and 56 unit tests pass. Full browser run: 81/84 passed; three
+test assertions needed adjustment for floating-point timing and waiting for
+the new Leaderboard route before scrolling. Final affected run: 14/14 passed,
+covering all three failures. All 84 cases pass across these runs. Production
+build and diff check pass. Saved History replay was inspected in the in-app
+browser. React review checked observer/timer cleanup, stable callback and
+result identity, unchanged scoring and accessibility labels.
+
+Logs: work/missing-{before,boundary}.log and
+work/reveal-{check,e2e,rerun,build,production}.log. Local changes only; no paid
+Jev calls, commit, push or deployment for this pass.
+
+### White cards and continuous transitions follow-up
+
+Lance rejected intensity highlighting. Removed its two CSS rules and the
+unused card data attribute. All 100 cards retain white backgrounds regardless
+of intensity; the scoring weights, score panel and person details are unchanged.
+
+Superseding the neutral replay described above, History uses the currently
+displayed result as the ripple's previous faces. Collections retain their last
+viewed result in component state, updating before rendering a new selection
+to avoid a neutral frame. This covers next/previous, browser Back, ranking
+changes and returning from the list within that collection. First arrivals
+without a previous crowd still start neutral. No persistent storage or new
+requests were introduced; the 2.4-second ripple and reduced-motion behavior
+remain in place.
+
+Lint/types and 56 unit tests pass. The 36 relevant desktop/mobile browser cases
+pass, including actual outgoing pseudo-element faces for all 100 people on
+Gallery next/back and Leaderboard next/previous, History previous-face checks,
+white card backgrounds across varied intensities, and existing saved-data /
+zero-extra-generation assertions. Production build and diff check pass.
+An actual local Leaderboard transition preserved all 100 outgoing faces and
+the white-card rendering was inspected. Logs:
+work/continuous-crowd-{check,e2e,build}.log. Local only; no paid model calls,
+commit, push or deployment.
+
+### Grouping toggles do not replay the reveal
+
+Changing People order / Group reactions now settles the current reveal before
+moving card nodes. The short layout movement is retained, but neither direction
+restarts the face ripple. A change in result/replay identity resets the settled
+state, so new runs and explicit History selections still animate. No requests,
+scoring or saved-data changes.
+
+The grouping regression checks all 100 faces have no CSS reveal and full
+opacity through repeated toggles, then confirms a new run restores the ripple.
+Lint/types and 56 unit tests passed. Initial relevant browser run: 33/34 passed;
+one existing replay assertion ran before the restored result had rendered.
+Added an explicit wait for all 100 reveal nodes. Focused feature/replay rerun:
+14/14 passed, covering that failure. Production build and diff check passed.
+Actual homepage toggles were verified in the in-app browser. Logs:
+work/group-toggle-{check,e2e,rerun,build}.log. Not committed or deployed.

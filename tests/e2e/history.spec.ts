@@ -44,10 +44,12 @@ test("saved runs survive reload and restore exact crowds without another API cal
   await expect(page.locator(".emoji-current").filter({ hasText: "😟" })).toHaveCount(50);
   const labels = await page.locator(".person").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("aria-label")));
   expect(labels).toEqual(people.map((p, i) => `${p.role}: ${i % 2 ? "Wants to celebrate" : "Feels worried"}`));
-  expect(await page.locator(".crowd-grid").evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+  expect(await page.locator(".crowd-grid").evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(200);
   await page.getByRole("button", { name: "History", exact: true }).click();
   await dialog.locator(".history-entry").first().click();
   await expect(page.locator(".emoji-current").filter({ hasText: "😀" })).toHaveCount(100);
+  await expect(page.locator('.emoji[data-previous="🥳"]')).toHaveCount(50);
+  await expect(page.locator('.emoji[data-previous="😟"]')).toHaveCount(50);
   expect(calls).toBe(3);
 });
 

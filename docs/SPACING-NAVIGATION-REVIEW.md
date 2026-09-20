@@ -77,6 +77,10 @@ Codex workspace. Release evidence is recorded in HOSTED-ROLLOUT.md.
 
 ## Follow-up: intensity highlighting
 
+Superseded by Lance's subsequent review: intensity-based card styling has
+been removed locally. Cards are white again; scoring is unchanged. See the
+continuous-transitions follow-up in VALIDATION.md for the latest local state.
+
 All full crowd grids use the existing versioned intensity weights: 0–2 retain
 white cards, 3 gets pale lavender, and 4 gets richer lavender with a stronger
 border. The shared grid covers Play, Gallery detail, Leaderboard and public

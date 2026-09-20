@@ -199,3 +199,20 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Lance authorized release of the spacing/navigation pass with reaction highlighting.
 - [x] Shared full grids highlight intensity 3 and 4 using existing scoring weights; saved crowds work without extra generation.
 - [x] Final combined validation: 56 unit tests, 82 desktop/mobile tests, build and saved-crowd visual checks pass. Release evidence: HOSTED-ROLLOUT.md.
+
+## September 19 — Slower replay and missing-crowd dev error
+
+- [x] Full-grid ripple takes roughly 2.4 seconds, starts when the grid enters view, and plays for new runs, History (including reopening the same crowd), Gallery, Leaderboard and public shares.
+- [x] Reduced motion remains immediate; saved replay makes no generation call. The last-free-run offer waits until after the visible ripple.
+- [x] Avoided Next's development RSC timing error on missing shares while preserving 404/noindex and the existing message.
+- [x] Lint/types, 56 unit tests, all 84 browser cases across full/focused runs, build, local production 404 and actual review-tab checks pass.
+- [x] Lance accepted this pass and authorized commit, push and deployment with the subsequent crowd-transition refinements.
+
+## September 19 — White cards and continuous crowd transitions
+
+- [x] Removed intensity-based card shading/borders; scoring and person intensity details remain intact.
+- [x] History transitions use the displayed crowd as their starting faces. Gallery/Leaderboard retain the prior crowd across next/previous, browser Back, list browsing and refresh within the collection.
+- [x] Retained the slower ripple, visibility trigger and reduced-motion support. Neutral starting faces are used when there is no previous crowd.
+- [x] Lint/types, 56 unit tests, 36 relevant desktop/mobile tests, production build and actual Leaderboard check pass; no paid model calls.
+- [x] Lance authorized the combined slower-reveal, 404, white-card and grouping-toggle release. Deployment evidence: HOSTED-ROLLOUT.md.
+- [x] People order / Group reactions now settle the current faces before moving cards, preventing CSS reveal restarts. New results and History selections still reveal. Lint/types, 56 unit tests, 34 relevant browser cases across initial/focused runs, build and actual toggle checks pass. Local only.

@@ -47,7 +47,8 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       expect(motion.lastOpacity).toBe("1");
     } else {
       expect(motion.count).toBe(200);
-      expect(Math.max(...motion.ends)).toBeLessThanOrEqual(1000);
+      expect(Math.max(...motion.ends)).toBeGreaterThan(2000);
+      expect(Math.round(Math.max(...motion.ends))).toBeLessThanOrEqual(2400);
       expect(motion.delays[0]).toBe(0);
       expect(motion.delays[1]).toBeGreaterThan(motion.delays[0]);
       expect(motion.delays[99]).toBeGreaterThan(motion.delays[1]);

@@ -6,9 +6,9 @@ import { crowdSections, parsePins, PINS_KEY, type ViewMode } from "@/lib/views";
 import CrowdImpact from "./crowd-impact";
 import { reactionIntensity } from "@/lib/impact";
 
-type Props = { result: CrowdResult | null; previousResult: CrowdResult | null; pending: boolean; restored: boolean; mode: ViewMode; onMode: (mode: ViewMode) => void; historyButton: ReactNode; children: ReactNode; showSpotlight?: boolean; idPrefix?: string };
+type Props = { result: CrowdResult | null; previousResult: CrowdResult | null; pending: boolean; replayVersion?: number; onRevealStart?: (requestId: string) => void; mode: ViewMode; onMode: (mode: ViewMode) => void; historyButton: ReactNode; children: ReactNode; showSpotlight?: boolean; idPrefix?: string };
 
-export default function CrowdExplorer({ result, previousResult, pending, restored, mode, onMode, historyButton, children, showSpotlight = true, idPrefix = "play" }: Props) {
+export default function CrowdExplorer({ result, previousResult, pending, replayVersion = 0, onRevealStart, mode, onMode, historyButton, children, showSpotlight = true, idPrefix = "play" }: Props) {
   const [personIndex, setPersonIndex] = useState(0);
   const [pins, setPins] = useState<string[]>([]);
   const [pinNotice, setPinNotice] = useState("");
@@ -18,10 +18,31 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
   const touch = useRef<{ x: number; y: number } | null>(null);
   const positions = useRef(new Map<string, { x: number; y: number }>());
   const previousMode = useRef(mode);
+  const [startedReveal, setStartedReveal] = useState("");
+  const [revealPresentation, setRevealPresentation] = useState({ key: "", settled: false });
+  const resultId = result?.requestId;
+  const revealKey = resultId ? `${resultId}:${replayVersion}` : "";
+  if (revealPresentation.key !== revealKey) {
+    setRevealPresentation({ key: revealKey, settled: false });
+  }
   const selected = new Map(result?.reactions.map((r) => [r.personId, r.reactionId]));
   const previous = new Map(previousResult?.reactions.map((r) => [r.personId, r.reactionId]));
   const person = people[personIndex];
   const reaction = reactionById.get(selected.get(person.id) ?? "neutral")!;
+
+  useEffect(() => {
+    if (!resultId || !grid.current) return;
+    // Collection headers can put the grid below the fold. Hold the ripple
+    // until it is visible, then play once for this result/history selection.
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      setStartedReveal(revealKey);
+      onRevealStart?.(resultId);
+      observer.disconnect();
+    });
+    observer.observe(grid.current);
+    return () => observer.disconnect();
+  }, [resultId, revealKey, onRevealStart]);
 
   useEffect(() => {
     // Hydrate browser-only preferences after the server's neutral first render.
@@ -60,6 +81,13 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
     dialog.current?.showModal();
   }
   function navigate(delta: number) { setPersonIndex((index) => (index + delta + people.length) % people.length); }
+  function changeMode(next: ViewMode) {
+    if (next === mode) return;
+    // Moving cards in the DOM can restart CSS animations. Settle this crowd's
+    // faces before regrouping; a new result/history selection can still reveal.
+    setRevealPresentation({ key: revealKey, settled: true });
+    onMode(next);
+  }
   function togglePin(id: string) {
     if (!pins.includes(id) && pins.length === 5) { setPinNotice("Unpin someone to add another."); return; }
     const next = pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id];
@@ -72,11 +100,11 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
     const r = reactionById.get(selected.get(p.id) ?? "neutral")!;
     const meaning = result ? r.meaning : "Awaiting an event";
     const rippleStyle = Object.fromEntries([10, 8, 5, 3].map((columns) => [
-      `--delay-${columns}`, `${440 * (Math.floor(index / columns) + index % columns) / (Math.floor(99 / columns) + columns - 1)}ms`,
+      `--delay-${columns}`, `${1600 * (Math.floor(index / columns) + index % columns) / (Math.floor(99 / columns) + columns - 1)}ms`,
     ])) as CSSProperties;
-    return <article className="person" key={p.id} data-person-id={p.id} data-intensity={result ? reactionIntensity(r.id) : undefined} aria-label={`${p.role}: ${meaning}`}>
+    return <article className="person" key={p.id} data-person-id={p.id} aria-label={`${p.role}: ${meaning}`}>
       <button className="person-open" type="button" onClick={(event) => openPerson(p.id, event.currentTarget)} aria-label={`Meet ${p.role}`} aria-describedby={`${idPrefix}-profile-${p.id}`}>
-        <span key={`${result?.requestId ?? "initial"}-${p.id}`} className={`emoji ${result && !restored ? "revealed" : ""}`} style={rippleStyle} data-previous={reactionById.get(previous.get(p.id) ?? "neutral")!.emoji} aria-hidden="true"><span className="emoji-current">{r.emoji}</span></span>
+        <span key={`${revealKey}-${p.id}`} className={`emoji ${result && !revealPresentation.settled ? "revealed" : ""}`} style={rippleStyle} data-previous={reactionById.get(previous.get(p.id) ?? "neutral")!.emoji} aria-hidden="true"><span className="emoji-current">{r.emoji}</span></span>
         <span className="person-role">{p.role}</span>
       </button>
       <div className="person-context" id={`${idPrefix}-profile-${p.id}`}><strong>{meaning}</strong><p>{p.profile}</p></div>
@@ -100,10 +128,10 @@ export default function CrowdExplorer({ result, previousResult, pending, restore
       {children}
       {result && <CrowdImpact key={result.requestId} result={result} pending={pending} />}
       <div className="crowd-toolbar"><div className="view-switch" role="group" aria-label="Crowd ordering">
-        <button type="button" aria-pressed={mode === "people"} onClick={() => onMode("people")}>People order</button>
-        <button type="button" aria-pressed={mode === "groups"} disabled={!result} onClick={() => onMode("groups")}>Group reactions</button>
+        <button type="button" aria-pressed={mode === "people"} onClick={() => changeMode("people")}>People order</button>
+        <button type="button" aria-pressed={mode === "groups"} disabled={!result} onClick={() => changeMode("groups")}>Group reactions</button>
       </div></div>
-      <div ref={grid} className={`crowd-grid ${mode === "groups" ? "is-grouped" : ""} ${pending ? "is-pending" : ""}`} aria-busy={pending}>
+      <div ref={grid} className={`crowd-grid ${mode === "groups" ? "is-grouped" : ""} ${pending ? "is-pending" : ""} ${startedReveal !== revealKey ? "reveal-waiting" : ""}`} aria-busy={pending}>
         {crowdSections(result, mode).flatMap((section) => [
           ...(section.name ? [<h3 className="group-heading" key={section.name} data-group-count={section.entries.length}>{section.name}<span>{section.entries.length}</span></h3>] : []),
           ...section.entries.map(({ person: p }) => tile(p, people.findIndex((entry) => entry.id === p.id))),

@@ -4,7 +4,7 @@ import { requestJson } from "@/lib/client-request";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { reactionById } from "@/lib/crowd";
+import { reactionById, type CrowdResult } from "@/lib/crowd";
 import { parseGallery, rankGallery, type GalleryEntry, type LeaderboardRanking } from "@/lib/gallery";
 import type { ViewMode } from "@/lib/views";
 import CrowdExplorer from "./crowd-explorer";
@@ -49,6 +49,18 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
   const detail = !!entry && (ranked || !!selectedId);
   const base = ranked ? "/leaderboard" : "/gallery";
   const collectionUrl = ranked && ranking === "impact" ? `${base}?sort=impact` : base;
+  const [crowdTransition, setCrowdTransition] = useState<{
+    selectionId: string | null; current: CrowdResult | null; previous: CrowdResult | null;
+  }>({ selectionId: null, current: null, previous: null });
+  const selectionId = status === "ready" && detail ? entry.id : null;
+  if (selectionId !== crowdTransition.selectionId) {
+    // Adjust before rendering the new grid so no neutral frame is painted.
+    // Retain the last crowd while browsing the list, refreshing or going back.
+    setCrowdTransition({ selectionId,
+      current: selectionId ? entry.result : crowdTransition.current,
+      previous: crowdTransition.current,
+    });
+  }
 
   async function load(signal?: AbortSignal) {
     try {
@@ -135,7 +147,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
         <div className="entry-meta"><span className={ranked && ranking === "claps" ? "active-metric" : undefined}><span aria-hidden="true">👏</span> {entry.claps.toLocaleString()} claps</span><span className={ranked && ranking === "impact" ? "active-metric" : undefined}><span aria-hidden="true">⚡</span> Crowd Impact {scoreCrowd(entry.result).score} / 100</span></div>
       </div>
       <div className="saved-crowd" key={`crowd-${entry.id}`}>
-        <CrowdExplorer idPrefix="collection" showSpotlight={false} result={entry.result} previousResult={null} pending={false} restored mode={view} onMode={setView} historyButton={<ShareReaction result={entry.result} mode={view} pending={false} />}>{null}</CrowdExplorer>
+        <CrowdExplorer idPrefix="collection" showSpotlight={false} result={entry.result} previousResult={crowdTransition.previous} pending={false} mode={view} onMode={setView} historyButton={<ShareReaction result={entry.result} mode={view} pending={false} />}>{null}</CrowdExplorer>
       </div>
       <ClapButton key={`claps-${entry.id}`} entry={entry} onSaved={onSaved} />
       <div className="viewer-bottom"><CrowdPager index={index} count={ordered.length} ranked={ranked} bottom onNavigate={navigate} /></div>

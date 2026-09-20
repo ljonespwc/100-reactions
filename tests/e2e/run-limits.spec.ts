@@ -20,6 +20,10 @@ test("third result precedes paid placeholder; sharing/history remain free after 
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".event-result")).toContainText("Everyone gets a garden.");
   await expect(page.locator(".limit-dialog")).not.toBeVisible();
+  await page.locator(".person").first().scrollIntoViewIfNeeded();
+  await expect(page.locator(".crowd-grid")).not.toHaveClass(/reveal-waiting/);
+  await page.waitForTimeout(1500);
+  await expect(page.locator(".limit-dialog")).not.toBeVisible();
   await expect(page.locator(".limit-dialog")).toBeVisible();
   await expect(page.locator(".run-pack")).toContainText("$10");
   await expect(page.locator(".run-pack")).toContainText("100 more runs");
@@ -82,7 +86,8 @@ test("unlimited local mode previews the payment modal without a run and still ge
   await expect(page.locator(".event-result")).toContainText("My local testing draft");
   await expect(page.locator(".status")).toContainText("100 reactions ready");
   // Wait beyond the automatic offer delay used by regular metered runs.
-  await page.waitForTimeout(1600);
+  await page.locator(".person").first().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(3000);
   await expect(page.locator(".limit-dialog")).not.toBeVisible();
   await page.getByRole("button", { name: "Preview payment modal" }).click();
   await expect(page.locator(".limit-dialog")).toBeVisible();

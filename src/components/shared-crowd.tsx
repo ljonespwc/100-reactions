@@ -11,7 +11,7 @@ export default function SharedCrowd({ result, sharePath }: { result: CrowdResult
   const [mode, setMode] = useState<ViewMode>("people");
   return <div className="collection-page shared-page">
     <div className="entry-hero"><h1>{result.event}</h1></div>
-    <CrowdExplorer idPrefix="shared" result={result} previousResult={null} pending={false} restored mode={mode} onMode={setMode} showSpotlight={false} historyButton={<ShareReaction result={result} mode={mode} pending={false} sharePath={sharePath} />}>{null}</CrowdExplorer>
+    <CrowdExplorer idPrefix="shared" result={result} previousResult={null} pending={false} mode={mode} onMode={setMode} showSpotlight={false} historyButton={<ShareReaction result={result} mode={mode} pending={false} sharePath={sharePath} />}>{null}</CrowdExplorer>
     <ReportShare shareId={result.requestId} />
     <div className="shared-cta"><Link href="/" className="collection-cta">Try your own event <span aria-hidden="true">↗</span></Link></div>
   </div>;

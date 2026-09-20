@@ -86,8 +86,9 @@ h2 { font-size: 24px; letter-spacing: -.8px; font-weight: 500; margin: 0; }
 .is-pending .emoji { opacity: .55; }
 .emoji { position: relative; --reveal-delay: var(--delay-10); }
 .emoji-current { display: block; }
-.revealed::before { content: attr(data-previous); position: absolute; inset: 0; animation: ripple-out 560ms ease-in var(--reveal-delay) both; }
-.revealed .emoji-current { animation: ripple-in 560ms ease-out var(--reveal-delay) both; }
+.revealed::before { content: attr(data-previous); position: absolute; inset: 0; animation: ripple-out 800ms ease-in var(--reveal-delay) both; }
+.revealed .emoji-current { animation: ripple-in 800ms ease-out var(--reveal-delay) both; }
+.reveal-waiting .revealed::before, .reveal-waiting .revealed .emoji-current { animation-play-state: paused; }
 @keyframes ripple-out { 0% { transform: scale(1); opacity: 1; } 32%, 100% { transform: scale(.35); opacity: 0; } }
 @keyframes ripple-in { 0%, 30% { transform: scale(.35); opacity: 0; } 65% { transform: scale(1.13); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 @media (max-width: 1000px) { .emoji { --reveal-delay: var(--delay-8); } }
@@ -118,8 +119,6 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .person-open { width: 100%; min-height: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; padding: 14px 6px; border: 0; border-radius: inherit; background: transparent; color: inherit; }
 .person-role { font-size: 10px; font-weight: 500; line-height: 1.3; min-height: 26px; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
 .person:focus-within { background: var(--crowd-tile); border-color: #b6baa9; z-index: 2; }
-.person[data-intensity="3"] { --crowd-tile: var(--lavender-soft); border-color: #cbbade; }
-.person[data-intensity="4"] { --crowd-tile: var(--lavender); border-color: #ad92c6; box-shadow: inset 0 0 0 1px #ad92c6; }
 .person:focus-within .person-context { display: block; }
 .is-grouped .person-context { display: none; }
 .crowd-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0; }

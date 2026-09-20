@@ -26,6 +26,19 @@ async function mockCollection(page: Page, options: { failVoteOnce?: boolean; emp
 }
 
 test("Gallery and Leaderboard share saved crowds; navigation preserves Play and exact reactions", async ({ page }, testInfo) => {
+  async function expectPreviousCrowd(index: number) {
+    const faces = await page.locator(".saved-crowd .crowd-grid").evaluate(grid => {
+      const animations = grid.getAnimations({ subtree: true });
+      animations.forEach(animation => { animation.pause(); animation.currentTime = 0; });
+      const faces = Array.from(grid.querySelectorAll(".emoji"), el => ({
+        emoji: getComputedStyle(el, "::before").content.slice(1, -1),
+        opacity: getComputedStyle(el, "::before").opacity,
+      }));
+      animations.forEach(animation => animation.finish());
+      return faces;
+    });
+    expect(faces).toEqual(people.map((_, j) => ({ emoji: palette[(j + index) % 100].emoji, opacity: "1" })));
+  }
   await mockCollection(page); let jevCalls = 0;
   await page.route("**/api/react", (route) => { jevCalls++; return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map((p) => ({ personId: p.id, reactionId: "happy" })) } }); });
   await page.goto("/");
@@ -45,7 +58,9 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   await page.getByRole("button", { name: "Close person" }).click();
   await page.getByRole("button", { name: "Next crowd", exact: true }).first().click();
   await expect(page.locator(".entry-hero h1")).toHaveText(fixtures()[1].result.event);
+  await expectPreviousCrowd(0);
   await page.goBack(); await expect(page.locator(".entry-hero h1")).toHaveText(fixtures()[0].result.event);
+  await expectPreviousCrowd(1);
   const lowerPager = page.getByRole("navigation", { name: "Gallery navigation after reactions", exact: true });
   await lowerPager.getByRole("button", { name: "Next crowd", exact: true }).click();
   await expect(page.locator(".entry-hero h1")).toHaveText(fixtures()[1].result.event);
@@ -56,6 +71,12 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Leaderboard", exact: true }).click();
   await expect(page.locator(".entry-hero h1")).toHaveText(fixtures()[1].result.event);
   await expect(page.locator(".rank-position")).toHaveText("#1 of 3");
+  await page.getByRole("navigation", { name: "Leaderboard navigation", exact: true }).getByRole("button", { name: "Next crowd", exact: true }).click();
+  await expect(page.locator(".entry-hero h1")).toHaveText(fixtures()[0].result.event);
+  await expectPreviousCrowd(1);
+  await page.getByRole("navigation", { name: "Leaderboard navigation", exact: true }).getByRole("button", { name: "Previous crowd", exact: true }).click();
+  await expect(page.locator(".entry-hero h1")).toHaveText(fixtures()[1].result.event);
+  await expectPreviousCrowd(0);
   await expect(page.getByRole("navigation", { name: "Leaderboard navigation", exact: true }).getByRole("button", { name: "Previous crowd" })).toBeDisabled();
   await page.screenshot({ path: `work/leaderboard-${testInfo.project.name}.png`, fullPage: true });
   await page.getByRole("link", { name: "Back to my crowd" }).click();

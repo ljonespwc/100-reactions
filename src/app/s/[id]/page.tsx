@@ -1,9 +1,9 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { readSharedCrowd } from "@/lib/share-store";
 import { excerpt } from "@/lib/share-preview";
 import SharedCrowd from "@/components/shared-crowd";
+import MissingShare from "@/components/missing-share";
 
 export const dynamic = "force-dynamic";
 const load = cache(readSharedCrowd);
@@ -19,6 +19,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function SharedPage({ params }: Props) {
   const { id } = await params; const result = await load(id);
-  if (!result) notFound();
+  if (!result) return <MissingShare />;
   return <SharedCrowd result={result} sharePath={`/s/${id}`} />;
 }

@@ -50,6 +50,13 @@ test("person cards navigate, wrap, swipe and return focus; Spotlight persists wi
 });
 
 test("grouping preserves 100 people, canonical card navigation and mode across runs without extra calls", async ({ page }, testInfo) => {
+  async function expectSettledFaces() {
+    const faces = await page.locator(".emoji-current").evaluateAll(nodes => nodes.map(node => ({
+      animation: getComputedStyle(node).animationName,
+      opacity: getComputedStyle(node).opacity,
+    })));
+    expect(faces).toEqual(people.map(() => ({ animation: "none", opacity: "1" })));
+  }
   let calls = 0;
   page.on("request", (request) => { if (request.url().endsWith("/api/react")) calls++; });
   await page.goto("/");
@@ -59,6 +66,11 @@ test("grouping preserves 100 people, canonical card navigation and mode across r
   await expect(page.getByRole("status")).toContainText("100 reactions ready");
   await page.getByRole("button", { name: "Group reactions", exact: true }).click();
   await expect(page.locator(".group-heading")).toHaveCount(10);
+  await expectSettledFaces();
+  await page.getByRole("button", { name: "People order", exact: true }).click();
+  await expectSettledFaces();
+  await page.getByRole("button", { name: "Group reactions", exact: true }).click();
+  await expectSettledFaces();
   expect(await page.locator(".group-heading").evaluateAll((nodes) => nodes.reduce((sum, n) => sum + Number((n as HTMLElement).dataset.groupCount), 0))).toBe(100);
   await expect(page.locator(".person")).toHaveCount(100);
   await page.getByRole("button", { name: "Meet Volunteer", exact: true }).click();
@@ -71,6 +83,7 @@ test("grouping preserves 100 people, canonical card navigation and mode across r
   await page.getByRole("textbox").fill("A second event");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".event-result")).toContainText("A second event");
+  await expect(page.locator(".emoji-current").first()).toHaveCSS("animation-name", "ripple-in");
   await expect(page.getByRole("button", { name: "Group reactions", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: "People order", exact: true }).click();
