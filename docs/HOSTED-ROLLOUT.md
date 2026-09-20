@@ -179,3 +179,7 @@ and no summary row or divider. The live account modal shows matching pricing
 and its split footer. The five-minute Vercel error scan found none. No live
 generation, email, report submission or payment was performed. This follow-up
 records verified acceptance.
+
+## Leaderboard and About design checkpoint
+
+Lance authorized committing, pushing and deploying the reviewed header, About copy and Leaderboard design. The header uses the green favicon and capitalized Reactions. About has personal copy, a centered Play 100 Reactions action and simplified project cards. Collection page titles are centered. Leaderboard has full-width sorting/share controls, a circular rank badge with 48px navigation targets, scenario and compact claps side by side on desktop, and scoring below the emoji grid. Responsive stacking preserves mobile usability. No schema, environment, pricing, provider or scoring-algorithm changes. The 100-case browser suite is verified across the combined run and targeted correction rerun; latest lint/types, 54 unit tests and build pass. Production acceptance follows after Git deployment.

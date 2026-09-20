@@ -69,7 +69,7 @@ test("old history, Gallery, Leaderboard and exports agree without spending a run
   await expect(page.locator(".leaderboard-controls")).toBeVisible();
   await checkReplay();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
-  await expect(page.locator(".entry-meta")).toContainText("8 claps");
+  await expect(page.locator(".applause-compact .clap-total")).toHaveText("8 claps");
   expect(runs).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

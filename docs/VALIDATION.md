@@ -598,3 +598,47 @@ Removed the strong/quiet summary row and its unused CSS, plus the top border and
 ### Shared-layout release checkpoint
 
 All 98 desktop/mobile browser cases pass in the combined pre-release run (work/shared-layout-release-e2e.log), complementing the latest score-card-cleanup lint/types, 54 unit tests and build. No paid generation, real email or payment calls were used. Hosted acceptance is recorded in HOSTED-ROLLOUT.md.
+
+### Header brand icon
+
+Capitalized Reactions in the shared navigation wordmark and replaced the asterisk with the existing SVG favicon at 34px. Visually verified on the local About page. Two desktop/mobile About checks, lint/types, 54 unit tests and production build pass. Logs: work/header-brand-{e2e,check,build}.log. Local only.
+
+### About copy and hierarchy
+
+Replaced technical model copy and the oversized creator heading with a personal introduction and a short invitation to play. Body copy is 20px desktop/18px mobile in the main ink color. Removed the Play arrow, project-card arrows and section divider, including the unused arrow styling. Actual local About screenshot reviewed; two desktop/mobile About checks, lint/types, 54 unit tests, build and diff check pass. Logs: work/about-copy-{check,e2e,build}.log. Local only.
+
+### About play button and external links
+
+Centered Play 100 Reactions below the copy with 32px spacing; live DOM confirms its center matches the copy container. Two desktop/mobile About checks pass (work/about-cta-e2e.log); diff check passes. All four project destinations returned HTTP 200. In-app browser target-blank Trolley click produced no new tab; opening that same URL directly loaded the game successfully. This points to in-app new-tab handling, not an invalid destination; normal external-link markup is retained. Local only.
+
+### Collection heading consistency
+
+Gallery overview and Leaderboard now use the same centered 40–64px page-title typography as About, with destination links in a separate row. Leaderboard keeps its title after loading and uses an h2 for the ranked event; Gallery details retain the event h1 and no redundant section heading. Existing event-card styles cover both heading levels and shared reactions remain event-first. Actual local Gallery and Leaderboard reviewed; 16 desktop/mobile collection and sharing tests, lint/types, 54 unit tests, production build and diff check pass. Logs: work/collection-headings-{check,e2e,build}.log. Local only.
+
+### Leaderboard actions
+
+Removed Leaderboard destination buttons and replaced Refresh ranking with the existing share component, keyed to the selected entry. Removed the duplicate grid share action only on Leaderboard; Gallery retains its controls. Retry loading remains available. Tests now use navigation/re-entry for rank reload and verify the moved share action opens a preview for the current entry. Eight browser cases passed initially; the two new share assertions were corrected to inspect the preview image alt text rather than nonexistent dialog body text, then both desktop/mobile cases passed. Lint/types, 54 unit tests, build and diff check pass. Live local Leaderboard appearance reviewed. Logs: work/leaderboard-actions-{check,e2e,e2e-retry,build}.log. Local only.
+
+### Leaderboard scenario arrows
+
+Moved rank to the sorting/share card as #1, #2, etc., without total count. Replaced Leaderboard Previous/Next text buttons with 44px-wide triangular controls beside the scenario, using native disabled states at list boundaries and accessible labels. Removed its bottom pager. Gallery navigation remains unchanged. Mobile controls wrap sorting above rank/share and preserve side arrows without horizontal overflow. Reviewed live desktop layout and mobile browser-test screenshot; all ten collection browser cases, lint/types, 54 unit tests, production build and diff check pass. Logs: work/leaderboard-arrows-{check,e2e,build}.log. Local only.
+
+### Circular rank navigation
+
+Moved triangular arrows beside a 64px light lavender circular rank badge; each arrow has a 48x48px target. Removed the obsolete scenario-side wrapper and CSS so the scenario uses its full normal width again. Ten collection checks plus two focused desktop/mobile checks for ranks 10–12, 48px targets, no overflow and last-item disabling pass. Lint/types, 54 unit tests and build pass (work/rank-circle-{check,e2e,build}.log; work/rank-circle-touch-e2e.log). A final 4px bottom-padding adjustment lifts the text optically by 2px inside the unchanged circle; live screenshot reviewed and diff check passes. Local only.
+
+### Leaderboard width and score placement
+
+Removed the width cap only for the Leaderboard control panel and reused CrowdExplorer impactPosition below for Leaderboard. Gallery retains its current layout. Actual local DOM confirms panel, grid and score share a 1168px width and left edge, with the score 22px below the grid. Lint/types, 54 unit tests, 16 desktop/mobile collection/scoring cases, build and diff check pass. Logs: work/leaderboard-score-placement-{check,e2e,build}.log. Local only.
+
+### Leaderboard scenario text only
+
+Removed clap and impact metadata from the Leaderboard scenario card and its unused active-metric CSS. Gallery metadata stays unchanged. Browser tests verify the card has no metadata while score and applause remain available below. Live DOM confirms only the event in the card. Twelve desktop/mobile collection cases, lint/types, 54 unit tests, build and diff check pass. Logs: work/scenario-copy-only-{check,e2e,build}.log. Local only. The saluting emoji uses Apple Color Emoji with visible overflow and ample card width; the half-face appearance is the Apple glyph design.
+
+### Scenario and claps side by side
+
+Leaderboard now places its existing scenario card and compact ClapButton in one grid row above the emojis. Live desktop measurements: scenario remains 940px wide, clap card 208px, gap 20px; both are 264px high and align with the 1168px control/grid width. Compact claps show only the 80px button and scenario total, with saving/allowance status retained for screen readers and visible retry errors preserved. Gallery clap layout is unchanged. Below 1100px viewport the cards stack. Twelve desktop/mobile collection tests (including clap persistence, limits and retry), lint/types, 54 unit tests, build and diff check pass. Actual local screenshot reviewed. Logs: work/scenario-clap-row-{check,e2e,build}.log. Local only.
+
+### Leaderboard/About release checkpoint
+
+The complete 100-case browser suite passed 98 cases initially; both old-history/scoring cases still expected claps in scenario metadata that Lance removed. Updated their assertion to the compact clap total; all four desktop/mobile scoring cases then passed. Evidence: work/leaderboard-release-e2e.log and work/leaderboard-release-impact-e2e.log. Latest implementation lint/types, 54 unit tests and build pass in scenario-clap-row logs. All providers are mocked for generation, email and payment tests. Hosted acceptance is tracked in HOSTED-ROLLOUT.md.

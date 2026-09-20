@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import Crowd from "./crowd";
@@ -19,7 +20,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   if (active && !visitedPlay) setVisitedPlay(true);
   return <main className={active ? "play-page" : undefined}>
     <header className="masthead">
-      <Link href="/" className="wordmark"><span aria-hidden="true">✳</span> 100 reactions</Link>
+      <Link href="/" className="wordmark"><Image src="/icon.svg" alt="" width={34} height={34} />100 Reactions</Link>
       <nav className="site-nav" aria-label="Main navigation">{navigation.map(([href, label]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>)}{account.enabled && <button className="account-nav" onClick={account.open}>{account.user ? "Account" : "Sign in"}</button>}</nav>
     </header>
     {account.loadError && <div className="payment-notice" role="alert">

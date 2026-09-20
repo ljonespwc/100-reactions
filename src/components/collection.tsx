@@ -103,10 +103,12 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
   }
 
   return <div className="collection-page">
-    {!detail && <section className="collection-intro">
-      <div><h1>{ranked ? "Leaderboard" : "Gallery"}</h1></div>
-      <Link className="collection-cta" href={ranked ? "/gallery" : "/leaderboard"}>{ranked ? "Browse the Gallery" : "Explore the Leaderboard"}<span aria-hidden="true">→</span></Link>
-    </section>}
+    {(ranked || !selectedId) && <header className="collection-intro">
+      <h1>{ranked ? "Leaderboard" : "Gallery"}</h1>
+    </header>}
+    {!ranked && !selectedId && <nav className="collection-overview-actions viewer-destinations" aria-label="Collection destinations">
+      <Link href="/leaderboard">Explore the Leaderboard</Link>
+    </nav>}
     {status === "loading" && <div className="collection-empty" role="status"><span className="collection-spinner" aria-hidden="true">✳</span><p>Loading crowds…</p></div>}
     {status !== "loading" && status !== "ready" && <div className="collection-empty" role="alert"><h2>Couldn’t load crowds.</h2><p>{status}</p><button className="collection-cta" onClick={refresh}>Try again</button></div>}
     {status === "ready" && !entries.length && !selectedId && <div className="collection-empty"><span aria-hidden="true">🌱</span><h2>No crowds yet.</h2><Link href="/" className="collection-cta">Create a crowd <span aria-hidden="true">→</span></Link></div>}
@@ -121,36 +123,43 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
       </Link>)}</div>
     </>}
     {status === "ready" && detail && <div className="collection-viewer" ref={viewer} tabIndex={-1}>
-      <header className="viewer-header">
-        <h2>{ranked ? "Leaderboard" : "Gallery"}</h2>
+      {!ranked && <header className="viewer-header">
         <nav className="viewer-destinations" aria-label="Collection destinations">
-          <Link href="/gallery">{ranked ? "Browse Gallery" : "Back to Gallery"}</Link>
+          <Link href="/gallery">Back to Gallery</Link>
           <Link href="/">Back to play</Link>
         </nav>
-      </header>
-      <div className="collection-controls">
+      </header>}
+      <div className={`collection-controls${ranked ? " leaderboard-panel" : ""}`}>
         {ranked && <div className="leaderboard-controls">
           <div className="view-switch leaderboard-switch" role="group" aria-label="Leaderboard ranking">
             <button type="button" aria-pressed={ranking === "claps"} onClick={() => changeRanking("claps")}><span aria-hidden="true">👏</span> Most applauded</button>
             <button type="button" aria-pressed={ranking === "impact"} onClick={() => changeRanking("impact")}><span aria-hidden="true">⚡</span> Biggest reactions</button>
           </div>
-          <button className="refresh-ranks" type="button" onClick={refresh}>Refresh ranking</button>
+          <nav className="rank-circle-navigation" aria-label="Leaderboard navigation">
+            <button type="button" onClick={() => navigate(-1)} disabled={index === 0} aria-label="Previous crowd"><span aria-hidden="true">◀</span></button>
+            <span className="rank-position" aria-label={`Rank ${index + 1}`}>#{index + 1}</span>
+            <button type="button" onClick={() => navigate(1)} disabled={index === ordered.length - 1} aria-label="Next crowd"><span aria-hidden="true">▶</span></button>
+          </nav>
+          <ShareReaction key={entry.id} result={entry.result} mode={view} pending={false} />
         </div>}
-        <CrowdPager index={index} count={ordered.length} ranked={ranked} onNavigate={navigate} />
+        {!ranked && <CrowdPager index={index} count={ordered.length} ranked={ranked} onNavigate={navigate} />}
       </div>
+      <div className={ranked ? "scenario-clap-row" : undefined}>
       <div className="entry-hero" key={entry.id} onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }} onTouchEnd={(e) => {
         const start = touch.current; touch.current = null; if (!start) return;
         const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
         if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.5) navigate(dx < 0 ? 1 : -1);
       }}>
-        <h1>{entry.result.event}</h1>
-        <div className="entry-meta"><span className={ranked && ranking === "claps" ? "active-metric" : undefined}><span aria-hidden="true">👏</span> {entry.claps.toLocaleString()} claps</span><span className={ranked && ranking === "impact" ? "active-metric" : undefined}><span aria-hidden="true">⚡</span> Crowd Impact {scoreCrowd(entry.result).score} / 100</span></div>
+        {ranked ? <h2 className="entry-title">{entry.result.event}</h2> : <h1 className="entry-title">{entry.result.event}</h1>}
+        {!ranked && <div className="entry-meta"><span><span aria-hidden="true">👏</span> {entry.claps.toLocaleString()} claps</span><span><span aria-hidden="true">⚡</span> Crowd Impact {scoreCrowd(entry.result).score} / 100</span></div>}
+      </div>
+      {ranked && <ClapButton key={`claps-${entry.id}`} entry={entry} onSaved={onSaved} compact />}
       </div>
       <div className="saved-crowd" key={`crowd-${entry.id}`}>
-        <CrowdExplorer idPrefix="collection" showSpotlight={false} result={entry.result} previousResult={crowdTransition.previous} pending={false} mode={view} onMode={setView} historyButton={<ShareReaction result={entry.result} mode={view} pending={false} />}>{null}</CrowdExplorer>
+        <CrowdExplorer impactPosition={ranked ? "below" : "above"} idPrefix="collection" showSpotlight={false} result={entry.result} previousResult={crowdTransition.previous} pending={false} mode={view} onMode={setView} historyButton={ranked ? null : <ShareReaction result={entry.result} mode={view} pending={false} />}>{null}</CrowdExplorer>
       </div>
-      <ClapButton key={`claps-${entry.id}`} entry={entry} onSaved={onSaved} />
-      <div className="viewer-bottom"><CrowdPager index={index} count={ordered.length} ranked={ranked} bottom onNavigate={navigate} /></div>
+      {!ranked && <ClapButton key={`claps-${entry.id}`} entry={entry} onSaved={onSaved} />}
+      {!ranked && <div className="viewer-bottom"><CrowdPager index={index} count={ordered.length} ranked={ranked} bottom onNavigate={navigate} /></div>}
     </div>}
   </div>;
 }

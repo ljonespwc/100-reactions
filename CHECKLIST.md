@@ -297,3 +297,25 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Shared-layout release checkpoint: all 98 desktop/mobile browser cases pass together with the latest lint/types, 54 unit tests and build. Lance authorized commit/push/deploy; hosted acceptance is tracked in HOSTED-ROLLOUT.md.
 
 - [x] Shared-layout implementation df7f00b verified live: hosted routes, actual shared-page geometry, account styling and runtime-error scan pass. Details in HOSTED-ROLLOUT.md.
+
+- [x] Global header uses 100 Reactions and the existing green favicon at 34px instead of the asterisk. Verified on local About; desktop/mobile checks, lint/types, 54 unit tests and build pass. Local only.
+
+- [x] About introduction rewritten in a personal, game-focused voice with larger, darker body text; removed the separate creator heading, Play/project arrows and project divider. Local visual review, desktop/mobile About checks, lint/types, 54 unit tests and build pass. Local only.
+
+- [x] About CTA now reads Play 100 Reactions and is centered below the copy. All four project URLs return HTTP 200; direct Trolley navigation works, while the in-app browser did not open the target-blank click. External link behavior retained. Local only.
+
+- [x] Gallery overview and Leaderboard use centered page titles matching About typography; destination links sit below, with event-first Gallery details and shared pages preserved. Local visual checks, 16 desktop/mobile collection/share checks, lint/types, 54 unit tests and build pass. Local only.
+
+- [x] Leaderboard removes Browse Gallery/Back to play and moves its single Share this reaction action into the sorting card, replacing Refresh ranking. Desktop/mobile navigation and current-entry share previews, checks and build pass. Local only.
+
+- [x] Leaderboard navigation uses disabled-at-boundary triangle controls beside the scenario, with rank alone centered in the top controls on desktop. Removed both the old top pager and bottom pager on Leaderboard; Gallery navigation retained. Checks, ten desktop/mobile cases and build pass. Local only.
+
+- [x] Rank uses a light 64px circular badge with adjacent 48px touch-target arrows in the top card; removed scenario-side arrows. Two-digit ranks and end boundaries verified on desktop/mobile. Number optically centered 2px upward after local visual review. Local only.
+
+- [x] Leaderboard control panel spans the full grid width; reaction score sits directly below the grid using the existing placement option. Live geometry, 16 desktop/mobile checks, lint/types, 54 unit tests and build pass. Local only.
+
+- [x] Leaderboard scenario card contains only the event; claps and score remain in their dedicated sections. Live DOM, 12 desktop/mobile cases, checks and build pass. Local only.
+
+- [x] Leaderboard scenario aligns left at its existing desktop width, with a compact, equal-height clap card beside it. Clap heading/meter removed from compact display; cards stack on smaller screens. Live visual alignment, 12 desktop/mobile collection tests, checks and build pass. Local only.
+
+- [x] Leaderboard/About release checkpoint: combined suite has 100 desktop/mobile cases; 98 passed initially, and the two stale scenario-metadata assertions pass after updating to the compact clap total (all four scoring cases rerun). Latest lint/types, 54 unit tests and build pass. Commit/push/production rollout authorized.
