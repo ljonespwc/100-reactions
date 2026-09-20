@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import people from "../../src/data/people.json";
 import palette from "../../src/data/reactions.json";
 import type { GalleryEntry } from "../../src/lib/gallery";
+import { leaderboardPage } from "../../src/lib/leaderboard-page";
 
 const fixtures = (): GalleryEntry[] => ["A city gives everyone a garden.", "Libraries stay open all night.", "Everyone can talk to animals."].map((event, i) => ({
   id: "saved-" + i, publishedAt: `2026-09-18T0${i}:00:00Z`, claps: i === 1 ? 4 : 0, yourClaps: 0,
@@ -23,7 +24,8 @@ async function mockCollection(page: Page, options: { failVoteOnce?: boolean; emp
   await page.route(/\/api\/(gallery|leaderboard)(\?.*)?$/, async (route) => {
     if (route.request().method() === "GET") {
       if (options.failLoadOnce && !loadRecovered) { await route.fulfill({ status: 503, json: {} }); return; }
-      await route.fulfill({ json: { entries } }); return;
+      const url = new URL(route.request().url());
+      await route.fulfill({ json: url.pathname.endsWith("leaderboard") ? leaderboardPage(entries, url.searchParams.get("sort") === "impact" ? "impact" : "claps", url.searchParams.get("entry")) : { entries } }); return;
     }
     votes++;
     const body = route.request().postDataJSON(); const entryId = body.entryId ?? body.runId; const { actionId } = body; const entry = entries.find((e) => e.id === entryId)!;

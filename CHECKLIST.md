@@ -1,5 +1,11 @@
 # Implementation checklist
 
+- [x] Homepage result panel now includes the full completed scenario. History restores clear the input; successful runs clear only the submitted draft, preserving a different draft typed while waiting. Failed requests retain text. Shared header explicitly uses Inter on every route, preloads its font and reserves scrollbar space to avoid navigation shifts. Local review only.
+
+- [x] Local follow-up replaces CSS particles with a lazy-loaded multicolour canvas-confetti burst and links View leaderboard to the submitted run. Leaderboard browsing has no top-20 cutoff: bounded batches support absolute ranks, direct links and adjacent navigation across all eligible submissions. SQL/RLS, ties, #25 submission links, #105 direct links and desktop/mobile boundaries verified. Database migration applied for the authorized release.
+
+- [x] Local leaderboard invitation polish: Join the leaderboard / See how your score stacks up / Post my score; 48 curated avatars behind a compact 12-choice picker; successful submission closes the modal, plays a two-second confetti burst and leaves a persistent confirmation/link. Reduced motion and failed-submission behavior verified. Avatar constraint migration applied for the authorized release.
+
 - [x] September 20 production acceptance: `d04bce4` READY with apex/www aliases; hosted guest/account leaderboard entry, profiles, share image, rankings, access boundaries, reports/removal and fixture cleanup passed. Live person modal transition verified. Details in `docs/HOSTED-ROLLOUT.md`.
 
 - [x] September 20 release checks: shared transition on all native app modals, reduced-motion support; 62 unit tests, 124 desktop/mobile cases, SQL security/behavior checks and production build pass. Leaderboard migration applied to Supabase before authorized commit/push/deploy.

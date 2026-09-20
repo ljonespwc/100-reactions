@@ -3,9 +3,10 @@ import { requestJson } from "@/lib/client-request";
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { people, reactionById, type CrowdResult } from "@/lib/crowd";
-import { parseGallery, rankGallery, type GalleryEntry, type LeaderboardRanking } from "@/lib/gallery";
+import { parseGallery, type GalleryEntry, type LeaderboardRanking } from "@/lib/gallery";
+import { parseLeaderboardPage } from "@/lib/leaderboard-page";
 import type { ViewMode } from "@/lib/views";
 import CrowdExplorer from "./crowd-explorer";
 import CrowdLabel from "./crowd-label";
@@ -38,18 +39,21 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
   const selectedId = params.get("entry");
   const ranking: LeaderboardRanking = params.get("sort") === "impact" ? "impact" : "claps";
   const [entries, setEntries] = useState<GalleryEntry[]>([]);
-  const [rankingSnapshot, setRankingSnapshot] = useState<GalleryEntry[]>([]);
-  const rankIds = useMemo(() => rankGallery(rankingSnapshot, ranking).map((e) => e.id), [rankingSnapshot, ranking]);
-  const [status, setStatus] = useState("loading");
+  const [loadStatus, setStatus] = useState("loading");
+  const [loadedSelection, setLoadedSelection] = useState<string | null>(null);
+  const [pageInfo, setPageInfo] = useState({ offset: 0, previous: null as string | null, next: null as string | null });
+  const loadedPage = useRef<{ key: string; ids: string[] } | null>(null);
+  const pageKey = `${mode}:${ranking}:${user?.id ?? "guest"}`;
   const [view, setView] = useState<ViewMode>("people");
   const viewer = useRef<HTMLDivElement>(null);
   const galleryScroll = useRef(0);
   const wasViewing = useRef(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const ranked = mode === "leaderboard";
-  const ordered = ranked ? rankIds.map((id) => entries.find((e) => e.id === id)!).filter(Boolean) : entries;
+  const ordered = entries;
   const index = selectedId ? ordered.findIndex((e) => e.id === selectedId) : ranked ? 0 : -1;
   const entry = ordered[index];
+  const status = loadStatus === "ready" && ranked && selectedId && !entry && loadedSelection !== selectedId ? "loading" : loadStatus;
   const detail = !!entry && (ranked || !!selectedId);
   const base = ranked ? "/leaderboard" : "/gallery";
   const collectionUrl = ranked && ranking === "impact" ? `${base}?sort=impact` : base;
@@ -66,22 +70,33 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
     });
   }
 
-  const load = useCallback(async (signal?: AbortSignal) => {
+  const load = useCallback(async (signal?: AbortSignal, target = selectedId) => {
     try {
-      const data = await requestJson(ranked ? `/api/leaderboard?sort=${ranking}` : "/api/gallery", {
+      const data = await requestJson(ranked ? `/api/leaderboard?sort=${ranking}${target ? `&entry=${encodeURIComponent(target)}` : ""}` : "/api/gallery", {
         cache: "no-store", signal, message: "The collection is taking a moment. Please try again.",
       });
-      const next = parseGallery(data);
+      const page = ranked ? parseLeaderboardPage(data) : null;
+      const next = page ? page.entries : parseGallery(data);
       if (signal?.aborted) return;
-      setEntries(next); setRankingSnapshot(next); setStatus("ready");
+      loadedPage.current = { key: pageKey, ids: next.map(entry => entry.id) };
+      setPageInfo(page ?? { offset: 0, previous: null, next: null });
+      setLoadedSelection(target);
+      setEntries(next); setStatus("ready");
     } catch (error) { if (!signal?.aborted) setStatus(error instanceof Error ? error.message : "The collection could not be loaded."); }
-  }, [ranked, ranking]);
+  }, [ranked, ranking, selectedId, pageKey]);
   useEffect(() => {
+    // Keep a batch's order stable while clapping and browsing within it.
+    if (loadedPage.current?.key === pageKey && (selectedId ? loadedPage.current.ids.includes(selectedId) : !ranked || pageInfo.offset === 0)) {
+      // Browser Back can return to this batch after a different batch failed.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStatus("ready");
+      return;
+    }
     // State changes in load happen after the network response, not synchronously.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     const controller = new AbortController(); void load(controller.signal);
     return () => controller.abort();
-  }, [user?.id, load]);
+  }, [load, pageKey, selectedId, ranked, pageInfo.offset]);
 
   useEffect(() => {
     if (detail) {
@@ -92,15 +107,15 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
   }, [detail, selectedId, mode]);
 
   function navigate(delta: number) {
-    const target = ordered[index + delta];
-    if (target) router.push(`${collectionUrl}${collectionUrl.includes("?") ? "&" : "?"}entry=${encodeURIComponent(target.id)}`, { scroll: false });
+    const target = ordered[index + delta]?.id ?? (ranked ? delta < 0 ? pageInfo.previous : pageInfo.next : null);
+    if (target) router.push(`${collectionUrl}${collectionUrl.includes("?") ? "&" : "?"}entry=${encodeURIComponent(target)}`, { scroll: false });
   }
   function changeRanking(next: LeaderboardRanking) {
     if (next === ranking) return;
     setStatus("loading");
     router.push(next === "impact" ? "/leaderboard?sort=impact" : "/leaderboard", { scroll: false });
   }
-  function refresh() { setStatus("loading"); router.replace(collectionUrl, { scroll: false }); void load(); }
+  function refresh() { setStatus("loading"); loadedPage.current = null; router.replace(collectionUrl, { scroll: false }); void load(undefined, null); }
   function onSaved(saved: GalleryEntry) {
     // Update counts in place; never reorder a visitor's current ranked browsing.
     setEntries((current) => current.map((e) => e.id === saved.id ? saved : e));
@@ -139,9 +154,9 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
             <button type="button" aria-pressed={ranking === "claps"} onClick={() => changeRanking("claps")}><span aria-hidden="true">👏</span> Most applauded</button>
           </div>
           <nav className="rank-circle-navigation" aria-label="Leaderboard navigation">
-            <button type="button" onClick={() => navigate(-1)} disabled={index === 0} aria-label="Previous crowd"><span aria-hidden="true">◀</span></button>
-            <span className="rank-position" aria-label={`Rank ${index + 1}`}>#{index + 1}</span>
-            <button type="button" onClick={() => navigate(1)} disabled={index === ordered.length - 1} aria-label="Next crowd"><span aria-hidden="true">▶</span></button>
+            <button type="button" onClick={() => navigate(-1)} disabled={index === 0 && !pageInfo.previous} aria-label="Previous crowd"><span aria-hidden="true">◀</span></button>
+            <span className="rank-position" aria-label={`Rank ${pageInfo.offset + index + 1}`}>#{pageInfo.offset + index + 1}</span>
+            <button type="button" onClick={() => navigate(1)} disabled={index === ordered.length - 1 && !pageInfo.next} aria-label="Next crowd"><span aria-hidden="true">▶</span></button>
           </nav>
         </div>}
         {!ranked && <CrowdPager index={index} count={ordered.length} ranked={ranked} onNavigate={navigate} />}

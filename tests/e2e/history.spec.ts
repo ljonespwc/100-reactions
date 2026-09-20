@@ -26,8 +26,13 @@ test("saved runs survive reload and restore exact crowds without another API cal
   await page.getByRole("textbox").fill(event);
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".emoji-current").filter({ hasText: "🥳" })).toHaveCount(50);
+  await expect(page.getByRole("textbox")).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Show their reactions" })).toBeDisabled();
+  await expect(page.locator(".result-row-event p")).toHaveText(event);
+  await page.getByRole("textbox").fill(event);
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".emoji-current").filter({ hasText: "😀" })).toHaveCount(100);
+  await page.getByRole("textbox").fill(event);
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".crowd-section").getByRole("alert")).toContainText("Please try again.");
   await page.reload();
@@ -40,7 +45,10 @@ test("saved runs survive reload and restore exact crowds without another API cal
   await dialog.locator(".history-entry").last().click();
   await expect(dialog).not.toBeVisible();
   await expectResultEvent(page, event);
-  await expect(page.getByRole("textbox")).toHaveValue(event);
+  await expect(page.getByRole("textbox")).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Show their reactions" })).toBeDisabled();
+  await expect(page.locator(".result-row-event p")).toHaveText(event);
+  await page.locator(".result-row").screenshot({ path: `work/history-result-${testInfo.project.name}.png` });
   await expect(page.getByRole("status")).toContainText("Saved reactions restored.");
   await expect(page.locator(".emoji-current").filter({ hasText: "🥳" })).toHaveCount(50);
   await expect(page.locator(".emoji-current").filter({ hasText: "😟" })).toHaveCount(50);

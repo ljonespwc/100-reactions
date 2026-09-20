@@ -1,5 +1,23 @@
 # Milestone 1 validation — September 18, 2026
 
+## September 20 — Scenario/result separation and stable header (local only)
+
+The yellow homepage result panel shows the full saved scenario above its score/actions. History replay clears the composer and disables submission until new text is entered. Successful generation clears the submitted draft; a different draft typed during the request survives, and failures retain editable text. The displayed scenario remains tied to the completed result through edits, pending requests and failures. Other result pages already display scenarios separately from input. The shared header now explicitly uses Inter on all routes with a font preload and stable scrollbar gutter; its previous route-dependent Inter/Arial inheritance changed both typography and geometry.
+
+Lint/types, 64 unit tests, all 128 desktop/mobile browser cases and production build pass (`work/composer-header-{check,e2e,build}.log`). Header tests compare exact logo/tagline/link font styles and rectangles across Play, Gallery, Leaderboard and About on both viewports. Actual in-app history replay confirms the empty placeholder, disabled submit and full scenario in the yellow panel; actual Play/Gallery logo and nav rectangles were identical. Existing draft preservation, account history, paid flows, sharing and leaderboard tests pass. No new generation/provider calls or production changes.
+
+## September 20 — Confetti burst and complete leaderboard browsing (local only)
+
+Supersedes the CSS confetti below: canvas-confetti loads only after successful submission, waits for the modal exit, then launches 170 multicolour pieces over roughly four seconds. The canvas ignores pointer input and is removed after completion or component cleanup. Reduced-motion users retain the confirmation without a burst. Screenshots show the burst on desktop/mobile; automated canvas checks verify more than three rendered colours. Both View leaderboard links target the submitted run in score order.
+
+The leaderboard now browses all eligible submissions in bounded 20-entry batches. Server ranks use the same metric/time/ID tie ordering; each batch includes an absolute offset and adjacent entry IDs. Browser tests cover a submitted run opening at #25, both sides of a batch boundary, Back/reload, #105 and the last-entry boundary, missing entries, both rankings, and stable in-batch order. Rank badges expand for longer numbers while keeping two-digit circles and 48px arrow targets. The actual local leaderboard was inspected in the in-app browser. SQL checks cover 45 submissions, score ties, applause ordering, removed/disabled entries, existing retry/ownership protections and denial of browser-role RPC access. Both new migrations remain unapplied to hosted Supabase. No production writes or paid generation calls.
+
+Evidence: `work/leaderboard-burst-{check,e2e,db,build}.log` — lint/types, 64 unit tests, 48 relevant desktop/mobile cases, isolated PostgreSQL checks and production build passed. A final focused check also covers returning with Browser Back after a failed batch load (`work/leaderboard-burst-recovery.log`).
+
+## September 20 — Leaderboard invitation polish (local only)
+
+Expanded the curated picker to 48 choices, initially 12 with the selected extra emoji retained after collapse. Successful posting closes the modal with native focus restoration; 24 CSS confetti pieces animate for 1.8 seconds after a 200ms exit delay, then are removed. Confirmation/View leaderboard persists. Reduced-motion users get the same confirmation without particles. Failed/moderated submissions remain editable and never celebrate. Lint/types, 62 unit tests, 16 desktop/mobile browser cases, SQL migration/constraint checks and production build passed (`work/leaderboard-polish-{check,e2e,db,build}.log`). Actual local modal and expanded picker inspected. No production writes or paid generation calls.
+
 ## September 20 — Release checkpoint
 
 All native app dialogs now share the approved 180ms fade, 10px upward entrance and backdrop fade through one CSS rule; reduced-motion presentation stays immediate. Full 124-case desktop/mobile suite passed after the history helper was updated to wait for the new sharing-dialog exit transition. Lint/types, all 62 unit tests, isolated PostgreSQL RLS/leaderboard checks and production build passed. Logs: `work/release-{check,build,db,e2e-final}.log`. Supabase migration `202609200001_leaderboard` applied before the authorized main-branch push.

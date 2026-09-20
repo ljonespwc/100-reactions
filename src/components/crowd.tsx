@@ -159,7 +159,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
     setReplayVersion(version => version + 1);
     setLastFreeResult(null);
     setResult(entry);
-    setDraft(entry.event);
+    setDraft("");
     setFailure(null);
     setRestored(true);
     historyDialog.current?.close();
@@ -195,6 +195,8 @@ export default function Crowd({ active = true }: { active?: boolean }) {
       const nextResult = parseCrowdResult(data, requestId, event);
       setPreviousResult(result);
       setResult(nextResult);
+      // Keep a new draft typed while this request was running.
+      setDraft(current => current.trim() === event ? "" : current);
       setRestored(false);
       if (a?.remaining === 0 && !a.localUnlimited && !a.paidRemaining) setLastFreeResult(requestId);
       // The server knows which identity owned this request, even if sign-in

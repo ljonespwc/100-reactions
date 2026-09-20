@@ -28,8 +28,8 @@ begin
   assert app_enter_leaderboard('lb-guest','guest',null,'Replacement','🤖',repeat('a',32),100,'v1');
   assert (select count(*) from app_leaderboard)=1;
   assert (select score=40 and display_name='Fox' and crowd_id='everyday-people' and crowd_version=1 from app_leaderboard where id='lb-guest');
-  assert app_enter_leaderboard('lb-account','different-browser',uid,'Lance','😎',repeat('b',32),74,'v1');
-  assert (select display_name='Lance' and avatar='😎' from app_player_profiles where user_id=uid);
+  assert app_enter_leaderboard('lb-account','different-browser',uid,'Lance','🍕',repeat('b',32),74,'v1');
+  assert (select display_name='Lance' and avatar='🍕' from app_player_profiles where user_id=uid);
   assert (select count(*) from app_gallery)=0;
   r:=app_read_leaderboard('ip',uid,'impact');
   assert r->0->>'id'='lb-account';
@@ -78,4 +78,44 @@ end $$;
 reset role;
 set local role service_role;
 select public.app_read_leaderboard('ip',null,'impact')='[]'::jsonb as service_can_read;
+reset role;
+
+do $$
+declare r jsonb; fixture jsonb; entry_id text; share_id text;
+begin
+  assert not has_function_privilege('anon','app_read_leaderboard(text,uuid,text,text)','execute');
+  assert not has_function_privilege('authenticated','app_read_leaderboard(text,uuid,text,text)','execute');
+  assert has_function_privilege('service_role','app_read_leaderboard(text,uuid,text,text)','execute');
+  for i in 1..45 loop
+    entry_id := 'page-'||lpad(i::text,3,'0'); share_id := md5(entry_id);
+    fixture := jsonb_build_object('requestId',entry_id,'event','Page test '||i,'reactions','[]'::jsonb);
+    insert into app_runs(request_id,visitor,ip,event,status,charged,result)
+      values(entry_id,'page-guest','page-ip','Page test '||i,'complete',true,fixture);
+    perform app_publish_share(share_id,'fixture',fixture,'png','fixture',entry_id);
+    assert app_enter_leaderboard(entry_id,'page-guest',null,'Pager','🦊',share_id,50,'v1');
+  end loop;
+  update app_leaderboard set published_at='2026-09-20T00:00:00Z' where id like 'page-%';
+  r := app_read_leaderboard('ip',null,'impact',null);
+  assert r->>'total'='45' and r->>'offset'='0' and jsonb_array_length(r->'entries')=20;
+  assert r->>'previous' is null and r->>'next'='page-021';
+  r := app_read_leaderboard('ip',null,'impact','page-025');
+  assert r->>'offset'='20' and r->'entries'->4->>'id'='page-025';
+  assert r->>'previous'='page-020' and r->>'next'='page-041';
+  r := app_read_leaderboard('ip',null,'impact','page-045');
+  assert r->>'offset'='40' and jsonb_array_length(r->'entries')=5 and r->>'next' is null;
+  perform app_leaderboard_clap('voter',null,'page-045','vote');
+  assert app_read_leaderboard('ip',null,'claps','page-045')->'entries'->0->>'id'='page-045';
+  update app_leaderboard set removed_at=now() where id='page-001';
+  update app_shares set disabled_at=now() where id=md5('page-002');
+  r := app_read_leaderboard('ip',null,'impact','page-025');
+  assert r->>'total'='43' and r->'entries'->2->>'id'='page-025';
+  r := app_read_leaderboard('ip',null,'impact','page-001');
+  assert r->>'offset'='0' and r->'entries'->0->>'id'='page-003';
+  raise notice 'PASS: unrestricted leaderboard batches, selected rank, ties, applause order, removals and grants';
+end $$;
+set local role anon;
+do $$ begin
+  begin perform public.app_read_leaderboard('ip',null,'impact','page-025'); raise exception 'Anonymous paged RPC was permitted';
+  exception when insufficient_privilege then null; end;
+end $$;
 reset role;

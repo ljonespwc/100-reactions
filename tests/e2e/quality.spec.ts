@@ -9,6 +9,27 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/api/react", route => route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: allowance(2) } }));
 });
 
+test("header font and geometry stay fixed across Play, Gallery, Leaderboard and About", async ({ page }) => {
+  await page.route("**/api/account", route => route.fulfill({ json: { enabled: true, user: null } }));
+  await page.route("**/api/gallery", route => route.fulfill({ json: { entries: [] } }));
+  await page.route("**/api/leaderboard**", route => route.fulfill({ json: { entries: [], offset: 0, total: 0, previous: null, next: null } }));
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const measure = () => page.locator(".masthead").evaluate(header =>
+    [header, ...header.querySelectorAll(".wordmark, .wordmark img, .wordmark-copy > span, .site-nav > *")].map(el => {
+      const rect = el.getBoundingClientRect(), style = getComputedStyle(el);
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, font: style.fontFamily, size: style.fontSize, weight: style.fontWeight };
+    }));
+  const baseline = await measure();
+  expect(baseline[0].font).toContain("Inter");
+  for (const label of ["Gallery", "Leaderboard", "About", "Play"]) {
+    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: label, exact: true }).click();
+    await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
+    expect(await measure()).toEqual(baseline);
+  }
+});
+
 test("startup failure explains the disabled composer and Retry restores the unchanged draft", async ({ page }) => {
   let failing = true;
   await page.route("**/api/account", route => failing

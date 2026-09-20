@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { parseCrowdResult, type CrowdResult } from "./crowd";
-import { parseGallery, rankGallery, type LeaderboardRanking } from "./gallery";
+import { parseGallery, type LeaderboardRanking } from "./gallery";
+import { leaderboardPage, parseLeaderboardPage } from "./leaderboard-page";
 import { curateGallery, giveClap, localLeaderboardEntry, publishLocalLeaderboard, readGallery } from "./gallery-store";
 import { context, isHosted, rpc, service, trustedIp } from "./hosted";
 import { IMPACT_VERSION, scoreCrowd } from "./impact";
@@ -43,11 +44,11 @@ export async function leaderboardStatus(id: string, identity: LeaderboardIdentit
   const entry = await localLeaderboardEntry(id, LEADERBOARD_PATH);
   return { eligible: true, state: await localBlocked(result.event) || entry && !entry.visible ? "removed" : entry ? "entered" : "available", player };
 }
-export async function readLeaderboard(identity: LeaderboardIdentity, ranking: LeaderboardRanking) {
-  if (isHosted()) return parseGallery({ entries: await rpc("app_read_leaderboard", { ...args(identity), p_sort: ranking }) });
+export async function readLeaderboard(identity: LeaderboardIdentity, ranking: LeaderboardRanking, selected: string | null = null) {
+  if (isHosted()) return parseLeaderboardPage(await rpc("app_read_leaderboard", { ...args(identity), p_sort: ranking, p_entry: selected }));
   const entries = await readGallery(identity.ip, LEADERBOARD_PATH);
   const allowed = await Promise.all(entries.map(async entry => await localBlocked(entry.result.event) ? null : entry));
-  return rankGallery(allowed.filter(entry => entry !== null), ranking);
+  return leaderboardPage(allowed.filter(entry => entry !== null), ranking, selected);
 }
 export async function publishLeaderboard(result: CrowdResult, player: Player, shareId: string, identity: LeaderboardIdentity) {
   const score = scoreCrowd(result).score;

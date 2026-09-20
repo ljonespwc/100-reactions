@@ -55,10 +55,10 @@ test("curation keeps editorial order, hiding/republication keeps votes, and corr
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
-test("ranking has deterministic ties and a twenty-entry limit; malformed counters/results are rejected", () => {
+test("ranking has deterministic ties without an entry cutoff; malformed counters/results are rejected", () => {
   const entries = Array.from({ length: 24 }, (_, i) => ({ id: "entry-" + String(i).padStart(2, "0"), result: crowd("entry-" + String(i).padStart(2, "0")), publishedAt: "2026-09-18T00:00:00Z", claps: 0, yourClaps: 0 }));
-  assert.deepEqual(rankGallery([...entries].reverse()).map((e) => e.id), entries.slice(0, 20).map((e) => e.id));
-  assert.deepEqual(rankGallery([...entries].reverse(), "impact").map((e) => e.id), entries.slice(0, 20).map((e) => e.id));
+  assert.deepEqual(rankGallery([...entries].reverse()).map((e) => e.id), entries.map((e) => e.id));
+  assert.deepEqual(rankGallery([...entries].reverse(), "impact").map((e) => e.id), entries.map((e) => e.id));
   assert.throws(() => parseGallery({ entries: [{ ...entries[0], yourClaps: 51 }] }));
   assert.throws(() => parseGallery({ entries: [{ ...entries[0], result: { ...entries[0].result, reactions: [] } }] }));
 });

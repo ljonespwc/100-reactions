@@ -4,11 +4,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { people } from "../src/lib/crowd";
-import { parsePlayer } from "../src/lib/player";
+import { PLAYER_AVATARS, parsePlayer } from "../src/lib/player";
 import { completedRun, reserve, startRun, finishRun, RunError } from "../src/lib/run-store";
 import { curateGallery, giveClap, localLeaderboardEntry, publishLocalLeaderboard, readGallery } from "../src/lib/gallery-store";
 import { createLeaderboardHandlers } from "../src/lib/leaderboard-api";
 import { rankGallery } from "../src/lib/gallery";
+import { leaderboardPage, parseLeaderboardPage } from "../src/lib/leaderboard-page";
 import { scoreCrowd } from "../src/lib/impact";
 
 const result = { requestId: "verified-1", event: "Everyone can understand their cat.", reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })) };
@@ -17,6 +18,8 @@ const credit = { player, shareId: "b".repeat(32) };
 const request = (body: unknown, origin = "http://localhost:3100") => new Request("http://localhost:3100/api/leaderboard", { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body) });
 
 test("player identity allows simple names, never arbitrary avatars, emails or markup", () => {
+  assert.equal(new Set(PLAYER_AVATARS).size, 48);
+  for (const avatar of PLAYER_AVATARS) assert.equal(parsePlayer({ ...player, avatar }).avatar, avatar);
   assert.deepEqual(parsePlayer({ ...player, displayName: "  Zoë   O’Neil " }), { ...player, displayName: "Zoë O’Neil" });
   for (const patch of [{ displayName: "a" }, { displayName: "x".repeat(25) }, { displayName: "me@example.com" }, { displayName: "<script>" }, { displayName: "Hidden\u202etext" }, { avatar: "https://example.com/photo.png" }, { owner: true }]) assert.throws(() => parsePlayer({ ...player, ...patch }));
 });
@@ -77,9 +80,44 @@ test("API rejects forged scores/results, cross-origin writes, unverified runs an
   const response = await blocked.POST(request(body)); assert.equal(response.status, 422); assert.match((await response.json()).error, /display name/); assert.equal(published, 1);
 });
 
-test("rankings retain deterministic ties and cap entries at 20", () => {
+test("rankings retain deterministic ties without a top-20 cutoff", () => {
   const entries = Array.from({ length: 25 }, (_, i) => ({ id: String(i).padStart(2, "0"), result, publishedAt: "2026-09-20T00:00:00Z", claps: i, yourClaps: 0, leaderboard: credit }));
-  assert.equal(rankGallery(entries, "impact").length, 20);
+  assert.equal(rankGallery(entries, "impact").length, 25);
   assert.equal(rankGallery(entries, "impact")[0].id, "00");
   assert.equal(rankGallery(entries, "claps")[0].id, "24");
+});
+
+test("leaderboard batches reach every entry, preserve ties and report absolute rank offsets", () => {
+  const entries = Array.from({ length: 45 }, (_, i) => {
+    const id = `run-${String(i).padStart(3, "0")}`;
+    return { id, result: { ...result, requestId: id, crowdId: "everyday-people", crowdVersion: 1 }, publishedAt: "2026-09-20T00:00:00Z", claps: i, yourClaps: 0, leaderboard: credit };
+  });
+  const first = leaderboardPage([...entries].reverse(), "impact", null);
+  assert.equal(first.entries.length, 20); assert.equal(first.total, 45); assert.equal(first.offset, 0);
+  assert.equal(first.previous, null); assert.equal(first.next, "run-020");
+  const middle = leaderboardPage(entries, "impact", "run-024");
+  assert.equal(middle.offset + middle.entries.findIndex(e => e.id === "run-024") + 1, 25);
+  assert.equal(middle.previous, "run-019"); assert.equal(middle.next, "run-040");
+  const last = leaderboardPage(entries, "impact", middle.next);
+  assert.equal(last.offset, 40); assert.equal(last.entries.length, 5); assert.equal(last.next, null);
+  const applauded = leaderboardPage(entries, "claps", "run-000");
+  assert.equal(applauded.offset + applauded.entries.findIndex(e => e.id === "run-000") + 1, 45);
+  assert.deepEqual(parseLeaderboardPage(middle), middle);
+  assert.throws(() => parseLeaderboardPage({ ...middle, offset: -1 }));
+  assert.throws(() => parseLeaderboardPage({ ...middle, total: 1 }));
+  assert.throws(() => parseLeaderboardPage({ ...middle, next: "<invalid>" }));
+  assert.deepEqual(leaderboardPage(entries, "impact", "removed"), first);
+});
+
+test("leaderboard GET forwards the requested entry and sort without exposing private eligibility", async () => {
+  const page = leaderboardPage([], "impact", null);
+  const handlers = createLeaderboardHandlers({
+    leaderboardIdentity: async () => ({ ip: "guest", visitor: "guest", userId: null }),
+    readLeaderboard: async (_identity, ranking, selected) => {
+      assert.equal(ranking, "impact"); assert.equal(selected, "run-024"); return page;
+    },
+  });
+  const response = await handlers.GET(new Request("http://localhost:3100/api/leaderboard?sort=impact&entry=run-024"));
+  assert.deepEqual(await response.json(), page);
+  assert.equal((await handlers.GET(new Request("http://localhost:3100/api/leaderboard?entry=%3Cbad%3E"))).status, 400);
 });

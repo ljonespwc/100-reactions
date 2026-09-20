@@ -5,7 +5,7 @@ import people from "../../src/data/people.json";
 const saved = { requestId: "old-crowd", event: "An event saved before scoring existed.", savedAt: "2026-09-18T12:00:00Z", reactions: people.map((p, i) => ({ personId: p.id, reactionId: ["neutral", "watching", "happy", "fired_up", "heartbroken"][i % 5] })) };
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 3, available: false, reason: "free_limit" } } }));
-  await page.route(/\/api\/(gallery|leaderboard)(\?.*)?$/, route => route.fulfill({ json: { entries: [{ id: saved.requestId, publishedAt: saved.savedAt, result: saved, claps: 8, yourClaps: 0 }] } }));
+  await page.route(/\/api\/(gallery|leaderboard)(\?.*)?$/, route => route.fulfill({ json: { offset: 0, total: 1, previous: null, next: null, entries: [{ id: saved.requestId, publishedAt: saved.savedAt, result: saved, claps: 8, yourClaps: 0 }] } }));
 });
 
 test("old history, Gallery, Leaderboard and sharing agree without spending a run", async ({ page }, info) => {
@@ -39,7 +39,7 @@ test("old history, Gallery, Leaderboard and sharing agree without spending a run
   const compact = page.getByRole("region", { name: "Reaction result", exact: true });
   await expect(compact).toContainText("50/100");
   await expect(compact.getByRole("button", { name: "Share this reaction" })).toBeEnabled();
-  await expect(compact.getByRole("button", { name: "Enter the leaderboard" })).toBeEnabled();
+  await expect(compact.getByRole("button", { name: "Join the leaderboard" })).toBeEnabled();
   expect(await compact.evaluate(el => getComputedStyle(el).position)).toBe("static");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator(".play-controls").screenshot({ path: `work/integrated-controls-result-${info.project.name}.png` });
@@ -93,13 +93,22 @@ test("score follows the completed result through draft edits, pending runs, and 
   await page.getByRole("textbox").fill("First event"); await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await page.getByRole("textbox").fill("Second event");
+  await expect(page.locator(".result-row-event p")).toHaveText("First event");
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".impact-overview .impact-title:visible")).toHaveText("PREVIOUS REACTION SCORE");
-  await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100"); release();
+  await expect(page.locator(".result-row-event")).toContainText("Previous scenario");
+  await expect(page.locator(".result-row-event p")).toHaveText("First event");
+  await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
+  await page.getByRole("textbox").fill("My next idea while waiting");
+  release();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "100 out of 100");
+  await expect(page.locator(".result-row-event p")).toHaveText("Second event");
+  await expect(page.getByRole("textbox")).toHaveValue("My next idea while waiting");
   await page.getByRole("textbox").fill("Failed event"); await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".error[role=alert]")).toContainText("A test failure");
+  await expect(page.getByRole("textbox")).toHaveValue("Failed event");
+  await expect(page.locator(".result-row-event p")).toHaveText("Second event");
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "100 out of 100");
   await expectResultEvent(page, "Second event");
 });

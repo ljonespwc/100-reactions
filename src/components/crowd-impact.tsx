@@ -6,6 +6,7 @@ import { IMPACT_TIERS, scoreCrowd } from "@/lib/impact";
 export default function CrowdImpact({ result, pending, sharePath, canEnter = false, compact = false }: { compact?: boolean; canEnter?: boolean; result: CrowdResult; pending: boolean; sharePath?: string }) {
   const impact = scoreCrowd(result);
   if (compact) return <section className="result-row" aria-label="Reaction result">
+    <div className="result-row-event"><span>{pending ? "Previous scenario" : "What happened?"}</span><p>{result.event}</p></div>
     <div className="result-row-score"><h2>{pending ? "Previous reaction score" : "Reaction score"}</h2><span aria-label={`${impact.score} out of 100`}><strong>{impact.score}</strong>/100</span></div>
     <div className="result-row-actions"><ShareReaction result={result} pending={pending} sharePath={sharePath} />{canEnter && <EnterLeaderboard result={result} pending={pending} />}</div>
   </section>;

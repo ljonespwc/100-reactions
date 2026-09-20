@@ -205,7 +205,7 @@ test("person previews require hover support; touch opens the modal without a too
 
 test("person detail counts exact matching reactions without repeating the event or intensity", async ({ page }) => {
   const event = "A saved scenario for the simplified person modal.";
-  await page.route(/\/api\/(gallery|leaderboard)(\?.*)?$/, route => route.fulfill({ json: { entries: [{ id: "person-counts", publishedAt: "2026-09-18T12:00:00Z", claps: 0, yourClaps: 0, result: { requestId: "person-counts", event, reactions: people.map((p, i) => ({ personId: p.id, reactionId: i === 0 ? "neutral" : i < 3 ? "happy" : "fired_up" })) } }] } }));
+  await page.route(/\/api\/(gallery|leaderboard)(\?.*)?$/, route => route.fulfill({ json: { offset: 0, total: 1, previous: null, next: null, entries: [{ id: "person-counts", publishedAt: "2026-09-18T12:00:00Z", claps: 0, yourClaps: 0, result: { requestId: "person-counts", event, reactions: people.map((p, i) => ({ personId: p.id, reactionId: i === 0 ? "neutral" : i < 3 ? "happy" : "fired_up" })) } }] } }));
   await page.goto("/leaderboard");
   await page.getByRole("button", { name: "Meet Mom", exact: true }).click();
   const modal = page.locator(".person-dialog[open]");

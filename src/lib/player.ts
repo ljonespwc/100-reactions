@@ -1,6 +1,11 @@
 import { isRecord } from "./crowd";
 
-export const PLAYER_AVATARS = ["😎", "🤖", "🦊", "🐸", "🐙", "🦄", "🚀", "🌵", "🍋", "🎯", "👻", "🔥"] as const;
+export const PLAYER_AVATARS = [
+  "😎", "🤖", "🦊", "🐸", "🐙", "🦄", "🚀", "🌵", "🍋", "🎯", "👻", "🔥",
+  "🤩", "🥳", "🧐", "😈", "👽", "💀", "🐱", "🐶", "🐼", "🐨", "🐯", "🦁",
+  "🐵", "🦉", "🐧", "🦋", "🐝", "🐢", "🦖", "🐳", "🦈", "🦀", "🍄", "🌻",
+  "🍉", "🍒", "🍍", "🥑", "🍕", "🍩", "🎸", "🎨", "🎲", "💎", "🌈", "⚡",
+] as const;
 export type Player = { displayName: string; avatar: string };
 export type LeaderboardCredit = { player: Player; shareId: string };
 
