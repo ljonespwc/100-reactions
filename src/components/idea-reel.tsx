@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
 const ideas = [
   "Tomorrow at noon, every pet can say exactly one sentence. They’ve had years to prepare.",
@@ -24,13 +24,22 @@ const ideas = [
 export default function IdeaReel({ onChoose, open, onOpenChange: setOpen }: { onChoose: (event: string) => void; open: boolean; onOpenChange: (open: boolean) => void }) {
   const trayId = useId();
   const toggle = useRef<HTMLButtonElement>(null);
+  const disclosure = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ index: 0, direction: 1 });
   const touch = useRef<{ x: number; y: number } | null>(null);
   const idea = ideas[position.index];
+  useEffect(() => {
+    if (!open) return;
+    const dismissOutside = (event: MouseEvent) => {
+      if (event.target instanceof Node && !disclosure.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("click", dismissOutside, true);
+    return () => document.removeEventListener("click", dismissOutside, true);
+  }, [open, setOpen]);
   function move(direction: number) {
     setPosition(current => ({ index: (current.index + direction + ideas.length) % ideas.length, direction }));
   }
-  return <div className="idea-disclosure" onKeyDown={event => {
+  return <div ref={disclosure} className="idea-disclosure" onKeyDown={event => {
     if (event.key === "Escape" && open) { event.preventDefault(); setOpen(false); toggle.current?.focus(); }
   }}>
     <div className="idea-drawer" data-open={open}>

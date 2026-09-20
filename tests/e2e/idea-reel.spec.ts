@@ -102,3 +102,29 @@ test("idea reel browses without spending runs or changing a draft; choosing supp
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(runs).toBe(0);
 });
+
+test("outside clicks dismiss inspiration without activating the covered crowd", async ({ page }) => {
+  await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+  await page.goto("/");
+  const tab = page.getByRole("button", { name: "Need some inspiration?" });
+  const reel = page.getByRole("region", { name: "Scenario ideas" });
+  await tab.click();
+  await reel.getByRole("button", { name: "Next idea", exact: true }).click();
+  await expect(tab).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("textbox", { name: "What happened?" }).click();
+  await expect(reel).toBeHidden();
+  await expect(page.getByRole("textbox", { name: "What happened?" })).toBeFocused();
+  await tab.click();
+  await page.getByRole("heading", { name: "What just happened?" }).click();
+  await expect(reel).toBeHidden();
+  await tab.click();
+  // Clicking the inert grid dismisses the tray; it must not open a person too.
+  const lastPerson = page.locator(".person").last();
+  await lastPerson.scrollIntoViewIfNeeded();
+  const box = (await lastPerson.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(reel).toBeHidden();
+  await expect(page.locator(".person-dialog")).not.toBeVisible();
+  await expect(page.locator(".crowd-grid")).not.toHaveAttribute("inert");
+});

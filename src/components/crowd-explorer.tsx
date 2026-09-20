@@ -49,7 +49,7 @@ export default function CrowdExplorer({ sharePath, gridInactive = false, result,
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setPins(parsePins(localStorage.getItem(PINS_KEY)));
-    } catch { setPinNotice("Spotlight will work for this visit; saved pins couldn’t be read."); }
+    } catch { setPinNotice("Your front row will work for this visit; saved pins couldn’t be read."); }
   }, []);
 
   useLayoutEffect(() => {
@@ -113,12 +113,12 @@ export default function CrowdExplorer({ sharePath, gridInactive = false, result,
 
   return <>
     {showSpotlight && pins.length > 0 && <section className="spotlight" aria-labelledby="spotlight-title">
-      <div className="spotlight-heading"><div><h2 id="spotlight-title">Spotlight</h2></div><span>{pins.length} of {MAX_PINS} pinned</span></div>
+      <div className="spotlight-heading"><div><h2 id="spotlight-title">Your front row</h2></div><span>{pins.length}/{MAX_PINS} pinned</span></div>
       <div className="spotlight-grid">{pins.map((id) => {
         const p = people.find((entry) => entry.id === id)!;
         const r = reactionById.get(selected.get(id) ?? "neutral")!;
         return <div className="spotlight-person" key={id}>
-          <button className="spotlight-open" type="button" onClick={(event) => openPerson(id, event.currentTarget)} aria-label={`Meet ${p.role} in Spotlight`}><span className="spotlight-emoji" aria-hidden="true">{r.emoji}</span><strong>{p.role}</strong><span>{result ? r.meaning : "Awaiting an event"}</span></button>
+          <button className="spotlight-open" type="button" onClick={(event) => openPerson(id, event.currentTarget)} aria-label={`Meet ${p.role} in your front row`}><span className="spotlight-emoji" aria-hidden="true">{r.emoji}</span><strong>{p.role}</strong><span>{result ? r.meaning : "Awaiting an event"}</span></button>
           <button className="unpin" type="button" onClick={() => togglePin(id)} aria-label={`Unpin ${p.role}`}>Unpin</button>
         </div>;
       })}</div>
@@ -131,6 +131,7 @@ export default function CrowdExplorer({ sharePath, gridInactive = false, result,
         <button type="button" aria-pressed={mode === "people"} onClick={() => changeMode("people")}>People order</button>
         <button type="button" aria-pressed={mode === "groups"} disabled={!result} onClick={() => changeMode("groups")}>Group reactions</button>
       </div>{toolbarAction && <div className="crowd-toolbar-action">{toolbarAction}</div>}{toolbarEnd && <div className="crowd-toolbar-end">{toolbarEnd}</div>}</div>
+      {showSpotlight && pins.length === 0 && <p className="pin-hint">Keep your favourites in view. Choose a person to pin them.</p>}
       <div ref={grid} inert={gridInactive} className={`crowd-grid ${gridInactive ? "is-inactive" : ""} ${mode === "groups" ? "is-grouped" : ""} ${pending ? "is-pending" : ""} ${startedReveal !== revealKey ? "reveal-waiting" : ""}`} aria-busy={pending}>
         {crowdSections(result, mode).flatMap((section) => [
           ...(section.name ? [<h3 className="group-heading" key={section.name} data-group-count={section.entries.length}>{section.name}<span>{section.entries.length}</span></h3>] : []),
@@ -155,7 +156,7 @@ export default function CrowdExplorer({ sharePath, gridInactive = false, result,
       <div className="person-detail" aria-live="polite"><span className="detail-emoji" aria-hidden="true">{reaction.emoji}</span><p className="person-meaning">{result ? reaction.meaning : "Awaiting an event"}</p><p className="person-profile">{person.profile}</p>
         {result && <p className="person-reaction-count">{othersWithReaction === 0 ? "No one else reacted this way." : `${othersWithReaction} ${othersWithReaction === 1 ? "other person" : "others"} reacted this way.`}</p>}
       </div>
-      {showSpotlight && <button className="pin-button" type="button" aria-pressed={pins.includes(person.id)} onClick={() => togglePin(person.id)}>{pins.includes(person.id) ? "Unpin from Spotlight" : "Pin to Spotlight"}</button>}
+      {showSpotlight && <button className="pin-button" type="button" aria-pressed={pins.includes(person.id)} onClick={() => togglePin(person.id)}>{pins.includes(person.id) ? "Unpin" : "Add to your front row"}</button>}
       {showSpotlight && pinNotice && <p className="pin-notice" role="status">{pinNotice}</p>}
       <div className="person-nav"><button type="button" onClick={() => navigate(-1)}>Previous</button><span>{personIndex + 1} of 100</span><button type="button" onClick={() => navigate(1)}>Next</button></div>
     </dialog>

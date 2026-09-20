@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 test("person cards navigate, wrap, swipe and return focus; Spotlight persists with ten-pin limit", async ({ page }, testInfo) => {
   await page.goto("/");
+  await expect(page.locator(".pin-hint")).toHaveText("Keep your favourites in view. Choose a person to pin them.");
   const trigger = page.getByRole("button", { name: "Meet Mom", exact: true });
   await trigger.click();
   const card = page.locator(".person-dialog");
@@ -29,14 +30,17 @@ test("person cards navigate, wrap, swipe and return focus; Spotlight persists wi
   await expect(card).toContainText("2 of 100");
   await page.keyboard.press("ArrowLeft");
   for (let i = 0; i < 10; i++) {
-    await card.getByRole("button", { name: "Pin to Spotlight", exact: true }).click();
+    await card.getByRole("button", { name: "Add to your front row", exact: true }).click();
     await card.getByRole("button", { name: "Next", exact: true }).click();
   }
-  await card.getByRole("button", { name: "Pin to Spotlight", exact: true }).click();
+  await card.getByRole("button", { name: "Add to your front row", exact: true }).click();
   await expect(card).toContainText("Unpin someone to add another.");
   await page.screenshot({ path: `work/person-card-${testInfo.project.name}.png` });
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Your front row", exact: true })).toBeVisible();
+  await expect(page.locator(".spotlight-heading")).toContainText("10/10 pinned");
+  await expect(page.locator(".pin-hint")).toHaveCount(0);
   await expect(page.locator(".spotlight-person")).toHaveCount(10);
   await page.reload();
   await expect(page.locator(".spotlight-person")).toHaveCount(10);
@@ -155,7 +159,7 @@ test("Spotlight still works when browser storage is blocked", async ({ page }) =
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Meet Mom", exact: true }).click();
-  await page.getByRole("button", { name: "Pin to Spotlight", exact: true }).click();
+  await page.getByRole("button", { name: "Add to your front row", exact: true }).click();
   await expect(page.locator(".person-dialog")).toContainText("Your pins will last for this visit");
   await page.getByRole("button", { name: "Close person" }).click();
   await expect(page.locator(".spotlight-person")).toHaveCount(1);
