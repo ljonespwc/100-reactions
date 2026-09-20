@@ -295,3 +295,5 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Simplified scorecards: removed strong/quiet summary labels and the divider above How is this scored. The score bar and expandable breakdown remain. Checks, four desktop/mobile scoring cases and build pass. Local only.
 
 - [x] Shared-layout release checkpoint: all 98 desktop/mobile browser cases pass together with the latest lint/types, 54 unit tests and build. Lance authorized commit/push/deploy; hosted acceptance is tracked in HOSTED-ROLLOUT.md.
+
+- [x] Shared-layout implementation df7f00b verified live: hosted routes, actual shared-page geometry, account styling and runtime-error scan pass. Details in HOSTED-ROLLOUT.md.
