@@ -12,6 +12,6 @@ export default function SharedCrowd({ result, sharePath }: { result: CrowdResult
   return <div className="collection-page shared-page">
     <div className="entry-hero"><h1>{result.event}</h1></div>
     <CrowdExplorer impactPosition="below" idPrefix="shared" result={result} previousResult={null} pending={false} mode={mode} onMode={setMode} showSpotlight={false} historyButton={null} toolbarAction={<Link href="/" className="collection-cta">Create your own reaction</Link>}>{null}</CrowdExplorer>
-    <div className="shared-crowd-actions"><ReportShare shareId={result.requestId} /><ShareReaction result={result} mode={mode} pending={false} sharePath={sharePath} /></div>
+    <div className="shared-crowd-actions"><ReportShare shareId={result.requestId} /><ShareReaction result={result} pending={false} sharePath={sharePath} /></div>
   </div>;
 }

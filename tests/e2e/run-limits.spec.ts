@@ -35,7 +35,7 @@ test("third result precedes paid placeholder; sharing/history remain free after 
   await page.getByRole("button", { name: "Back to play", exact: true }).click();
   await expect(page.getByRole("textbox")).toHaveValue("My next event draft");
   await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Save preview image", exact: true })).toBeVisible();
+  await expect(page.locator(".share-dialog .share-preview")).toBeVisible();
   await page.getByRole("button", { name: "Close sharing" }).click();
   await page.reload(); await expect(page.locator(".run-allowance")).toContainText("0 of 3");
   await page.getByRole("button", { name: "History", exact: true }).click();

@@ -336,3 +336,7 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Tightened space above/below the person-modal emoji without changing its size; live local visual review and diff check pass.
 
 - [x] Group reactions now sorts categories by descending person count, retaining category order for ties and roster order within groups. 55 unit tests, desktop/mobile grouping checks and build pass. Local only.
+
+- [x] Simplified sharing modal to the complete scenario, ten labelled reactions, a one-line visibility notice, Copy link and native Share. Removed download and redundant preview notes; selectable link appears only on clipboard failure. Local check/build and affected desktop/mobile flows pass.
+
+- [x] Sharing modal now previews all 100 exact saved reactions with role labels and full scenario text in a compact scrollable grid; public social previews remain ten reactions. Desktop/mobile checks and build pass. Local only.

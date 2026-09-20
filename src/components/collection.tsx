@@ -141,7 +141,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
             <span className="rank-position" aria-label={`Rank ${index + 1}`}>#{index + 1}</span>
             <button type="button" onClick={() => navigate(1)} disabled={index === ordered.length - 1} aria-label="Next crowd"><span aria-hidden="true">▶</span></button>
           </nav>
-          <ShareReaction key={entry.id} result={entry.result} mode={view} pending={false} />
+          <ShareReaction key={entry.id} result={entry.result} pending={false} />
         </div>}
         {!ranked && <CrowdPager index={index} count={ordered.length} ranked={ranked} onNavigate={navigate} />}
       </div>
@@ -157,7 +157,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
       {ranked && <ClapButton key={`claps-${entry.id}`} entry={entry} onSaved={onSaved} compact />}
       </div>
       <div className="saved-crowd" key={`crowd-${entry.id}`}>
-        <CrowdExplorer impactPosition={ranked ? "below" : "above"} idPrefix="collection" showSpotlight={false} result={entry.result} previousResult={crowdTransition.previous} pending={false} mode={view} onMode={setView} historyButton={ranked ? null : <ShareReaction result={entry.result} mode={view} pending={false} />}>{null}</CrowdExplorer>
+        <CrowdExplorer impactPosition={ranked ? "below" : "above"} idPrefix="collection" showSpotlight={false} result={entry.result} previousResult={crowdTransition.previous} pending={false} mode={view} onMode={setView} historyButton={ranked ? null : <ShareReaction result={entry.result} pending={false} />}>{null}</CrowdExplorer>
       </div>
       {!ranked && <ClapButton key={`claps-${entry.id}`} entry={entry} onSaved={onSaved} />}
       {!ranked && <div className="viewer-bottom"><CrowdPager index={index} count={ordered.length} ranked={ranked} bottom onNavigate={navigate} /></div>}

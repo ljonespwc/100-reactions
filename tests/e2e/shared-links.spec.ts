@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { unlink } from "node:fs/promises";
 import people from "../../src/data/people.json";
-import sharp from "sharp";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -12,15 +11,16 @@ test("anonymous sharing publishes only on request and opens exact public results
   await page.addInitScript(saved=>localStorage.setItem("100-reactions:history:v1",JSON.stringify({version:1,entries:[saved]})),saved);
   let publications=0, generations=0;
   page.on("request",r=>{if(r.url().endsWith("/api/shares")) publications++; if(r.url().endsWith("/api/react")) generations++;});
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (value: string) => { (window as unknown as { copiedLink: string }).copiedLink = value; } }, configurable: true }));
   await page.goto("/"); await page.getByRole("button",{name:"History",exact:true}).click();
   await page.getByRole("button",{name:`Reopen: ${saved.event}`,exact:true}).click();
   await page.getByRole("button",{name:"Share this reaction",exact:true}).click();
-  await expect(page.getByRole("link",{name:"Save preview image"})).toBeVisible();
-  const preview = Buffer.from(await page.getByRole("link",{name:"Save preview image"}).evaluate(async anchor => Array.from(new Uint8Array(await (await fetch((anchor as HTMLAnchorElement).href)).arrayBuffer()))));
+  await expect(page.locator(".share-event")).toHaveText(saved.event);
   expect(publications).toBe(0);
   await page.getByRole("button",{name:"Copy link",exact:true}).click();
-  const input=page.getByRole("textbox",{name:"Share link",exact:true}); await expect(input).toBeVisible();
-  const url=await input.inputValue(), id=new URL(url).pathname.slice(3);
+  await expect(page.locator(".share-dialog [role=status]")).toContainText("copied");
+  const url=await page.evaluate(() => (window as unknown as { copiedLink: string }).copiedLink), id=new URL(url).pathname.slice(3);
+  await expect(page.getByRole("textbox",{name:"Share link",exact:true})).toHaveCount(0);
   try {
     await page.getByRole("button",{name:"Copy link",exact:true}).click(); expect(publications).toBe(1);
     const html=await request.get(url,{headers:{"User-Agent":"Slackbot-LinkExpanding 1.0"}});
@@ -30,7 +30,6 @@ test("anonymous sharing publishes only on request and opens exact public results
     const image=await request.get(`${url}/image`); expect(image.status()).toBe(200);
     expect(image.headers()["content-type"]).toBe("image/png");
     const png=await image.body(); expect(png.readUInt32BE(16)).toBe(1200); expect(png.readUInt32BE(20)).toBe(630);
-    expect((await sharp(png).metadata()).width).toBe((await sharp(preview).metadata()).width);
     const {writeFile}=await import("node:fs/promises"); await writeFile(`work/social-preview-${info.project.name}.png`,png);
     await page.goto(url); await expect(page.getByRole("heading",{name:saved.event,exact:true})).toBeVisible();
     await expect(page.locator(".shared-page .person")).toHaveCount(100);

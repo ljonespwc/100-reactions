@@ -10,7 +10,7 @@ A Next.js/React app using TypeSafe's Jev for 100 independent choices from a 100-
 
 All four experiences are live and available locally: the crowd with its one-second ripple, individual person cards, grouped reactions, and Spotlight. Click a person to read their profile and reaction, navigate with Previous/Next, arrow keys, or a mobile swipe, and pin up to five favourites. Pins persist in this browser. Group reactions rearranges the same 100 people into named groups with counts, largest first (ties retain the standard category order); People order restores the original roster.
 
-After a completed run, **Share this reaction** previews ten labelled people in two rows of five, the event excerpt, and Reaction score. **Copy link** publishes only this crowd; **Share** opens the device share sheet where supported; **Save preview image** downloads the 1200×630 PNG without publishing. The link opens the full event and exact 100 reactions, free and without sign-in. Opening the dialog does not publish. Downloads use the browser’s native emojis. Public previews are rendered on the server from checked text and fixed native-style palette assets; uploaded images are never accepted. Cards, grouping, pins, history replay, previews and sharing make no extra Jev calls. Jev still uses five batches of 20 questions with up to three in flight.
+After a completed run, **Share this reaction** shows the full event text and all 100 labelled reactions. **Copy link** publishes only this result; **Share** opens the device share sheet where supported. There is no image download. The link opens the full event and exact 100 reactions, free and without sign-in. Opening the dialog does not publish. Social link images remain server-rendered from checked text and fixed native-style palette assets; uploaded images are never accepted. Cards, grouping, pins, history replay, previews and sharing make no extra Jev calls. Jev still uses five batches of 20 questions with up to three in flight.
 
 Shares are separate immutable snapshots, not Gallery submissions or access to account history. Supabase stores the checked result and server-rendered PNG in `app_shares`, with RLS and server-only access. Creation is limited to 30 requests per IP/account per hour and 20,000 site-wide per rolling day; recipients can read without login or allowance checks. Client-held snapshots are validated, not certified as authentic model output. Shared pages are unlisted and marked noindex; anyone with the link can forward it. The owner can review reports and disable public shares at `/admin/reports`. Local development stores shares in ignored `.local/shares`; its links only work on this Mac.
 
@@ -66,7 +66,7 @@ This command uses the real key, incurs API usage, reports time and provider inpu
 - `src/data/reactions.json`: 100 semantic IDs, emoji sequences, meanings, and groups.
 - `src/components/crowd.tsx`: composer, history, and completed-result state.
 - `src/components/crowd-explorer.tsx`: cards, grouped layout, and Spotlight.
-- `src/components/share-reaction.tsx` and `src/lib/share-image.ts`: frozen image preview, PNG rendering, download, and native sharing.
+- `src/components/share-reaction.tsx`: full-text preview, copy link and native sharing. `src/lib/public-preview.ts` renders social link images.
 - `src/lib/crowd.ts`: shared data and input/result validation.
 - `src/lib/history.ts`: browser-history validation, merging, and persistence.
 - `src/lib/jev.ts`: request construction, validation, bounded concurrency/retry/deadline.

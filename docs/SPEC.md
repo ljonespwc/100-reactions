@@ -557,22 +557,22 @@ First validate the full cast/palette request and batch behaviour; then implement
 
 ## 15. Share this reaction: ten-person preview and public link
 
-September 19 direction supersedes the original full-crowd PNG export. Offer **Copy link**, **Share**, and **Save preview image**. Do not retain a full-crowd download option.
+September 20 direction supersedes earlier image downloads. Offer **Copy link** and **Share** only, with a simplified modal and full scenario text (no truncation).
 
 ### Visitor flow
 
 1. Open Share this reaction for an existing completed crowd. Freeze its event and reactions, excluding unsent drafts, timestamps and account metadata.
-2. Show a 1200×630 preview containing two rows of five evenly spaced, labelled reactions, a two-line event excerpt, Reaction score, branding and a link invitation. The full event remains on the destination page.
-3. Opening or saving the preview stays entirely in the browser. Copy link or Share explicitly publishes the selected snapshot after a clear anyone-with-the-link notice.
-4. Copy the resulting URL, or invoke the native URL share sheet when supported. If clipboard/share permissions fail, keep a selectable URL and allow retry; cancellation preserves the crowd.
+2. Show the complete event as wrapping text and all 100 labelled native emojis, in roster order. Use a compact responsive grid (ten columns desktop, five tablet, three phone) within a scrollable preview so sharing actions stay nearby. Social link images retain ten featured reactions. No embedded branding, score, image-download action or explanatory notes in this modal preview.
+3. Opening the preview stays entirely in the browser. Copy link or Share explicitly publishes the selected snapshot after the short notice: Anyone with the link can view this reaction.
+4. Copy the resulting URL, or invoke the native URL share sheet when supported. Show a selectable URL only when clipboard copying fails. Share errors offer Copy link; cancellation quietly preserves the preview.
 5. Recipients open the full saved event and all 100 reactions, person cards, grouped view and score without signing in, spending a run or invoking Jev. Include Try your own event.
 
 ### Preview rendering
 
 - Use the same native emoji font stack as the homepage. No replacement flat artwork. On Apple devices this preserves Apple emoji appearance; other platforms use their native emojis.
-- Render downloads in the sharing browser. Public previews are built by the server from moderated text, canonical roles and fixed original-style emoji assets; do not accept uploaded pixels. Social crawlers get a server-readable PNG and Open Graph / large-image card metadata without JavaScript or authentication. Platform cropping and unfurl policy remain platform-controlled.
+- Render the modal in HTML with full text. Public social previews are built by the server from moderated text, canonical roles and fixed original-style emoji assets; do not accept uploaded pixels. Social crawlers get a server-readable PNG and Open Graph / large-image card metadata without JavaScript or authentication. Platform cropping and unfurl policy remain platform-controlled.
 - Ten featured roles are a deterministic spread across the roster, preferring distinct saved reaction meanings then filling remaining places. They are examples, not a statistically representative sample. Never invent, intensify or regenerate reactions.
-- Download stays 1200×630 regardless of viewport or grouping. Use readable labels and no browser controls or duplicate Spotlight tiles. No account or payment requirement.
+- Social link images stay 1200×630 regardless of viewport or grouping, with a short event excerpt; the modal and shared page show the full event. Use readable labels and no browser controls or duplicate Spotlight tiles. No account or payment requirement.
 
 ### Storage and privacy
 

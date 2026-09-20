@@ -189,3 +189,7 @@ Implementation 7f70b3c was verified Ready on production deployment dpl_FvXCn1y4o
 ## September 20 Gallery and person-modal checkpoint
 
 Authorized release includes simplified Gallery cards with 20 labelled previews, compact Reaction score and clap badge; unified score terminology in previews; simplified person modals with centered names and matching-reaction counts; and largest-first reaction groups. Local checks/build and affected desktop/mobile browser cases pass (see VALIDATION.md). Push to main triggers Vercel production deployment; verify matching commit readiness and hosted pages before reporting completion.
+
+## September 20 sharing-modal checkpoint
+
+Authorized release simplifies sharing to full scenario text, all 100 labelled saved reactions in a responsive scrollable preview, a short link-visibility notice, Copy link and native Share. Removes image download and unused client canvas renderer; public social preview images retain ten reactions. Clipboard failure preserves a selectable link. Latest lint/types, 55 unit tests, 24 affected desktop/mobile browser checks and production build pass; Gallery and allowance sharing checks also passed during the preceding simplification pass. Push to main triggers production deployment; confirm the matching deployment and hosted modal before reporting completion.

@@ -299,7 +299,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
             <button type="button" className="history-close" aria-label="Dismiss event notice" onClick={() => setFailure(null)}>×</button>
           </> : <><div><span>{failure.message}</span><p>Event: “{failure.event}”</p></div><button type="button" disabled={!!pending} onClick={() => void submit(failure.event, failure.requestId)}>{failure.requestId ? "Check this request again" : "Try this event again"}</button></>}
         </div>}
-        {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : restored ? "FROM HISTORY" : "REACTING TO"}</span><p>“{result.event}”</p><ShareReaction result={result} mode={mode} pending={!!pending} /></div>}
+        {result && <div className="event-result"><span>{pending || failure ? "PREVIOUS REACTIONS" : restored ? "FROM HISTORY" : "REACTING TO"}</span><p>“{result.event}”</p><ShareReaction result={result} pending={!!pending} /></div>}
       </CrowdExplorer>
     </>
   );

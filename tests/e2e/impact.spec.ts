@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/api/gallery", route => route.fulfill({ json: { entries: [{ id: saved.requestId, publishedAt: saved.savedAt, result: saved, claps: 8, yourClaps: 0 }] } }));
 });
 
-test("old history, Gallery, Leaderboard and exports agree without spending a run", async ({ page }, info) => {
+test("old history, Gallery, Leaderboard and sharing agree without spending a run", async ({ page }, info) => {
   async function checkReplay() {
     const grid = page.locator(".crowd-grid:visible");
     await expect(grid.locator(".revealed")).toHaveCount(100);
@@ -26,9 +26,6 @@ test("old history, Gallery, Leaderboard and exports agree without spending a run
   await page.route("**/api/react", route => route.fulfill({ status: 500, json: { error: "Must not generate" } }));
   await page.addInitScript(saved => {
     localStorage.setItem("100-reactions:history:v1", JSON.stringify({ version: 1, entries: [saved] }));
-    const original = CanvasRenderingContext2D.prototype.fillText;
-    (window as unknown as { drawn: string[] }).drawn = [];
-    CanvasRenderingContext2D.prototype.fillText = function(text, ...args) { (window as unknown as { drawn: string[] }).drawn.push(text); return original.call(this, text, ...args); };
   }, saved);
   await page.goto("/"); await expect(page.locator(".crowd-impact")).toHaveCount(0);
   const before = await page.evaluate(() => localStorage.getItem("100-reactions:history:v1"));
@@ -51,12 +48,8 @@ test("old history, Gallery, Leaderboard and exports agree without spending a run
   await page.getByRole("button", { name: "Group reactions", exact: true }).click();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await page.getByRole("button", { name: "Share this reaction", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Save preview image", exact: true })).toBeVisible();
-  const drawn = await page.evaluate(() => (window as unknown as { drawn: string[] }).drawn);
-  expect(drawn).toContain("Reaction score 50/100");
-  expect(drawn).toContain("10 featured people · A fictional crowd, not a poll");
-  const download = page.waitForEvent("download"); await page.getByRole("link", { name: "Save preview image", exact: true }).click();
-  await (await download).saveAs(`work/impact-share-${info.project.name}.png`);
+  await expect(page.locator(".share-dialog .share-event")).toHaveText(saved.event);
+  await expect(page.locator(".share-dialog .share-person")).toHaveCount(100);
   await page.getByRole("button", { name: "Close sharing" }).click();
   expect(await page.evaluate(() => localStorage.getItem("100-reactions:history:v1"))).toBe(before);
   const nav = page.getByRole("navigation", { name: "Main navigation" });

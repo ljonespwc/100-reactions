@@ -1,50 +1,33 @@
 "use client";
 import { requestJson } from "@/lib/client-request";
 
-import { useEffect, useId, useRef, useState } from "react";
-import Image from "next/image";
+import { useId, useRef, useState } from "react";
 import type { CrowdResult } from "@/lib/crowd";
-import type { ViewMode } from "@/lib/views";
-import { renderShareImage, type ShareSnapshot } from "@/lib/share-image";
-import { previewPeople, SHARE_ID } from "@/lib/share-preview";
+import { crowdSections } from "@/lib/views";
+import { SHARE_ID } from "@/lib/share-preview";
 
-type Preview = { file: File; url: string; width: number; height: number };
-export default function ShareReaction({ result, mode, pending, sharePath }: { result: CrowdResult; mode: ViewMode; pending: boolean; sharePath?: string }) {
+export default function ShareReaction({ result, pending, sharePath }: { result: CrowdResult; pending: boolean; sharePath?: string }) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const generation = useRef(0), busyRef = useRef(false);
   const published = useRef<{ key: string; url: string; localOnly: boolean } | null>(null);
-  const [snapshot, setSnapshot] = useState<ShareSnapshot | null>(null);
-  const [preview, setPreview] = useState<Preview | null>(null);
+  const [snapshot, setSnapshot] = useState<CrowdResult | null>(null);
   const [message, setMessage] = useState("");
-  const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [url, setUrl] = useState("");
   const [nativeShare, setNativeShare] = useState(false);
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
-
-  async function prepare(value: ShareSnapshot) {
-    const current = ++generation.current;
-    setPreview(null); setFailed(false); setMessage("Preparing your preview…");
-    try {
-      const image = await renderShareImage(value);
-      if (current !== generation.current) return;
-      const file = new File([image.blob], `100-reactions-preview-${value.result.requestId}.png`, { type: "image/png" });
-      setPreview({ file, url: URL.createObjectURL(file), width: image.width, height: image.height });
-      setMessage("");
-    } catch { if (current === generation.current) { setFailed(true); setMessage("The preview couldn’t be prepared. You can still copy a link."); } }
-  }
   function open() {
-    const value = structuredClone({ result: { requestId: result.requestId, event: result.event, reactions: result.reactions }, mode });
+    const value = structuredClone({ requestId: result.requestId, event: result.event, reactions: result.reactions });
+    generation.current++; setMessage("");
     setSnapshot(value); setUrl(""); setNativeShare(typeof navigator.share === "function");
-    dialog.current?.showModal(); void prepare(value);
+    dialog.current?.showModal();
   }
-  async function linkFor(value: ShareSnapshot) {
+  async function linkFor(value: CrowdResult) {
     if (sharePath && /^\/s\/[a-f0-9]{32}$/.test(sharePath)) return { url: new URL(sharePath, window.location.origin).href, localOnly: window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost" };
-    const key = JSON.stringify(value.result);
+    const key = JSON.stringify(value);
     if (published.current?.key === key) return published.current;
     const data = await requestJson<{ url: string; localOnly: boolean }>("/api/shares", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ result: value.result }),
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ result: value }),
       timeoutMs: 30_000, message: "The link couldn’t be created. Please try again.",
     });
     const parsed = new URL(data.url);
@@ -59,33 +42,36 @@ export default function ShareReaction({ result, mode, pending, sharePath }: { re
     try {
       const link = await linkFor(snapshot);
       if (current !== generation.current || !dialog.current?.open) return;
-      setUrl(link.url);
+      setUrl("");
       if (action === "share" && typeof navigator.share === "function") {
-        try { await navigator.share({ url: link.url, title: "100 Reactions", text: snapshot.result.event }); setMessage("Share sheet opened. Your link is ready."); }
+        try { await navigator.share({ url: link.url, title: "100 Reactions", text: snapshot.event }); setMessage("Shared."); }
         catch (error) {
-          if (error instanceof Error && error.name === "AbortError") setMessage("Sharing cancelled. Your link is still ready.");
-          else setMessage("Your link is ready. Tap Share again or copy it below.");
+          if (error instanceof Error && error.name === "AbortError") setMessage("");
+          else setMessage("Couldn’t open sharing. Try Copy link.");
         }
       } else {
         try { await navigator.clipboard.writeText(link.url); setMessage(link.localOnly ? "Local preview link copied. It only opens on this Mac." : "Link copied."); }
-        catch { setMessage("Your link is ready. Select and copy it below."); }
+        catch { setUrl(link.url); setMessage("Select and copy your link below."); }
       }
     } catch (error) { if (current === generation.current) setMessage(error instanceof Error ? error.message : "Sharing failed. Please try again."); }
     finally { busyRef.current = false; setBusy(false); }
   }
   return <>
     <button className="share-trigger" type="button" disabled={pending} onClick={open}>Share this reaction</button>
-    <dialog ref={dialog} className="share-dialog" aria-labelledby={titleId} onClose={() => { generation.current++; setPreview(null); }}>
+    <dialog ref={dialog} className="share-dialog" aria-labelledby={titleId} onClose={() => { generation.current++; }}>
       <div className="history-heading"><div><h2 id={titleId}>Share this reaction</h2></div><button className="history-close" type="button" aria-label="Close sharing" onClick={() => dialog.current?.close()}>×</button></div>
-      <p className={message ? "share-status" : "sr-only"} role="status">{message}</p>
-      {preview && <div className="share-preview"><Image unoptimized src={preview.url} width={preview.width} height={preview.height} alt={`Ten featured reactions to: ${snapshot?.result.event}. ${snapshot ? previewPeople(snapshot.result).map(({person, reaction}) => `${person.role}: ${reaction.meaning}`).join("; ") : ""}`} /></div>}
-      <p className="share-consent">Copy or share a link to make this crowd viewable by anyone with it. Other history stays private; this crowd won’t enter the Gallery or Leaderboard.</p>
+      {snapshot && <div className="share-preview">
+        <p className="share-event">{snapshot.event}</p>
+        <div className="share-people">{crowdSections(snapshot, "people")[0].entries.map(({ person, reaction }) => <div className="share-person" key={person.id}>
+          <span className="share-emoji" role="img" aria-label={reaction.meaning}>{reaction.emoji}</span><span>{person.role}</span>
+        </div>)}</div>
+      </div>}
+      <p className="share-consent">Anyone with the link can view this reaction.</p>
       <div className="share-actions">
         <button type="button" className="share-action" disabled={busy} onClick={() => void copyOrShare("copy")}>{busy ? "Preparing link…" : "Copy link"}</button>
         {nativeShare && <button type="button" className="share-action secondary" disabled={busy} onClick={() => void copyOrShare("share")}>Share</button>}
-        {preview && <a className="share-action secondary" href={preview.url} download={preview.file.name} onClick={() => setMessage("Preview image download started.")}>Save preview image</a>}
-        {failed && snapshot && <button className="share-action secondary" type="button" onClick={() => void prepare(snapshot)}>Try again</button>}
       </div>
+      <p className={message ? "share-status" : "sr-only"} role="status">{message}</p>
       {url && <label className="share-link-label">Share link<input aria-label="Share link" readOnly value={url} onFocus={event => event.target.select()} /></label>}
     </dialog>
   </>;
