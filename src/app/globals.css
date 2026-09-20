@@ -27,7 +27,9 @@ button, a, textarea, article { -webkit-tap-highlight-color: transparent; }
 main { max-width: 1264px; padding: 0 48px; margin: 0 auto; }
 .masthead { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .wordmark { color: var(--ink); text-decoration: none; font-weight: 750; font-size: 21px; letter-spacing: -.8px; display: flex; gap: 9px; align-items: center; }
-.wordmark img { width: 34px; height: 34px; flex-shrink: 0; }
+.wordmark img { width: 44px; height: 44px; flex-shrink: 0; }
+.wordmark-copy { display: flex; flex-direction: column; gap: 3px; line-height: 1.15; }
+.wordmark-tagline { font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--muted); }
 .edition { color: var(--muted); font-size: 14px; }
 .history-button { background: var(--accent); border: 1px solid #bdcf7a; border-radius: 10px; padding: 12px 20px; color: var(--ink); font-size: 15px; font-weight: 700; white-space: nowrap; }
 .history-button:not(:disabled):hover { background: var(--accent-hover); border-color: #a5b960; }
@@ -336,10 +338,16 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .applause-compact .clap-control { margin-bottom: 12px; }
 .applause-compact .clap-button { width: 80px; height: 80px; }
 .applause-compact .clap-hand { font-size: 40px; }
+.clap-reaction-score { margin-bottom: 20px; color: var(--ink); }
+.clap-reaction-score > span { font-size: 11px; font-weight: 700; letter-spacing: .6px; }
+.clap-reaction-score > div { display: flex; justify-content: center; align-items: baseline; gap: 3px; margin-top: 4px; }
+.clap-reaction-score strong { font-size: 32px; line-height: 1; font-weight: 600; letter-spacing: -1px; }
+.clap-reaction-score > div > span { font-size: 14px; color: var(--muted); }
 @media (max-width: 1100px) {
   .scenario-clap-row { grid-template-columns: minmax(0, 1fr); }
   .scenario-clap-row .entry-hero { max-width: none; }
-  .applause.applause-compact { flex-direction: row; gap: 20px; }
+  .applause.applause-compact { flex-direction: row; flex-wrap: wrap; gap: 16px; }
+  .clap-reaction-score { margin: 0 auto 0 0; }
   .applause-compact .clap-control { margin: 0; }
 }
 .viewer-bottom { margin: 28px auto 0; padding: 24px; max-width: 940px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }

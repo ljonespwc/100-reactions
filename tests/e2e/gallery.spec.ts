@@ -125,14 +125,17 @@ test("Leaderboard views reorder saved crowds, preserve URLs and applause, and le
   const originalResults = structuredClone(state.entries.map(entry => entry.result));
   await page.goto("/leaderboard");
   const applause = page.getByRole("button", { name: "Most applauded", exact: true });
-  const impact = page.getByRole("button", { name: "Biggest reactions", exact: true });
+  const impact = page.getByRole("button", { name: "Top reaction scores", exact: true });
   await expect(applause).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(state.entries[1].result.event);
   await expect(page.locator(".entry-hero .entry-meta")).toHaveCount(0);
   await expect(page.locator(".applause")).toContainText("4 claps");
   await expect(page.getByRole("region", { name: "Reaction score", exact: true })).toContainText("50");
+  await expect(page.locator(".clap-reaction-score")).toHaveText("REACTION SCORE50/100");
   await impact.focus(); await page.keyboard.press("Enter");
   await expect(impact).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".clap-reaction-score")).toHaveText("REACTION SCORE100/100");
+  await page.locator(".applause-compact").screenshot({ path: `work/leaderboard-score-claps-${testInfo.project.name}.png` });
   await expect(page.locator(".rank-position")).toHaveText("#1");
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(state.entries[2].result.event);
   await expect(page.locator(".entry-hero .entry-meta")).toHaveCount(0);

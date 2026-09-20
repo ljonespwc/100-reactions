@@ -134,8 +134,8 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
       <div className={`collection-controls${ranked ? " leaderboard-panel" : ""}`}>
         {ranked && <div className="leaderboard-controls">
           <div className="view-switch leaderboard-switch" role="group" aria-label="Leaderboard ranking">
+            <button type="button" aria-pressed={ranking === "impact"} onClick={() => changeRanking("impact")}><span aria-hidden="true">⚡</span> Top reaction scores</button>
             <button type="button" aria-pressed={ranking === "claps"} onClick={() => changeRanking("claps")}><span aria-hidden="true">👏</span> Most applauded</button>
-            <button type="button" aria-pressed={ranking === "impact"} onClick={() => changeRanking("impact")}><span aria-hidden="true">⚡</span> Biggest reactions</button>
           </div>
           <nav className="rank-circle-navigation" aria-label="Leaderboard navigation">
             <button type="button" onClick={() => navigate(-1)} disabled={index === 0} aria-label="Previous crowd"><span aria-hidden="true">◀</span></button>

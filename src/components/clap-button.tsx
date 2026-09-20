@@ -3,6 +3,7 @@ import { requestJson } from "@/lib/client-request";
 
 import { useRef, useState } from "react";
 import { CLAP_LIMIT, parseGallery, type GalleryEntry } from "@/lib/gallery";
+import { scoreCrowd } from "@/lib/impact";
 
 export default function ClapButton({ entry, onSaved, compact = false }: { entry: GalleryEntry; onSaved: (entry: GalleryEntry) => void; compact?: boolean }) {
   const queue = useRef<string[]>([]);
@@ -42,6 +43,7 @@ export default function ClapButton({ entry, onSaved, compact = false }: { entry:
   const given = Math.min(CLAP_LIMIT, entry.yourClaps + pending);
   return <section className={`applause${compact ? " applause-compact" : ""}`} aria-labelledby={compact ? undefined : "applause-title"} aria-label={compact ? "Claps for this reaction" : undefined}>
     {!compact && <h2 id="applause-title">Give this crowd a hand</h2>}
+    {compact && <div className="clap-reaction-score"><span>REACTION SCORE</span><div><strong>{scoreCrowd(entry.result).score}</strong><span>/100</span></div></div>}
     <div className="clap-control">
       <button className="clap-button" type="button" aria-label="Give a clap" disabled={given >= CLAP_LIMIT || !!error} onClick={clap}><span key={pulse} className={pulse ? "clap-hand is-clapping" : "clap-hand"} aria-hidden="true">👏</span></button>
       {pulse > 0 && <span key={pulse} className="clap-burst" aria-hidden="true">+1</span>}

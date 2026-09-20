@@ -213,3 +213,7 @@ Authorized release replaces the sharing preview with a single composition used b
 ### Front-row and inspiration interaction checkpoint — September 20, 2026
 
 Authorized release names the pinned section Your front row, changes the pin button to Add to your front row, uses n/10 pinned and adds a no-pins hint. Existing pin storage and ten-person cap remain intact. Closed inspiration tabs now layer below person hover cards; the open drawer retains overlay priority and dismisses on outside click/tap without activating an inert grid card. Four pinning and four inspiration desktop/mobile cases pass; latest lint/types, 57 unit tests and production build pass. No provider calls, schema or environment changes. Push via the existing Git integration and verify production readiness and hosted drawer dismissal before reporting completion.
+
+### Leaderboard metrics and branding checkpoint — September 20, 2026
+
+Authorized release places Top reaction scores before Most applauded while preserving their sort handlers and default, adds the selected reaction score to the compact clap panel, hides only the Gallery header link in production, and adds the approved Say something. Rile everyone up. tagline beside a 44px face icon. No backend, storage, pricing or provider changes. Desktop/mobile sorting tests, lint/types and 57 unit tests pass; desktop/mobile presentation and both development/production navigation visibility checked. Verify the final build, Git-triggered deployment and live header/Leaderboard before reporting completion.
