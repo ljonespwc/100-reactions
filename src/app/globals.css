@@ -82,7 +82,7 @@ h2 { font-size: 24px; letter-spacing: -.8px; font-weight: 500; margin: 0; }
 .person-context { display: none; position: absolute; bottom: calc(100% + 9px); left: 0; width: 235px; padding: 15px; background: var(--ink); color: white; box-shadow: 0 8px 24px #2223; border-radius: 10px; font-size: 14px; line-height: 1.5; text-align: left; z-index: 5; pointer-events: none; }
 .person:nth-child(10n) .person-context, .person:nth-child(10n - 1) .person-context { left: auto; right: 0; }
 .person-context p { margin: 7px 0 0; color: #d2d8c9; }
-.person:hover .person-context, .person:focus .person-context { display: block; }
+.person:hover .person-context, .person:focus-visible .person-context { display: block; }
 .is-pending .emoji { opacity: .55; }
 .emoji { position: relative; --reveal-delay: var(--delay-10); }
 .emoji-current { display: block; }
@@ -118,8 +118,8 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .person-open { width: 100%; min-height: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; padding: 14px 6px; border: 0; border-radius: inherit; background: transparent; color: inherit; }
 .person-open > .emoji { top: 4px; }
 .person-role { font-size: 10px; font-weight: 600; line-height: 1.3; min-height: 26px; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
-.person:focus-within { background: var(--crowd-tile); border-color: #b6baa9; z-index: 2; }
-.person:focus-within .person-context { display: block; }
+.person:has(.person-open:focus-visible) { background: var(--crowd-tile); border-color: #b6baa9; z-index: 2; }
+.person:has(.person-open:focus-visible) .person-context { display: block; }
 .is-grouped .person-context { display: none; }
 .crowd-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0; }
 .crowd-toolbar p { font-size: 13px; color: var(--muted); line-height: 1.6; }

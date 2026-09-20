@@ -174,3 +174,19 @@ test("Spotlight still works when browser storage is blocked", async ({ page }) =
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
 });
+
+test("closing a person with the pointer does not leave its hover tooltip pinned", async ({ page }) => {
+  await page.goto("/");
+  const mom = page.getByRole("button", { name: "Meet Mom", exact: true });
+  const dad = page.getByRole("button", { name: "Meet Dad", exact: true });
+  await mom.click();
+  await page.getByRole("button", { name: "Close person", exact: true }).click();
+  await expect(mom).toBeFocused();
+  await dad.hover();
+  await expect(page.locator('.person[data-person-id="p001"] .person-context')).toBeHidden();
+  await expect(page.locator('.person[data-person-id="p002"] .person-context')).toBeVisible();
+  await page.mouse.move(0, 0);
+  await page.keyboard.press("Tab");
+  await expect(dad).toBeFocused();
+  await expect(page.locator('.person[data-person-id="p002"] .person-context')).toBeVisible();
+});

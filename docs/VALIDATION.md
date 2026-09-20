@@ -642,3 +642,7 @@ Leaderboard now places its existing scenario card and compact ClapButton in one 
 ### Leaderboard/About release checkpoint
 
 The complete 100-case browser suite passed 98 cases initially; both old-history/scoring cases still expected claps in scenario metadata that Lance removed. Updated their assertion to the compact clap total; all four desktop/mobile scoring cases then passed. Evidence: work/leaderboard-release-e2e.log and work/leaderboard-release-impact-e2e.log. Latest implementation lint/types, 54 unit tests and build pass in scenario-clap-row logs. All providers are mocked for generation, email and payment tests. Hosted acceptance is tracked in HOSTED-ROLLOUT.md.
+
+### Person-card hover recovery
+
+The persistent dark card was the person tooltip held open by :focus-within after dialog focus restoration. Tooltip/card emphasis now follow hover or :focus-visible on the inner button. Focus still returns to the opener for accessibility. A pointer-open/close regression verifies the original tooltip disappears when hovering another card, and Tab still reveals the keyboard-focused card. Both desktop/mobile cases pass. An overlapping test invocation initially removed shared Playwright trace artifacts; a standalone combined rerun passed all 24 features/collection cases (work/card-focus-e2e-final.log). Lint/types, 54 unit tests and build pass.

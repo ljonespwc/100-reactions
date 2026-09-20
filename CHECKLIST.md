@@ -319,3 +319,5 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Leaderboard scenario aligns left at its existing desktop width, with a compact, equal-height clap card beside it. Clap heading/meter removed from compact display; cards stack on smaller screens. Live visual alignment, 12 desktop/mobile collection tests, checks and build pass. Local only.
 
 - [x] Leaderboard/About release checkpoint: combined suite has 100 desktop/mobile cases; 98 passed initially, and the two stale scenario-metadata assertions pass after updating to the compact clap total (all four scoring cases rerun). Latest lint/types, 54 unit tests and build pass. Commit/push/production rollout authorized.
+
+- [x] Leaderboard/About implementation 7f70b3c verified Ready on Vercel and live. Follow-up fixes the retained mouse-focus card tooltip globally while preserving keyboard focus; 24 relevant browser checks, unit/type/lint checks and build pass. Included in the authorized release checkpoint.
