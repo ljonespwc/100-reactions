@@ -1,5 +1,49 @@
 # Milestone 1 validation — September 18, 2026
 
+## September 20 — V5 canonical adoption
+
+Lance approved V5 across all crowds and deferred the separate 25-occupation/illustrated Everyday people integration and testing. Confirmed the existing `buildJevRequest` supplies V5 to every `evaluateCrowd` batch; there is no crowd-specific older-prompt path. Runtime source remains byte-identical to the tested V5 snapshot. Updated SPEC section 10 and README to make V5 authoritative, replacing the obsolete prompt/template sketch. Roster, images, saved results and palette meanings are untouched. Existing V5 validation remains applicable; all 23 focused Jev/Famous people tests and diff checks also pass (`work/v5-canonical-tests.log`). No new paid calls, commit, push or deployment in this adoption pass.
+
+
+## September 20 — V5 explicit relevant questions, 25 tests (local only)
+
+Lance authorized returning to the V3 prompt with one narrower thinking paragraph, then repeating the same 25 scenarios. The frozen V5 source differs from V3 only in that paragraph. It requires an explicitly unresolved question/puzzle/observation relevant to the person and forbids inventing one for a clear event. Accepted facts, identities, model, choice meanings and weights remain unchanged. V5's plan is byte-identical to V4's; the original 20 scenario objects also match V1. All 25 local requests completed with HTTP 200 and 425 valid reactions, with no selective reruns or additional paid calls.
+
+Comparable original 20: V3/V4/V5 target matches 28/29, 24/29, 27/29; thinking 0, 79, 0; neutral 207, 164, 224; skeptical 3, 6, 2. Both V5 pebble controls are 17/17 neutral. Most V3 direct-stakes emotions survive, including Mars celebration, research funding and sporting rewards. Sam changes delighted to shocked on the verified AI breakthrough; Dario remains shocked, making two target misses. Stunned can be plausible, but the original positive bands remain unchanged.
+
+The five added probes match 9/9 targeted bands. Thinking is confined to the explicit puzzles: physics 14/17 (V4 17), AI evaluations 8/17 (V4 13), sports 12/17 (V4 16). Relevant targets think, including the athletes, but Dracula/Pennywise think in all three: personal relevance remains imperfect. Across all 25: 34 thinking, 273 neutral, 36/38 targeted matches. These totals must not be compared directly with earlier 20-run batches.
+
+Elmer is angry in original scenario 4, neutral without the vampire-hunter clause, and neutral when rabbit hunting is explicitly unaffected; Dracula is delighted in all three. This supports a possible loose hunter association, without establishing causality or repeatability from one sample per case. V5 is a promising review candidate compared with V4, not a universal improvement over V3.
+
+Evidence: `work/famous-smoke-25-explicit-question/` includes the complete report, 425-row five-version CSV, computed metrics, frozen plan, payloads, source snapshot/hashes, attempt ledger and 25 responses. Lint/types, 77 unit/integration tests, 22 relevant mocked desktop/mobile cases and production build pass (`work/explicit-question-smoke-{check,e2e,build}.log`). Source hashes verified after testing. Earlier batches preserved. No production quota, publication, commit/push/deploy; the 25-run authorization is fully used.
+
+
+## September 20 — V4 relevant curiosity, 25 tests (local only)
+
+Lance authorized 25 live local tests with the shorter first-reaction/curiosity prompt and removal of the scientist/analytical-person restriction. The original 20 scenarios and expectation bands remain unchanged; five additional scenarios and nine subjective checks were frozen before running: physics discrepancy, conflicting AI evaluations, sports trajectories, castle protection without hunter wording, and castle protection explicitly excluding rabbit hunting. Identity, roster, palette, scoring and model remain unchanged. All 25 requests completed with HTTP 200 and 425 valid character reactions; no selective reruns or extra paid calls.
+
+On the comparable 20, V3 → V4: targeted matches 28/29 → 24/29; thinking 0 → 79; neutral 207 → 164; skeptical 3 → 6; mean score 25.85 → 24.60. Einstein thinks about both irrelevant-pebble controls again (the broad 14-quiet threshold still passes). Medical-breakthrough, Mars-success and peaceful-research emotions regress to thinking; Serena's fair-sporting-rewards skepticism returns. V4 is not an improvement over V3 on this set.
+
+New probes match 9/9 targeted bands, but physics produces 17/17 thinking, AI methods 13/17, and sports trajectories 16/17: target-only pass counts conceal poor differentiation. Elmer is neutral in the original V4 hunter case and both new variants; the original and explicit-rabbit-scope cases have identical 17 reactions, so the new cases do not isolate the cause of his earlier anger. One response per case cannot establish repeatability or internal reasoning. Across all 25 there are 128 thinking and 195 neutral reactions; compare only the shared 20 against earlier totals.
+
+Evidence and exact source/payload snapshots: `work/famous-smoke-25-curiosity/`. Original result folders preserved. Lint/types, 77 unit/integration tests, 22 relevant mocked browser cases and build pass (`work/curiosity-smoke-{check,e2e,build}.log`). No production quota, publication, commit/push/deploy. The 25-run authorization is exhausted. V4 remains the local tested candidate pending the user's next decision; V3 is the stronger observed baseline.
+
+## September 20 — V3 immediate-emotion wording (local only)
+
+Exactly 20 additional authorized local live API calls completed successfully, producing 340 validated reactions using the unchanged scenarios, identities, roster, palette, model and scoring. The new instruction selects immediate emotion rather than analysis, limits thinking to genuine contemplation, and keeps neutrality and no-forced-intensity/variety clauses. All earlier result artifacts remain unchanged. Manifest hashes and a prompt source snapshot preserve the tested V3 candidate.
+
+Original targeted matches: V1 27/29, V2 26/29, V3 28/29. V2 → V3: thinking 30 → 0; neutral 203 → 207; skeptical 7 → 3; expression types 15 → 16; mean score 22.75 → 25.85. Both pebble controls remain 17/17 neutral. Sam becomes delighted by the medical breakthrough; Serena happy at fair sporting rewards; Sam/Dario/Einstein impressed by Mars; Sam/Dario/Elon happy about peaceful research funding. Dario shocked at the verified breakthrough remains the sole targeted miss. Elmer's unsupported anger about vampire hunters returns; thinking disappearing entirely needs caution rather than an automatic success claim. One sample per scenario does not establish repeatability, and the expectation bands are subjective.
+
+Evidence: `work/famous-smoke-20-emotions/` contains report, all three versions' 340-row comparison CSV, computed metrics, original frozen scenario plan, generated request payloads, source hashes, attempt ledger and 20 response files. Lint/types, 77 unit/integration tests, 22 mocked desktop/mobile cases and build passed (`work/emotion-smoke-{check,e2e,build}.log`). No production quota, publication, commit/push or deployment; the newly authorized 20-run budget is fully used.
+
+## September 20 — Accepted facts and factual identities (local only)
+
+Lance authorized exactly 20 additional live smoke tests against the original frozen scenarios, with stated facts accepted as the permanent prompt foundation and concise factual identities replacing named characters' personality adjectives. All 20 local API calls succeeded and produced 340 validated reactions. No selective reruns, publication or production quota use. Generation identities are separate from archived roster JSON, preserving share/history fingerprints; Everyday people retain their profiles. No palette or scoring changes.
+
+The comparison is mixed: 26/29 original subjective targeted checks matched (baseline 27/29); both quiet controls passed, now 17/17 neutral rather than 16/17. Skeptical reactions fell 23 → 7, neutral reactions rose 134 → 203, and distinct expression types fell 18 → 15. Dario's thinking fell 14 → 7 while Sam's rose 3 → 8. Both still think about the verified AI breakthrough; Serena's skepticism at fair sporting rewards is a new miss. Dracula afraid, Pennywise embarrassed and Einstein furious at a scientific ban are stronger qualitative fits. 145/340 choices changed. Mean score fell 34.25 → 22.75, which does not by itself measure quality.
+
+The original used neither change and the new batch uses both, so this is not an isolated adjective-effect experiment. One sample per scenario cannot establish repeatability; original expectation bands were retained unchanged even though written for the previous profiles. Full before/after matrix, preserved scenario plan, source hashes, generated payloads, response files and computed statistics: `work/famous-smoke-20-identities/`. Original evidence remains in `work/famous-smoke-20/`. 77 unit/integration tests, 22 mocked desktop/mobile cases and production build pass (`work/identity-smoke-{check,e2e,build}.log`). No commit/push/deploy requested for this pass.
+
 ## September 20 — Front-row reveal and history visibility
 
 Pinned emoji and illustrated cards animate from their previous reaction using the existing 800ms reveal, staggered by 90ms per pin. An independent visibility observer lets the front row reveal while the main grid stays paused below the fold. Grouping settles both views; history selections can replay. Reduced motion shows the final face immediately without a previous portrait overlay. Your history uses the existing green button and hover styles; leaderboard entry remains outlined.

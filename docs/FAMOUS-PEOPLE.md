@@ -6,7 +6,7 @@ Choose Famous people on Play, or open `/?crowd=famous-people`. Fictional charact
 
 - Current v2 roster: Donald Trump, Joe Biden, Sam Altman, Elmer Fudd, Albert Einstein, Cristiano Ronaldo, Dario Amodei, Dracula, Dwayne Johnson, Elon Musk, Elvis Presley, Kim Jong Un, Napoleon Bonaparte, Pennywise, Santa Claus, Serena Williams and Tom Cruise. All 17 remain in Famous people by explicit user request.
 - All 17 manifests in `/Users/lancejones/Desktop/100 Reactions Character Assets` define the same 25 reaction IDs. Their 425 PNG tiles were copied unchanged to `public/characters/`; Desktop originals remain untouched.
-- Static profiles, meanings and image mappings are in `src/data/famous-people/`. Separate intensity weights never enter the Jev prompt.
+- Static archived profiles, meanings and image mappings are in `src/data/famous-people/`. New generation uses concise factual `identities.json` entries instead of archived temperament profiles, while leaving saved roster fingerprints stable. Separate intensity weights never enter the Jev prompt.
 - Initial cards show neutral portraits. Each current run makes 17 independent Jev choices from those 25 meanings, then displays the corresponding character images. No choices are synthesized to force variety.
 - Larger responsive cards use a light rounded frame and a 2.5% CSS crop to mask sheet edges. Phones show two columns. Person modals, history, front-row pins and collections use the same images.
 - History and shares retain the exact crowd/version and choices. Pins are separate per crowd. Public share cards use supplied images in both browser and Satori; challenge links select the originating crowd.

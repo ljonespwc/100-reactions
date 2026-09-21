@@ -34,6 +34,10 @@ test("payload supplies each biography and the complete defined palette", () => {
     const q = payload.questions[person.id];
     assert.ok(q.instructions.includes(person.role));
     assert.ok(q.instructions.includes(person.profile));
+    assert.ok(q.instructions.includes("Accept the facts stated in state.event as true"));
+    assert.ok(q.instructions.includes("preserve that uncertainty"));
+    assert.ok(q.instructions.includes("not their analysis of what it might mean later"));
+    assert.ok(q.instructions.includes("Do not force strong emotions or variety across the crowd"));
     assert.deepEqual(q.criteria, Object.fromEntries(reactions.map((r) => [r.id, r.meaning])));
     assert.ok(!q.instructions.includes("state.reaction_definitions"));
   }

@@ -1,5 +1,15 @@
 # Implementation checklist
 
+- [x] Lance approved V5 as the canonical generation policy for all crowds. The shared builder already supplies it; SPEC and README now name it as authoritative. Revised Everyday people roster integration and its live behavior tests remain separate follow-up work. Commit, push and production deployment authorized; see `docs/HOSTED-ROLLOUT.md`.
+
+- [x] V5 restores V3 with thinking restricted to explicit relevant unknowns: exactly 25 authorized runs, 425 valid reactions, original targets 27/29 and added targets 9/9. All 34 thinking choices occur in the three puzzles; personal relevance remains imperfect. 77 unit/integration tests, 22 mocked browser cases and build pass. Evidence: `work/famous-smoke-25-explicit-question/report.md`. Local only.
+
+- [x] V4 shorter curiosity prompt: exactly 25 authorized runs, all 425 reactions valid. Original 20 regressed to 24/29 targeted matches with 79 thinking choices; all nine new probe checks passed but broad thinking and inconclusive hunter probes prevent a quality-win claim. 77 unit/integration tests, 22 mocked browser cases and build pass. Evidence: `work/famous-smoke-25-curiosity/report.md`. Local only; not promoted.
+
+- [x] V3 immediate-emotion wording tested with exactly 20 more authorized live runs: 340 valid reactions, 28/29 original targeted checks, neutral 207/340, thinking 0/340. Better specific emotional fits, with possible overcorrection and remaining bystander-association errors. Full V1/V2/V3 comparison in `work/famous-smoke-20-emotions/report.md`; 77 unit/integration tests, 22 mocked browser cases and build pass. Local only.
+
+- [x] Local generation uses accepted scenario facts and factual identities for named Famous people; archived roster fingerprints remain stable. Exactly 20 authorized reruns completed with 340 valid reactions. Comparison: 26/29 original targeted checks versus 27/29, fewer skeptics but more neutrality; evidence in `work/famous-smoke-20-identities/report.md`. 77 unit/integration tests, 22 mocked browser cases and build pass. Not deployed.
+
 - [x] Your front row uses the main grid's reveal with a 90ms stagger and independent visibility trigger; reduced motion stays immediate. Your history is green again. 77 unit/integration tests, 50 browser cases, production build and live local layout review passed.
 
 - [x] Leaderboard defaults to reaction score, preserving explicit applause sorting and navigation URLs. About shows ten varied portraits in two rows of five, adding Dwayne Johnson and Elon Musk; checked down to 320px wide.
