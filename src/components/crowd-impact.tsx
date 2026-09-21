@@ -5,6 +5,8 @@ import { IMPACT_TIERS, scoreCrowd } from "@/lib/impact";
 
 export default function CrowdImpact({ result, pending, sharePath, canEnter = false, compact = false }: { compact?: boolean; canEnter?: boolean; result: CrowdResult; pending: boolean; sharePath?: string }) {
   const impact = scoreCrowd(result);
+  const total = result.reactions.length;
+  const divisor = total * 4 / 100;
   if (compact) return <section className="result-row" aria-label="Reaction result">
     <div className="result-row-event"><span>{pending ? "Previous scenario" : "What happened?"}</span><p>{result.event}</p></div>
     <div className="result-row-score"><h2>{pending ? "Previous reaction score" : "Reaction score"}</h2><span aria-label={`${impact.score} out of 100`}><strong>{impact.score}</strong>/100</span></div>
@@ -24,8 +26,8 @@ export default function CrowdImpact({ result, pending, sharePath, canEnter = fal
     <details className="impact-details">
       <summary>How is this scored?</summary>
       <ol className="impact-tiers" start={0}>{IMPACT_TIERS.map((label, i) => <li key={label}><strong>{i} · {label}</strong><span>{impact.distribution[i]} people</span></li>)}</ol>
-      <div className="impact-table-scroll"><table><caption>This crowd’s points: {impact.points} ÷ 4 = {impact.points / 4}</caption><thead><tr><th scope="col">Reaction meaning</th><th scope="col">Intensity</th><th scope="col">People</th><th scope="col">Points</th></tr></thead><tbody>{impact.breakdown.map(r => <tr key={r.id}><th scope="row"><span aria-hidden="true">{r.emoji}</span> {r.meaning}</th><td>{r.intensity}</td><td>{r.count}</td><td>{r.points}</td></tr>)}</tbody></table></div>
-      <p className="impact-footnote">Each reaction scores 0–4 for intensity. Joy and anger both count. Add the 100 scores, divide by 4, and round for a score out of 100.</p>
+      <div className="impact-table-scroll"><table><caption>This crowd’s points: {impact.points} ÷ {divisor} = {Number((impact.points / divisor).toFixed(2))}</caption><thead><tr><th scope="col">Reaction meaning</th><th scope="col">Intensity</th><th scope="col">People</th><th scope="col">Points</th></tr></thead><tbody>{impact.breakdown.map(r => <tr key={r.id}><th scope="row"><span aria-hidden="true">{r.emoji}</span> {r.meaning}</th><td>{r.intensity}</td><td>{r.count}</td><td>{r.points}</td></tr>)}</tbody></table></div>
+      <p className="impact-footnote">Each reaction scores 0–4 for intensity. Joy and anger both count. {total === 100 ? "Add the 100 scores, divide by 4, and round for a score out of 100." : `Add the ${total} scores, divide by ${total * 4}, and multiply by 100 for a score out of 100 (rounded).`}</p>
     </details>
     </div>
   </section>;

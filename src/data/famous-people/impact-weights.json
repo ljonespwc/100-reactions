@@ -1,0 +1,30 @@
+{
+  "version": "v1",
+  "weights": {
+    "neutral": 0,
+    "happy": 2,
+    "delighted": 3,
+    "laughing": 3,
+    "celebrating": 4,
+    "touched": 3,
+    "dazzled_impressed": 3,
+    "thinking": 1,
+    "skeptical": 1,
+    "confused": 1,
+    "surprised": 2,
+    "shocked": 4,
+    "worried": 2,
+    "sad": 2,
+    "crying": 4,
+    "angry": 3,
+    "furious": 4,
+    "disgusted": 3,
+    "embarrassed": 2,
+    "eye_rolling": 2,
+    "relieved": 2,
+    "applauding": 3,
+    "afraid": 3,
+    "bored": 0,
+    "facepalm": 2
+  }
+}

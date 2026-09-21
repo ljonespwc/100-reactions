@@ -1,8 +1,9 @@
-import { createHash, createHmac } from "node:crypto";
+import { crowdFingerprint } from "./crowd-fingerprint";
+import { createHmac } from "node:crypto";
 import { mkdir, readFile, writeFile, link, unlink } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { people, reactions, type CrowdResult } from "./crowd";
+import type { CrowdResult } from "./crowd";
 import { isHosted, service, rpc } from "./hosted";
 import { parseShareResult, SHARE_ID } from "./share-preview";
 
@@ -11,10 +12,9 @@ import { eventHash, localBlocked } from "./share-reports";
 import { RunError } from "./run-store";
 
 const directory = join(process.cwd(), ".local", "shares");
-const catalog = createHash("sha256").update(JSON.stringify({ people, reactions })).digest("hex");
 export function shareIdentity(result: CrowdResult, owner: string, secret: string) {
   const valid = parseShareResult(result);
-  return createHmac("sha256", secret).update(JSON.stringify({ owner, catalog, event: valid.event, reactions: valid.reactions })).digest("hex").slice(0, 32);
+  return createHmac("sha256", secret).update(JSON.stringify({ owner, catalog: crowdFingerprint(valid), event: valid.event, reactions: valid.reactions })).digest("hex").slice(0, 32);
 }
 export async function saveSharedCrowd(result: CrowdResult, owner: string, previewPng: string, path = directory) {
   const hosted = isHosted();
@@ -23,6 +23,7 @@ export async function saveSharedCrowd(result: CrowdResult, owner: string, previe
   if (!secret || (hosted && secret.length < 32)) throw new Error("Sharing configuration unavailable.");
   const id = shareIdentity(result, owner, secret);
   if (!hosted && await localBlocked(result.event)) throw new RunError("removed", "This event is no longer available for public sharing.", 410);
+  const catalog = crowdFingerprint(result);
   const row = { id, catalog, moderation_version: MODERATION_VERSION, event_hash: eventHash(result.event), preview_png: previewPng, result: { ...parseShareResult(result), requestId: id } };
   if (hosted) {
     const published = await rpc<boolean>("app_publish_share", { p_id:id,p_catalog:catalog,p_result:row.result,p_png:previewPng,p_version:MODERATION_VERSION,p_hash:row.event_hash });
@@ -52,7 +53,7 @@ export async function readSharedCrowd(id: string, path = directory): Promise<Cro
   }
   if (!row || row.disabled_at || row.moderation_version !== MODERATION_VERSION) return null;
   if (!isHosted() && await localBlocked(row.result.event)) return null;
-  if (row.catalog !== catalog) throw new Error("This saved crowd needs a catalog migration.");
+  if (row.catalog !== crowdFingerprint(row.result)) throw new Error("This saved crowd needs a catalog migration.");
   const result = parseShareResult(row.result);
   if (result.requestId !== id) throw new Error("Invalid shared crowd.");
   return result;

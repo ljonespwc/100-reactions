@@ -52,6 +52,8 @@ main { max-width: 1264px; padding: 0 48px; margin: 0 auto; }
 .history-footnote { margin: 20px 0 0; font-size: 13px; }
 .history-notice { padding: 12px 15px; border-radius: 10px; background: #f9edda; color: #70552b; font-size: 14px; line-height: 1.6; }
 .intro { max-width: none; margin: 38px auto 36px; text-align: center; }
+.hero-tagline { margin: 12px 0 0; font-size: clamp(18px, 2vw, 22px); line-height: 1.4; color: var(--muted); letter-spacing: .02em; }
+.hero-tagline em { font-family: "Source Serif 4", Georgia, serif; font-size: 1.08em; }
 .eyebrow { margin: 0 0 16px; color: var(--muted); letter-spacing: 1.4px; font-size: 12px; font-weight: 700; }
 h1 { margin: 0; font-size: clamp(42px, 6vw, 72px); line-height: 1.06; font-weight: 600; letter-spacing: -4px; }
 h1 span { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-style: italic; }
@@ -102,6 +104,10 @@ h2 { font-size: 24px; letter-spacing: -.8px; font-weight: 500; margin: 0; }
 .error button { border: 1px solid #c8917e; color: inherit; border-radius: 7px; padding: 9px 12px; background: transparent; flex-shrink: 0; }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 30px 0; margin-top: 36px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .footer-credits { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.footer-author { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-family: "Inter", Arial, sans-serif; }
+.footer-social { display: flex; align-items: center; gap: 2px; }
+.footer-social a { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; color: #0a66c2; }
+.footer-social a:hover { background: #e8f0f8; color: #064b90; }
 .footer-credits a { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; background: var(--paper); }
 .footer-credits a:hover { background: var(--accent); }
 .footer-credits a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -650,3 +656,29 @@ dialog h2 { font-weight: 700; }
 .entry-hero .leaderboard-player { justify-content: center; margin: 16px 0 0; font-size: 14px; }
 .leaderboard-entry-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
 @media (max-width: 420px) { .avatar-picker > div { grid-template-columns: repeat(4, 1fr); } }
+
+/* Illustrated crowds use roomier cards; Everyday people retains its emoji grid. */
+.portrait-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.portrait-grid .person-open { padding: 10px 10px 16px; gap: 14px; }
+.portrait-grid .person-role { font-size: 16px; }
+.portrait-grid .emoji { width: 100%; top: 0; line-height: 0; --reveal-delay: 0ms; }
+.portrait-frame { display: inline-block; position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 12px; border: 3px solid #e8e3d8; background: #f6f2e9; vertical-align: middle; }
+.portrait-frame img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.025); }
+.portrait-previous { display: none; }
+.portrait-grid .revealed::before { display: none; }
+.portrait-grid .revealed .portrait-previous { display: block; position: absolute; inset: 0; animation: ripple-out 800ms ease-in var(--reveal-delay) both; }
+.portrait-grid.reveal-waiting .portrait-previous { animation-play-state: paused; }
+.detail-emoji .portrait-frame { width: 180px; }
+.spotlight-emoji:has(.portrait-frame) { display: block; width: 100px; }
+.history-preview > span { display: flex; gap: 12px; }
+.history-preview .portrait-frame { width: 54px; }
+.gallery-portraits { grid-template-columns: repeat(4, 1fr); }
+.gallery-preview-emoji .portrait-frame { width: 100%; }
+@media (max-width: 600px) {
+  .portrait-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .portrait-grid .person-open { padding: 6px 6px 12px; }
+  .portrait-grid .person-role { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-grid .revealed .portrait-previous { display: none; }
+}

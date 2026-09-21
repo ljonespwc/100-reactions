@@ -97,7 +97,7 @@ test("guest opts in without credits, remembers avatar, and sees public attributi
   await expect(page.locator(".rank-circle-navigation .rank-position")).toHaveText("#25");
   await expect(page.locator(".entry-title")).toHaveText(saved.event);
   await expect(page.locator(".leaderboard-player")).toContainText(player.displayName);
-  await expect(page.locator(".entry-hero")).toContainText("Everyday People");
+  await expect(page.locator(".entry-hero")).toContainText("Everyday people");
   await expect(page.getByRole("button", { name: "Remove from leaderboard" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Report this reaction" })).toBeVisible();
   await page.screenshot({ path: `work/leaderboard-player-${info.project.name}.png` });

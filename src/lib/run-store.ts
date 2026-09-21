@@ -1,3 +1,4 @@
+import { crowdIdentity, type CrowdIdentity } from "./crowd-catalog";
 import { mkdir, readFile, writeFile, rename, unlink, rmdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
@@ -6,7 +7,7 @@ import { FREE_RUNS, type Allowance } from "./run-policy";
 
 export const RUNS_PATH = join(process.cwd(), ".local", "runs.json");
 const LEASE_MS = 60_000; // Provider deadline is 15 seconds; never re-run an expired ID.
-type Run = { owner: string; requestId: string; event: string; createdAt: number; status: "reserved" | "running" | "complete" | "failed"; charged: boolean; unmetered?: boolean; result?: CrowdResult };
+type Run = CrowdIdentity & { owner: string; requestId: string; event: string; createdAt: number; status: "reserved" | "running" | "complete" | "failed"; charged: boolean; unmetered?: boolean; result?: CrowdResult };
 type Store = { version: 1; secret: string; runs: Run[] };
 export class RunError extends Error {
   constructor(readonly code: string, message: string, readonly status = 429) { super(message); }
@@ -75,13 +76,13 @@ function counts(store: Store, identity: string, dailyLimit: number, now: number,
 export async function allowance(identity: string, dailyLimit: number, path = RUNS_PATH, now = Date.now(), localUnlimited = false) {
   return update(path, (store) => { expire(store, now); return counts(store, identity, dailyLimit, now, localUnlimited); });
 }
-export async function reserve(identity: string, submission: { requestId: string; event: string }, dailyLimit: number, paused: boolean, path = RUNS_PATH, now = Date.now(), localUnlimited = false) {
+export async function reserve(identity: string, submission: CrowdIdentity & { requestId: string; event: string }, dailyLimit: number, paused: boolean, path = RUNS_PATH, now = Date.now(), localUnlimited = false) {
   return update(path, (store) => {
     expire(store, now);
     const key = owner(store, identity);
     const previous = store.runs.find((r) => r.owner === key && r.requestId === submission.requestId);
     if (previous) {
-      if (previous.event !== submission.event) throw new RunError("id_conflict", "That request ID belongs to another event.", 409);
+      if (previous.event !== submission.event || JSON.stringify(crowdIdentity(previous)) !== JSON.stringify(crowdIdentity(submission))) throw new RunError("id_conflict", "That request ID belongs to another event.", 409);
       if (previous.status === "complete") return { result: previous.result!, allowance: counts(store, identity, dailyLimit, now, localUnlimited) };
       if (previous.status === "failed") throw new RunError("finished_failed", previous.charged ? "That run didn’t finish. It used one run because generation had started. A new attempt uses another run." : "That run stopped before generation. No run was used. You can start a new attempt.", 409);
       throw new RunError("in_progress", "This run is still finishing. Check again shortly; it won’t start another run.", 409);
@@ -106,7 +107,7 @@ export async function finishRun(identity: string, requestId: string, result: Cro
   return update(path, (store) => {
     const run = store.runs.find((r) => r.owner === owner(store, identity) && r.requestId === requestId);
     if (!run || !["reserved", "running"].includes(run.status)) throw new Error("Unknown or finished run.");
-    if (result) { if (!run.charged) throw new Error("Run not started."); run.result = parseCrowdResult(result, run.requestId, run.event); }
+    if (result) { if (!run.charged) throw new Error("Run not started."); if (JSON.stringify(crowdIdentity(run)) !== JSON.stringify(crowdIdentity(result))) throw new Error("Run crowd mismatch."); run.result = parseCrowdResult(result, run.requestId, run.event); }
     run.status = result ? "complete" : "failed";
     return run.charged;
   });

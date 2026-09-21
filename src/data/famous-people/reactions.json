@@ -1,0 +1,152 @@
+[
+  {
+    "id": "neutral",
+    "emoji": "😐",
+    "meaning": "No strong emotional response",
+    "group": "Neutral & disengaged"
+  },
+  {
+    "id": "happy",
+    "emoji": "🙂",
+    "meaning": "Pleased and happy",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "delighted",
+    "emoji": "😄",
+    "meaning": "Delighted; especially pleased",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "laughing",
+    "emoji": "😂",
+    "meaning": "Laughing with amusement",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "celebrating",
+    "emoji": "🥳",
+    "meaning": "Celebrating enthusiastically",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "touched",
+    "emoji": "🥹",
+    "meaning": "Emotionally touched or moved",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "dazzled_impressed",
+    "emoji": "🤩",
+    "meaning": "Dazzled and deeply impressed",
+    "group": "Joy & excitement"
+  },
+  {
+    "id": "thinking",
+    "emoji": "🤔",
+    "meaning": "Thoughtful; considering the implications",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "skeptical",
+    "emoji": "🤨",
+    "meaning": "Doubtful or skeptical",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "confused",
+    "emoji": "😕",
+    "meaning": "Puzzled and confused",
+    "group": "Curiosity & reflection"
+  },
+  {
+    "id": "surprised",
+    "emoji": "😮",
+    "meaning": "Surprised by something unexpected",
+    "group": "Surprise & disbelief"
+  },
+  {
+    "id": "shocked",
+    "emoji": "😱",
+    "meaning": "Deeply shocked or stunned",
+    "group": "Surprise & disbelief"
+  },
+  {
+    "id": "worried",
+    "emoji": "😟",
+    "meaning": "Worried or concerned",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "sad",
+    "emoji": "😢",
+    "meaning": "Sad and disappointed",
+    "group": "Sadness & hurt"
+  },
+  {
+    "id": "crying",
+    "emoji": "😭",
+    "meaning": "Overwhelmed with sadness; crying",
+    "group": "Sadness & hurt"
+  },
+  {
+    "id": "angry",
+    "emoji": "😠",
+    "meaning": "Angry or indignant",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "furious",
+    "emoji": "😡",
+    "meaning": "Furious; intensely angry",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "disgusted",
+    "emoji": "🤢",
+    "meaning": "Repulsed or disgusted",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "embarrassed",
+    "emoji": "😳",
+    "meaning": "Embarrassed or self-conscious",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "eye_rolling",
+    "emoji": "🙄",
+    "meaning": "Exasperated or dismissive",
+    "group": "Anger & resistance"
+  },
+  {
+    "id": "relieved",
+    "emoji": "😌",
+    "meaning": "Relieved; a worry has lifted",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "applauding",
+    "emoji": "👏",
+    "meaning": "Applauding with enthusiastic approval",
+    "group": "Warmth & support"
+  },
+  {
+    "id": "afraid",
+    "emoji": "😨",
+    "meaning": "Afraid of a perceived threat",
+    "group": "Worry & discomfort"
+  },
+  {
+    "id": "bored",
+    "emoji": "🥱",
+    "meaning": "Bored or disengaged",
+    "group": "Neutral & disengaged"
+  },
+  {
+    "id": "facepalm",
+    "emoji": "🤦",
+    "meaning": "Frustrated disbelief at foolishness",
+    "group": "Anger & resistance"
+  }
+]

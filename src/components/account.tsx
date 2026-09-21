@@ -135,7 +135,7 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
       <div className="history-heading"><h2 id="account-title">{state.user ? "Your account" : destination ? "Check your inbox" : "Continue with email"}</h2><button type="button" className="history-close" aria-label="Close account" onClick={() => dialog.current?.close()}>×</button></div>
       {state.user ? <>
         <p>Signed in as <strong>{state.user.email}</strong></p>
-        <div className="run-pack"><strong>$10 <small className="run-currency">USD</small></strong><span className="run-pack-description">for 100 more runs (100 reactions each)</span></div>
+        <div className="run-pack"><strong>$10 <small className="run-currency">USD</small></strong><span className="run-pack-description">for 100 more runs (a full crowd each)</span></div>
         {state.checkout ? <button className="collection-cta" disabled={busy} onClick={() => void buy()}>{busy ? "Opening checkout…" : "Get 100 more runs"}</button> : <p>Checkout is unavailable.</p>}
         <div className="account-footer">
         {state.user.owner && <a href="/admin/reports" className="account-text-button">Review reports</a>}

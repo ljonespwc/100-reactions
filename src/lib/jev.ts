@@ -1,5 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { isRecord, people, reactions, reactionById, type Person, type PersonReaction } from "./crowd";
+import { isRecord, crowdData, reactions, type Reaction, type Person, type PersonReaction } from "./crowd";
+
+import type { CrowdIdentity } from "./crowd-catalog";
 
 // Imported only by the server route and the explicit local test script.
 // Never use a NEXT_PUBLIC environment variable for the credential.
@@ -7,8 +9,6 @@ export const JEV_MODEL = "jev-1.13.0";
 export const BATCH_SIZE = 20;
 export const CONCURRENCY = 3;
 const ENDPOINT = "https://api.typesafe.ai/v1/systemone";
-const reactionDefinitions = Object.fromEntries(reactions.map((reaction) => [reaction.id, reaction.meaning]));
-const sharedCriteria = Object.fromEntries(reactions.map((reaction) => [reaction.id, null]));
 
 export class JevError extends Error {
   constructor(message: string, readonly status = 502) { super(message); }
@@ -18,7 +18,10 @@ export function buildJevRequest(
   event: string,
   batch: Person[],
   sharedGlossary = process.env.JEV_SHARED_GLOSSARY === "true",
+  palette: Reaction[] = reactions,
 ) {
+  const reactionDefinitions = Object.fromEntries(palette.map(r => [r.id, r.meaning]));
+  const sharedCriteria = Object.fromEntries(palette.map(r => [r.id, null]));
   return {
     model: JEV_MODEL,
     state: sharedGlossary ? { event, reaction_definitions: reactionDefinitions } : { event },
@@ -42,7 +45,7 @@ export function buildJevRequest(
   };
 }
 
-export function parseAnswers(value: unknown, batch: Person[]): PersonReaction[] {
+export function parseAnswers(value: unknown, batch: Person[], palette: Reaction[] = reactions): PersonReaction[] {
   if (!isRecord(value) || !isRecord(value.answers) ||
       Object.keys(value.answers).length !== batch.length) {
     throw new JevError("Jev returned an incomplete batch. Please try again.");
@@ -51,7 +54,7 @@ export function parseAnswers(value: unknown, batch: Person[]): PersonReaction[] 
   return batch.map((person) => {
     const answer = answers[person.id];
     if (!isRecord(answer) || answer.type !== "choice" ||
-        typeof answer.choice !== "string" || !reactionById.has(answer.choice)) {
+        typeof answer.choice !== "string" || !palette.some(r => r.id === answer.choice)) {
       throw new JevError("Jev returned an invalid reaction. Please try again.");
     }
     return { personId: person.id, reactionId: answer.choice };
@@ -65,10 +68,11 @@ export function retryDelay(value: string | null): number {
   return Number.isFinite(ms) ? Math.max(0, ms) : 300;
 }
 
-type Options = { apiKey: string; fetcher?: typeof fetch; signal?: AbortSignal; deadlineMs?: number; onProviderStart?: () => Promise<void> };
+type Options = { crowd?: CrowdIdentity; apiKey: string; fetcher?: typeof fetch; signal?: AbortSignal; deadlineMs?: number; onProviderStart?: () => Promise<void> };
 
 export async function evaluateCrowd(event: string, options: Options) {
   if (!options.apiKey.trim()) throw new JevError("Jev isn't configured yet. Add the server API key to get started.", 503);
+  const { people, reactions: palette } = crowdData(options.crowd);
   const fetcher = options.fetcher ?? fetch;
   const controller = new AbortController();
   const deadlineMs = options.deadlineMs ?? 15_000;
@@ -86,7 +90,7 @@ export async function evaluateCrowd(event: string, options: Options) {
   let providerStart: Promise<void> | undefined;
 
   async function query(batch: Person[]) {
-    const body = JSON.stringify(buildJevRequest(event, batch));
+    const body = JSON.stringify(buildJevRequest(event, batch, undefined, palette));
     for (let attempt = 0; attempt < 2; attempt++) {
       signal.throwIfAborted();
       // All workers wait for the same durable charge before any paid request.
@@ -121,7 +125,7 @@ export async function evaluateCrowd(event: string, options: Options) {
         throw new JevError("The crowd couldn't finish reacting. Please try again.");
       }
       const data: unknown = await response.json();
-      const answers = parseAnswers(data, batch);
+      const answers = parseAnswers(data, batch, palette);
       if (isRecord(data)) {
         if (typeof data.model === "string") models.add(data.model);
         if (isRecord(data.usage) && typeof data.usage.input_tokens === "number") usage.push(data.usage.input_tokens);

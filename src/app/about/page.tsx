@@ -12,7 +12,7 @@ export default function AboutPage() {
     <h1>About <em>100 Reactions</em></h1>
     <div className="about-emojis" aria-hidden="true">🤔 🥳 👀 💔 🔥</div>
     <div className="about-copy">
-      <p>Hey, I’m Lance. Here’s a little game about how differently we see the world.</p>
+      <p>I’m Lance. Here’s a little game about how differently we see the world.</p>
       <p>Dream up an event and tell 100 fictional people. Who’s celebrating? Who’s horrified? Who couldn’t care less? Watch their reactions roll in, then see who surprises you.</p>
       <Link className="collection-cta" href="/">Play 100 Reactions</Link>
     </div>

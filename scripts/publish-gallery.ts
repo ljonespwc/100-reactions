@@ -1,3 +1,4 @@
+import { crowdFingerprint } from "../src/lib/crowd-fingerprint";
 // Explicit owner-only publication. Load .env.hosted.local; never browser History.
 import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
@@ -14,7 +15,7 @@ async function main() {
     // JSONB key order differs from JS; compare each canonical result field.
     if (previous && (previous.result.event !== entry.result.event || JSON.stringify(previous.result.reactions.map((r: {personId: string; reactionId: string}) => [r.personId,r.reactionId])) !== JSON.stringify(entry.result.reactions.map(r => [r.personId,r.reactionId])))) throw new Error("A published result cannot be replaced.");
     if (!previous) {
-      const { error } = await db.from("app_gallery").insert({ id: entry.id, published_at: entry.publishedAt, position: stored.entries.findIndex(row => row.id === entry.id), result: entry.result, catalog: stored.catalog, initial_claps: entry.claps });
+      const { error } = await db.from("app_gallery").insert({ id: entry.id, published_at: entry.publishedAt, position: stored.entries.findIndex(row => row.id === entry.id), result: entry.result, catalog: crowdFingerprint(entry.result), initial_claps: entry.claps });
       if (error) throw error;
     }
   }

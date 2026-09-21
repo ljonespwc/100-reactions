@@ -1,12 +1,13 @@
+import { crowdFingerprint } from "./crowd-fingerprint";
 import { mkdir, readFile, writeFile, rename, unlink, rmdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
-import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
-import { isRecord, people, reactions, parseCrowdResult, type CrowdResult } from "./crowd";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { isRecord, parseCrowdResult, type CrowdResult } from "./crowd";
 import { CLAP_LIMIT, parseGallery, type GalleryEntry } from "./gallery";
 
 export const GALLERY_PATH = join(process.cwd(), ".local", "gallery.json");
-const catalog = createHash("sha256").update(JSON.stringify({ people, reactions })).digest("hex");
-type StoredEntry = { id: string; publishedAt: string; result: CrowdResult; visible: boolean; leaderboard?: GalleryEntry["leaderboard"] };
+const catalog = crowdFingerprint();
+type StoredEntry = { catalog?: string; id: string; publishedAt: string; result: CrowdResult; visible: boolean; leaderboard?: GalleryEntry["leaderboard"] };
 type Store = { version: 1; catalog: string; secret: string; entries: StoredEntry[]; votes: Record<string, Record<string, string[]>> };
 
 async function readStore(path: string): Promise<Store> {
@@ -24,6 +25,9 @@ async function readStore(path: string): Promise<Store> {
     for (const [key, actions] of Object.entries(voters)) {
       if (!/^[a-f0-9]{64}$/.test(key) || !Array.isArray(actions) || actions.length > CLAP_LIMIT || new Set(actions).size !== actions.length || actions.some((id) => typeof id !== "string" || !/^[a-zA-Z0-9-]{1,80}$/.test(id))) throw new Error("Invalid clap storage.");
     }
+  }
+  for (const entry of value.entries) {
+    if ((entry.catalog ?? catalog) !== crowdFingerprint(entry.result)) throw new Error("This saved crowd needs a catalog migration.");
   }
   return value as Store;
 }
@@ -70,7 +74,7 @@ export async function publishLocalLeaderboard(result: CrowdResult, credit: NonNu
     const previous = store.entries.find(entry => entry.id === result.requestId);
     if (previous) return previous.visible;
     const [entry] = parseGallery({ entries: [{ id: result.requestId, result, leaderboard: credit, publishedAt: new Date().toISOString(), claps: 0, yourClaps: 0 }] });
-    store.entries.push({ ...entry, visible: true });
+    store.entries.push({ ...entry, catalog: crowdFingerprint(result), visible: true });
     return true;
   });
 }
@@ -103,7 +107,7 @@ export async function curateGallery(change: { add?: CrowdResult; hide?: string; 
       if (existing) {
         if (JSON.stringify(parseCrowdResult(existing.result, existing.id, existing.result.event)) !== JSON.stringify(added.result)) throw new Error("A saved entry cannot change its reactions.");
         existing.visible = true;
-      } else store.entries.push({ id: change.add.requestId, result: added.result, publishedAt: added.publishedAt, visible: true });
+      } else store.entries.push({ id: change.add.requestId, result: added.result, catalog: crowdFingerprint(added.result), publishedAt: added.publishedAt, visible: true });
     }
     if (change.hide) {
       const entry = store.entries.find((e) => e.id === change.hide);

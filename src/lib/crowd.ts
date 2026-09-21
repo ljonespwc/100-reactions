@@ -1,14 +1,24 @@
 import { crowdIdentity, type CrowdIdentity } from "./crowd-catalog";
 import peopleData from "@/data/people.json";
 import reactionData from "@/data/reactions.json";
+import famousPeople from "@/data/famous-people/people.json";
+import famousReactions from "@/data/famous-people/reactions.json";
 
-export type Person = { id: string; role: string; profile: string };
+export type Person = { id: string; role: string; profile: string; images?: Record<string, string> };
 export type Reaction = { id: string; emoji: string; meaning: string; group: string };
 export type PersonReaction = { personId: string; reactionId: string };
 export type CrowdResult = CrowdIdentity & { requestId: string; event: string; reactions: PersonReaction[] };
 export const people: Person[] = peopleData;
 export const reactions: Reaction[] = reactionData;
 export const reactionById = new Map(reactions.map((reaction) => [reaction.id, reaction]));
+const everyday = { people, reactions, reactionById, illustrated: false };
+const famous = { people: famousPeople as Person[], reactions: famousReactions as Reaction[], reactionById: new Map(famousReactions.map(r => [r.id, r])), illustrated: true };
+export function crowdData(identity: CrowdIdentity = {}) {
+  return crowdIdentity(identity).crowdId === "famous-people" ? famous : everyday;
+}
+export function reactionImage(person: Person, reaction: Reaction) {
+  return person.images?.[reaction.id] ?? `/emoji-preview/${reaction.id}.png`;
+}
 export const MAX_EVENT_LENGTH = 500;
 const MAX_SAVED_EVENT_LENGTH = 1_000;
 
@@ -36,11 +46,12 @@ export function parseSubmission(value: unknown) {
 }
 
 export function parseCrowdResult(value: unknown, requestId: string, event: string): CrowdResult {
+  const identity = crowdIdentity(isRecord(value) ? value : {});
+  const { people, reactionById } = crowdData(identity);
   if (!isRecord(value) || value.requestId !== requestId || value.event !== event ||
       !Array.isArray(value.reactions) || value.reactions.length !== people.length) {
     throw new Error("The crowd returned an incomplete response. Please try again.");
   }
-  const identity = crowdIdentity(value);
   const entries = new Map<string, string>();
   for (const entry of value.reactions) {
     if (!isRecord(entry) || typeof entry.personId !== "string" ||

@@ -18,7 +18,7 @@ test("anonymous sharing publishes only on request and opens exact public results
   await page.getByRole("button",{name:`Reopen: ${saved.event}`,exact:true}).click();
   await page.getByRole("button",{name:"Share this reaction",exact:true}).first().click();
   await expect(page.locator(".share-event")).toHaveText(saved.event);
-  await expect(page.locator(".share-dialog[open] .crowd-label")).toHaveText("Crowd: Everyday People");
+  await expect(page.locator(".share-dialog[open] .crowd-label")).toHaveText("Crowd: Everyday people");
   await page.screenshot({path:`work/crowd-share-${info.project.name}.png`});
   expect(publications).toBe(0);
   await page.getByRole("button",{name:"Copy link",exact:true}).click();
@@ -38,7 +38,7 @@ test("anonymous sharing publishes only on request and opens exact public results
     const png=await image.body(); expect(png.readUInt32BE(16)).toBe(1200); expect(png.readUInt32BE(20)).toBe(630);
     const {writeFile}=await import("node:fs/promises"); await writeFile(`work/social-preview-${info.project.name}.png`,png);
     await page.goto(url); await expect(page.getByRole("heading",{name:saved.event,exact:true})).toBeVisible();
-    await expect(page.locator(".shared-page .entry-hero .crowd-label")).toHaveText("Crowd: Everyday People");
+    await expect(page.locator(".shared-page .entry-hero .crowd-label")).toHaveText("Crowd: Everyday people");
     await expect(page.locator(".shared-page .person")).toHaveCount(100);
     await checkPersonPreview(page, isMobile);
     await page.getByRole("button",{name:"Group reactions",exact:true}).click();

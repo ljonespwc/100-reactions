@@ -2,6 +2,19 @@
   {
     "id": "everyday-people",
     "version": 1,
-    "name": "Everyday People"
+    "name": "Everyday people",
+    "enabled": true
+  },
+  {
+    "id": "famous-people",
+    "version": 1,
+    "name": "Famous people",
+    "enabled": true
+  },
+  {
+    "id": "fictional-characters",
+    "version": 1,
+    "name": "Fictional characters",
+    "enabled": false
   }
 ]

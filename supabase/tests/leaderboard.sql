@@ -119,3 +119,23 @@ do $$ begin
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;
+
+-- Crowd identity is part of reservation/replay, including the legacy API.
+do $$ declare r jsonb; begin
+  r := app_reserve('crowd-test-ip','crowd-test-visitor',null,'crowd-test-run','A harmless test event',10000,false,'famous-people',1);
+  assert r->>'error' is null;
+  assert (select crowd_id='famous-people' and crowd_version=1 from app_runs where request_id='crowd-test-run');
+  assert app_reserve('crowd-test-ip','crowd-test-visitor',null,'crowd-test-run','A harmless test event',10000,false,'everyday-people',1)->>'error'='id_conflict';
+  assert app_reserve('crowd-test-ip','crowd-test-visitor',null,'crowd-test-run','A harmless test event',10000,false)->>'error'='id_conflict';
+  assert app_reserve('crowd-test-ip','crowd-test-visitor',null,'crowd-test-run','A harmless test event',10000,false,'famous-people',1)->>'error'='in_progress';
+  assert app_start('crowd-test-run','crowd-test-visitor',null,10000);
+  perform app_finish('crowd-test-run','crowd-test-visitor',null,jsonb_build_object('requestId','crowd-test-run','event','A harmless test event','crowdId','famous-people','crowdVersion',1,'reactions','[]'::jsonb));
+  assert app_reserve('crowd-test-ip','crowd-test-visitor',null,'crowd-test-run','A harmless test event',10000,false,'famous-people',1)->'result'->>'crowdId'='famous-people';
+  raise notice 'PASS: crowd reservation, retry, completed replay and legacy isolation';
+end $$;
+set local role anon;
+do $$ begin
+  begin perform public.app_reserve('ip','visitor',null,'run','event',10000,false,'famous-people',1); raise exception 'Anonymous crowd RPC was permitted';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;

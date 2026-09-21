@@ -847,3 +847,12 @@ Leaderboard upper score: compact clap panel now includes the selected entry’s 
 Header tagline: added “Say something. Rile everyone up.” beneath the wordmark, aligned to its first letter, with a 44px face icon beside the two-line text block. Actual desktop header reviewed and 390px layout checked without horizontal overflow. Shared site shell applies the branding across pages. Local only.
 
 Touch preview consistency: hover previews already shared the fine-pointer/hover gate, but keyboard-focus selectors were unconditional. Both preview paths now require a fine pointer with hover support; focus outlines remain available on all devices. Person previews are also hidden while any person modal is open. Eight affected desktop/mobile cases pass across Play, Leaderboard, Gallery detail and public shared pages, exercising focus restoration and 390px/1024px touch layouts, plus desktop hover/keyboard behavior. Lint/types, 57 unit tests and build pass (work/touch-preview-{e2e,check,build}.log). No paid calls.
+
+
+## Famous people illustrated test, September 20
+
+Local implementation and verification evidence: [Famous people](FAMOUS-PEOPLE.md). Six authorized live runs, 69 unit/integration cases, 134 distinct desktop/mobile cases across full and final focused runs, local PostgreSQL validation, and production build. No production changes.
+
+Homepage tagline and shared footer: added “Cerebral. Fun. Ridiculous.” with the final word italicized, simplified the About introduction to “I’m Lance.”, and added copyright plus blue X/LinkedIn profile links with new-tab behavior. LinkedIn profile verified in-browser. Desktop and 390px mobile layouts visually checked. Lint/types, 69 unit/integration tests, 10 desktop/mobile quality cases, and production build pass (work/tagline-footer-{check,e2e,build}.log). Local only; no paid calls.
+
+Final illustrated-crowd release: 69 unit/integration tests, all 134 desktop/mobile browser cases, lint/types and production build pass. Evidence: work/release-famous-{check,e2e,build,migration}.log. Migration 202609200004 applied and both hosted reservation signatures verified using paused, non-writing probes. No additional paid runs.

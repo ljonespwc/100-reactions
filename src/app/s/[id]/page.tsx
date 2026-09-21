@@ -15,9 +15,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!result) return { title: "Crowd not found — 100 Reactions", robots: { index: false, follow: false } };
   const score = scoreCrowd(result).score;
   const title = `${challengeTitle(score)} Reaction score: ${score}/100`, url = `https://100reactions.com/s/${id}`;
-  const description = `${excerpt(result.event, 220)} — ${resolveCrowd(result).name}. 100 people. One scenario. What would you say?`;
+  const description = `${excerpt(result.event, 220)} — ${resolveCrowd(result).name}. ${result.reactions.length} people. One scenario. What would you say?`;
   return { title: `${title} — 100 Reactions`, description, robots: { index: false, follow: false },
-    openGraph: { title, description, type: "website", siteName: "100 Reactions", url, images: [{ url: `${url}/image?v=challenge-1`, width: 1200, height: 630, alt: `${title}. Six reactions to: ${excerpt(result.event)}` }] },
+    openGraph: { title, description, type: "website", siteName: "100 Reactions", url, images: [{ url: `${url}/image?v=challenge-1`, width: 1200, height: 630, alt: `${title}. Reactions to: ${excerpt(result.event)}` }] },
     twitter: { card: "summary_large_image", title, description, images: [`${url}/image?v=challenge-1`] } };
 }
 export default async function SharedPage({ params }: Props) {

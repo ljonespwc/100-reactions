@@ -54,7 +54,7 @@ export function createGenerationHandlers(config: Config = {}) {
       if (reservation.result) return Response.json({ ...reservation.result, allowance: reservation.allowance }, { headers });
       reserved = true;
       await (config.moderate ?? moderateEvent)(submission.event, { signal: request.signal });
-      const result = await evaluate(submission.event, { apiKey: apiKey(), signal: request.signal, onProviderStart: () => startRun(identity, submission.requestId, path) });
+      const result = await evaluate(submission.event, { crowd: submission, apiKey: apiKey(), signal: request.signal, onProviderStart: () => startRun(identity, submission.requestId, path) });
       const crowd = parseCrowdResult({ ...submission, reactions: result.reactions }, submission.requestId, submission.event);
       await finishRun(identity, submission.requestId, crowd, path);
       reserved = false;

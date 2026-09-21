@@ -1,3 +1,4 @@
+import { reactionImage } from "@/lib/crowd";
 import type { CSSProperties } from "react";
 import { challengeTitle, previewDetails, previewLines, PREVIEW_HEIGHT, PREVIEW_WIDTH } from "@/lib/share-preview";
 
@@ -25,10 +26,10 @@ export default function ChallengeCard({ details, emojiSources }: {
         {details.event}
       </div>
     </div>
-    {details.people.map(({ person, reaction }, i) => <div key={person.id} className="share-person" style={box(36 + i * 190, 365, 178, { height: 158, border: "1px solid #e1e0da", borderRadius: 16, background: "white", padding: 0, display: "flex", alignItems: "center", flexDirection: "column", gap: 0 })}>
+    {details.people.map(({ person, reaction }, i) => <div key={person.id} className="share-person" style={box(36 + (6 - details.people.length) * 95 + i * 190, 365, 178, { height: 158, border: "1px solid #e1e0da", borderRadius: 16, background: "white", padding: 0, display: "flex", alignItems: "center", flexDirection: "column", gap: 0 })}>
       {/* Fixed palette assets keep the browser card and social image consistent. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={emojiSources?.[i] ?? `/emoji-preview/${reaction.id}.png`} alt={reaction.meaning} width={72} height={72} style={{ marginTop: 12 }} />
+      <img src={emojiSources?.[i] ?? reactionImage(person, reaction)} alt={reaction.meaning} width={72} height={72} style={{ marginTop: 12, ...(person.images ? { borderRadius: 10, border: "2px solid #e7e2d7" } : {}) }} />
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", fontSize: 20, lineHeight: 1.2, fontWeight: 700, marginTop: 8, width: 166, textAlign: "center" }}>{previewLines(person.role, 15, 3).map((line, j) => <span key={j}>{line}{" "}</span>)}</div>
     </div>)}
     <div style={box(36, 545, 830, { fontSize: 18, lineHeight: 1.35, color: "#526052" })}>{details.people.length} of {details.totalPeople} people</div>

@@ -237,3 +237,8 @@ Authorized release places Top reaction scores before Most applauded while preser
 ### Touch person-preview fix — September 20, 2026
 
 Authorized commit/push/deploy gates focus-triggered tooltips with the same hover/fine-pointer condition as mouse previews and suppresses previews behind open person modals. Shared CSS covers every crowd surface; modal opening, focus outlines and reaction data are unchanged. Eight browser cases, lint/types, 57 unit tests and build pass. Confirm matching production deployment and hosted preview/modal behavior after push.
+
+
+### Illustrated crowd rollout — September 20, 2026
+
+Lance authorized commit, push and production deployment of Famous people and the latest homepage/About/footer changes. Migration 202609200004_crowd_runs.sql was applied before the app deployment. Local and remote migration lists match; read-only paused probes verify the new crowd columns and both reservation signatures without creating runs. The legacy Everyday people RPC signature remains compatible. Final lint/types, 69 unit/integration tests and production build pass; final browser and hosted verification follow. See [validation details](FAMOUS-PEOPLE.md).

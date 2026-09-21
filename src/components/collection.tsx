@@ -4,7 +4,8 @@ import { requestJson } from "@/lib/client-request";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { people, reactionById, type CrowdResult } from "@/lib/crowd";
+import ReactionFace from "./reaction-face";
+import { crowdData, type CrowdResult } from "@/lib/crowd";
 import { parseGallery, type GalleryEntry, type LeaderboardRanking } from "@/lib/gallery";
 import { parseLeaderboardPage } from "@/lib/leaderboard-page";
 import type { ViewMode } from "@/lib/views";
@@ -16,8 +17,9 @@ import { scoreCrowd } from "@/lib/impact";
 import { useAccount } from "./account";
 
 function EmojiPreview({ entry }: { entry: GalleryEntry }) {
-  return <div className="gallery-mosaic" aria-hidden="true">{entry.result.reactions.filter((_, i) => i % 5 === 0).map((r) => <div className="gallery-preview-person" key={r.personId}>
-    <span className="gallery-preview-emoji">{reactionById.get(r.reactionId)!.emoji}</span>
+  const { people, reactionById, illustrated } = crowdData(entry.result);
+  return <div className={`gallery-mosaic ${illustrated ? "gallery-portraits" : ""}`} aria-hidden="true">{entry.result.reactions.filter((_, i) => i % Math.max(1, Math.ceil(entry.result.reactions.length / 20)) === 0).map((r) => <div className="gallery-preview-person" key={r.personId}>
+    <span className="gallery-preview-emoji"><ReactionFace person={people.find(person => person.id === r.personId)!} reaction={reactionById.get(r.reactionId)!} /></span>
     <span className="gallery-preview-role">{people.find(person => person.id === r.personId)!.role}</span>
   </div>)}</div>;
 }
@@ -133,7 +135,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
     {status === "ready" && !ranked && !selectedId && entries.length > 0 && <>
       <div className="gallery-cards">{entries.map((item) => <Link className="gallery-card" href={`/gallery?entry=${encodeURIComponent(item.id)}`} scroll={false} key={item.id} onClick={() => { galleryScroll.current = window.scrollY; }} aria-label={`Open crowd: ${item.result.event}`}>
         <CrowdLabel result={item.result} /><h2>{item.result.event}</h2><EmojiPreview entry={item} />
-        <p className="gallery-more">+80 more</p>
+        {item.result.reactions.length > 20 && <p className="gallery-more">+{item.result.reactions.length - 20} more</p>}
         <div className="gallery-card-bottom">
           <p className="gallery-impact">Reaction score <strong>{scoreCrowd(item.result).score}/100</strong></p>
           <span className="gallery-claps" aria-label={`${item.claps.toLocaleString()} claps`}><span aria-hidden="true">👏</span><strong>{item.claps.toLocaleString()}</strong></span>

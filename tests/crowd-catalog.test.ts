@@ -10,7 +10,7 @@ import { shareIdentity } from "../src/lib/share-store";
 const old = { requestId: "legacy", event: "An older saved event", reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })) };
 const identity = { crowdId: "everyday-people", crowdVersion: 1 };
 
-test("legacy history, gallery and shares resolve to Everyday People without rewriting the source", () => {
+test("legacy history, gallery and shares resolve to Everyday people without rewriting the source", () => {
   const before = structuredClone(old);
   const normalized = { ...old, ...identity };
   assert.deepEqual(parseCrowdResult(old, old.requestId, old.event), normalized);
@@ -24,7 +24,7 @@ test("legacy history, gallery and shares resolve to Everyday People without rewr
 
 test("crowd identity is validated in submissions and shared snapshots", () => {
   assert.deepEqual(crowdIdentity(), identity);
-  assert.equal(resolveCrowd(identity).name, "Everyday People");
+  assert.equal(resolveCrowd(identity).name, "Everyday people");
   assert.deepEqual(parseSubmission({ requestId: "new", event: "Hello", ...identity }), { requestId: "new", event: "Hello", ...identity });
   for (const invalid of [{ crowdId: "invented", crowdVersion: 1 }, { crowdId: "everyday-people", crowdVersion: 2 }, { crowdId: "everyday-people" }, { crowdVersion: 1 }]) {
     assert.throws(() => parseSubmission({ requestId: "new", event: "Hello", ...invalid }));

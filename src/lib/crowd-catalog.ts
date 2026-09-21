@@ -1,4 +1,5 @@
 import catalog from "../data/crowds.json";
+export const CROWDS = catalog;
 
 export const DEFAULT_CROWD = catalog.find(entry => entry.id === "everyday-people" && entry.version === 1)!;
 export type CrowdIdentity = { crowdId?: string; crowdVersion?: number };
@@ -7,7 +8,7 @@ export type CrowdIdentity = { crowdId?: string; crowdVersion?: number };
 export function resolveCrowd(identity: { crowdId?: unknown; crowdVersion?: unknown } = {}) {
   if (identity.crowdId === undefined && identity.crowdVersion === undefined) return DEFAULT_CROWD;
   const crowd = catalog.find(entry => entry.id === identity.crowdId && entry.version === identity.crowdVersion);
-  if (!crowd) throw new Error("This crowd or crowd version is not available.");
+  if (!crowd?.enabled) throw new Error("This crowd or crowd version is not available.");
   return crowd;
 }
 

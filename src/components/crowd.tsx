@@ -2,12 +2,13 @@
 import { requestJson } from "@/lib/client-request";
 import LocalCheckout from "./local-checkout";
 import CrowdLabel from "./crowd-label";
-import { crowdIdentity, DEFAULT_CROWD } from "@/lib/crowd-catalog";
+import { crowdIdentity, DEFAULT_CROWD, CROWDS, resolveCrowd } from "@/lib/crowd-catalog";
 import ChallengeTarget from "./challenge-target";
 import IdeaReel from "./idea-reel";
 
-import { Suspense, useEffect, useRef, useState } from "react";
-import { MAX_EVENT_LENGTH, isRecord, parseCrowdResult, reactionById, type CrowdResult } from "@/lib/crowd";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import ReactionFace from "./reaction-face";
+import { MAX_EVENT_LENGTH, isRecord, parseCrowdResult, crowdData, type CrowdResult } from "@/lib/crowd";
 import { HISTORY_KEY, mergeHistory, parseHistory, persistHistory, type SavedCrowd } from "@/lib/history";
 
 import CrowdExplorer from "./crowd-explorer";
@@ -39,6 +40,8 @@ export default function Crowd({ active = true }: { active?: boolean }) {
   const historyRequest = useRef<AbortController | null>(null);
   const visibleHistory = account.user ? accountHistory : history;
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
+  const [selectedCrowd, setSelectedCrowd] = useState(DEFAULT_CROWD.id);
+  const selectedIdentity = crowdIdentity({ crowdId: selectedCrowd, crowdVersion: 1 });
   const [mode, setMode] = useState<ViewMode>("people");
   const [restored, setRestored] = useState(false);
   const historyDialog = useRef<HTMLDialogElement>(null);
@@ -46,6 +49,16 @@ export default function Crowd({ active = true }: { active?: boolean }) {
   const allowanceVersion = useRef({ value: 0 });
   const textArea = useRef<HTMLTextAreaElement>(null);
   const count = Array.from(draft.trim()).length;
+  const changeCrowd = useCallback((id: string) => {
+    if (inFlight.current) return;
+    setSelectedCrowd(id);
+    setResult(null);
+    setPreviousResult(null);
+    setFailure(null);
+    setRestored(false);
+    setMode("people");
+    setLastFreeResult(null);
+  }, []);
 
   useEffect(() => {
     if (!active || !account.ready) return;
@@ -158,6 +171,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
     setPreviousResult(result);
     setReplayVersion(version => version + 1);
     setLastFreeResult(null);
+    setSelectedCrowd(resolveCrowd(entry).id);
     setResult(entry);
     setDraft("");
     setFailure(null);
@@ -179,7 +193,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
     try {
       const response = await fetch("/api/react", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event, requestId, ...crowdIdentity() }), signal: AbortSignal.timeout(30_000),
+        body: JSON.stringify({ event, requestId, ...selectedIdentity }), signal: AbortSignal.timeout(30_000),
       });
       const data: unknown = await response.json();
       const a = isRecord(data) ? readAllowance(data.allowance) : null;
@@ -235,7 +249,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
         <div className="history-heading"><button type="button" className="history-close" aria-label="Close run limit" onClick={() => limitDialog.current?.close()}>×</button></div>
         <h2 id="limit-title">That’s your three free runs.</h2>
         <p id="limit-description">Viewing and sharing saved reactions stays free.</p>
-        <div className="run-pack"><strong>$10 <small className="run-currency">USD</small></strong><span className="run-pack-description">for 100 more runs (100 reactions each)</span></div>
+        <div className="run-pack"><strong>$10 <small className="run-currency">USD</small></strong><span className="run-pack-description">for 100 more runs (a full crowd each)</span></div>
         <div className="limit-actions">
         {account.localCheckout ? <LocalCheckout /> : account.enabled && account.checkout ? <button className="collection-cta" disabled={account.purchaseBusy} onClick={() => void purchaseRuns()}>{account.purchaseBusy ? "Opening checkout…" : "Get 100 more runs"}</button> : <p className="checkout-note">Checkout is unavailable.</p>}
         {purchaseError && <p className="history-notice" role="alert">{purchaseError}</p>}
@@ -257,7 +271,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
               <CrowdLabel result={entry} />
               <span className="history-event">{entry.event}</span>
               <span className="history-impact">Reaction score {scoreCrowd(entry).score}/100</span>
-              <span className="history-preview"><span aria-hidden="true">{entry.reactions.slice(0, 6).map((r) => reactionById.get(r.reactionId)!.emoji).join(" ")}</span></span>
+              <span className="history-preview"><span aria-hidden="true">{entry.reactions.slice(0, 6).map(r => { const data = crowdData(entry); return <span key={r.personId}><ReactionFace person={data.people.find(p => p.id === r.personId)!} reaction={data.reactionById.get(r.reactionId)!} /></span>; })}</span></span>
             </button>
           </li>)}</ol>}
         {account.user && historyCursor && <button type="button" className="account-text-button" disabled={historyBusy} onClick={() => void loadOlderHistory()}>Load older</button>}
@@ -265,18 +279,16 @@ export default function Crowd({ active = true }: { active?: boolean }) {
       </dialog>
       <section className="intro" aria-labelledby="page-title">
         <h1 id="page-title">What just <span>happened?</span></h1>
+        <p className="hero-tagline">Cerebral. Fun. <em>Ridiculous.</em></p>
         <div className="composer-crowd">
           <div className="crowd-picker">
-            <select className="crowd-label" aria-label="Choose your crowd" defaultValue={DEFAULT_CROWD.id}>
-              <option value={DEFAULT_CROWD.id}>Crowd: {DEFAULT_CROWD.name}</option>
-              <option value="presidents" disabled>Prominent U.S. presidents</option>
-              <option value="history" disabled>Historical game changers</option>
-              <option value="pop-culture" disabled>Pop culture icons</option>
+            <select className="crowd-label" aria-label="Choose your crowd" value={selectedCrowd} disabled={!!pending} onChange={event => changeCrowd(event.target.value)}>
+              {CROWDS.map(crowd => <option key={crowd.id} value={crowd.id} disabled={!crowd.enabled}>Crowd: {crowd.name}</option>)}
             </select>
             <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </div>
         </div>
-        <Suspense fallback={null}><ChallengeTarget /></Suspense>
+        <Suspense fallback={null}><ChallengeTarget onCrowd={changeCrowd} /></Suspense>
         <div className="event-entry-layout">
           <div className="event-compose-column">
             <form onSubmit={(e) => { e.preventDefault(); void submit(draft); }} className="composer">
@@ -305,9 +317,9 @@ export default function Crowd({ active = true }: { active?: boolean }) {
         </div>
       </section>
 
-      <CrowdExplorer gridInactive={inspirationOpen} impactPosition="below" result={result} previousResult={previousResult} pending={!!pending} replayVersion={replayVersion} onRevealStart={setRevealingResult} mode={mode} onMode={setMode}
+      <CrowdExplorer crowd={selectedIdentity} gridInactive={inspirationOpen} impactPosition="below" result={result} previousResult={previousResult} pending={!!pending} replayVersion={replayVersion} onRevealStart={setRevealingResult} mode={mode} onMode={setMode}
         historyButton={null} toolbarEnd={<button type="button" className="history-button" onClick={openHistory} aria-haspopup="dialog" disabled={!!pending}>Your history</button>}>
-        <div className={pending ? "status" : "status sr-only"} role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored." : result ? "100 reactions ready." : ""}</div>
+        <div className={pending ? "status" : "status sr-only"} role="status" aria-live="polite">{pending ? "The crowd is reacting…" : restored ? "Saved reactions restored." : result ? `${result.reactions.length} reactions ready.` : ""}</div>
         {historyNotice && <p className="history-notice" role="alert">{historyNotice}</p>}
         {pending && <p className="pending-event">Reacting to: “{pending}”</p>}
         {failure && <div className={failure.contentBlocked ? "error moderation-notice" : "error"} role="alert">

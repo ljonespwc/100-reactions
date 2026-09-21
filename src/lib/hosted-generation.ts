@@ -35,7 +35,7 @@ export async function hostedReact(request: Request) {
     catch (error) { if (error instanceof RunError) throw error; throw new RunError("input", error instanceof Error ? error.message : "Invalid event.", 400); }
     const args = { p_ip: c.ip, p_user: c.user?.id ?? null, p_daily: dailyLimit() };
     const r = await rpc<{ error?: string; charged?: boolean; result: CrowdResult | null; allowance: Allowance }>("app_reserve", {
-      ...args, p_visitor: c.visitor, p_id: input.requestId, p_event: input.event, p_paused: process.env.GENERATION_PAUSED === "true",
+      ...args, p_crowd_id: input.crowdId, p_crowd_version: input.crowdVersion, p_visitor: c.visitor, p_id: input.requestId, p_event: input.event, p_paused: process.env.GENERATION_PAUSED === "true",
     });
     if (r.error) {
       const [message, status] = errors[r.error] ?? ["This run is unavailable.", 503];
@@ -45,7 +45,7 @@ export async function hostedReact(request: Request) {
     if (r.result) return Response.json({ ...parseCrowdResult(r.result, input.requestId, input.event), allowance: r.allowance, historyScope }, { headers: privateHeaders });
     reservation = { c, id: input.requestId };
     await moderateEvent(input.event, { signal: request.signal });
-    const evaluated = await evaluateCrowd(input.event, { apiKey: process.env.TYPESAFE_API_KEY ?? "", signal: request.signal, onProviderStart: async () => {
+    const evaluated = await evaluateCrowd(input.event, { crowd: input, apiKey: process.env.TYPESAFE_API_KEY ?? "", signal: request.signal, onProviderStart: async () => {
       if (!await rpc<boolean>("app_start", { p_id: input.requestId, p_visitor: c.visitor, p_user: c.user?.id ?? null, p_daily: dailyLimit() })) throw new Error("Reservation could not start");
     } });
     const result = parseCrowdResult({ ...input, reactions: evaluated.reactions }, input.requestId, input.event);

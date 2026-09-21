@@ -409,3 +409,6 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Everyday People release checkpoint: reviewed final changes; 57 unit tests, 106 desktop/mobile cases, lint/types and build pass. Commit, push and production deployment authorized.
 
 - [x] Score-challenge sharing: same card composition/font/emoji assets in modal and social PNG, six deterministic contrasting saved reactions, full scenario, score, crowd and aligned full-crowd link footer. Public page exposes Try to beat [score], retained as a display-only Play target. Perfect scores use match. Removed visibility note and added a light rounded preview border. 57 unit tests, 106 browser cases, final four sharing/long-event checks and build pass. Local only.
+
+- [x] Famous people test enabled: four characters, 25 illustrated reactions each, larger responsive cards, crowd-aware generation/scoring/history/pins/sharing/collections. Six live runs and offline checks pass. See docs/FAMOUS-PEOPLE.md. Hosted crowd-reservation migration applied and verified during the authorized release.
+- [x] Illustrated crowd release checks: 69 unit/integration tests, 134 desktop/mobile browser cases, lint/types and production build pass. Includes homepage tagline, About introduction and global social footer. Production deployment verification is recorded in docs/HOSTED-ROLLOUT.md.

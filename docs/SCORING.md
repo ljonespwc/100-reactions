@@ -144,3 +144,8 @@ This exposes a useful distinction: a dramatic event headline need not score high
 | 🛑 | Thinks this needs to stop | 3 |
 | 💡 | Sees a useful idea or possibility | 2 |
 | 🕊️ | Hopes for peace and reconciliation | 2 |
+
+
+## Famous people v1
+
+The four-person test uses its separate 25-entry table in src/data/famous-people/impact-weights.json. Normalize summed intensity by the maximum for the actual roster (16 points for four people), multiply by 100 and round. Everyday people still gives exactly the original points divided by four. Intensity weights are never sent to Jev. See [illustrated crowd notes](FAMOUS-PEOPLE.md).
