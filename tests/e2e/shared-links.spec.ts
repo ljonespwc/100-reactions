@@ -14,7 +14,7 @@ test("anonymous sharing publishes only on request and opens exact public results
   let publications=0, generations=0;
   page.on("request",r=>{if(r.url().endsWith("/api/shares")) { publications++; expect(r.postDataJSON().result).toMatchObject({crowdId:"everyday-people",crowdVersion:1}); } if(r.url().endsWith("/api/react")) generations++;});
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (value: string) => { (window as unknown as { copiedLink: string }).copiedLink = value; } }, configurable: true }));
-  await page.goto("/"); await page.getByRole("button",{name:"Your history",exact:true}).click();
+  await page.goto("/?crowd=everyday-people"); await page.getByRole("button",{name:"Your history",exact:true}).click();
   await page.getByRole("button",{name:`Reopen: ${saved.event}`,exact:true}).click();
   await page.getByRole("button",{name:"Share this reaction",exact:true}).first().click();
   await expect(page.locator(".share-event")).toHaveText(saved.event);

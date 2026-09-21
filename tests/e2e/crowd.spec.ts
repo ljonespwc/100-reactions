@@ -16,7 +16,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
         reactions: people.map((p) => ({ personId: p.id, reactionId: calls === 1 ? "celebrating" : "worried" })),
       } });
     });
-    await page.goto("/");
+    await page.goto("/?crowd=everyday-people");
     await page.getByRole("textbox").fill("First event");
     await page.getByRole("button", { name: "Show their reactions" }).click();
     await expect(page.locator(".emoji-current").filter({ hasText: "🥳" })).toHaveCount(100);
@@ -78,7 +78,7 @@ test("100 neutral people, explicit submission, and one complete reveal", async (
     const body = route.request().postDataJSON();
     await route.fulfill({ json: { ...body, reactions: people.map((p, i) => ({ personId: p.id, reactionId: i === 0 ? "neutral" : "celebrating" })) } });
   });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await expect(page.locator(".person")).toHaveCount(100);
   await expect(page.getByRole("article", { name: /Awaiting an event/ })).toHaveCount(100);
   await expect(page.getByRole("button", { name: "Show their reactions" })).toBeDisabled();
@@ -103,7 +103,7 @@ test("failed event keeps previous crowd and retries the failed text rather than 
     if (calls === 2) { await route.fulfill({ status: 502, json: { error: "Please try again." } }); return; }
     await route.fulfill({ json: { ...body, reactions: people.map((p) => ({ personId: p.id, reactionId: "celebrating" })) } });
   });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("textbox").fill("First event");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.getByRole("status")).toContainText("100 reactions ready");
@@ -121,7 +121,7 @@ test("failed event keeps previous crowd and retries the failed text rather than 
 
 test("partial results stay hidden and overlong input cannot submit", async ({ page }) => {
   await page.route("**/api/react", (route) => route.fulfill({ json: { ...route.request().postDataJSON(), reactions: [{ personId: "p001", reactionId: "celebrating" }] } }));
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("textbox").fill("x".repeat(1001));
   await expect(page.getByRole("button", { name: "Show their reactions" })).toBeDisabled();
   await page.getByRole("textbox").fill("An incomplete crowd");

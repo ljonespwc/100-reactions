@@ -29,6 +29,10 @@ test("Famous people uses larger neutral portraits, scoped pins, 25-choice result
   const picker = page.getByRole("combobox", { name: "Choose your crowd" });
   await expect(picker.locator("option")).toHaveCount(3);
   await expect(picker.locator('[value="fictional-characters"]')).toBeDisabled();
+  await expect(picker).toHaveValue("famous-people");
+  await expect(page.locator(".person")).toHaveCount(17);
+  await picker.selectOption("everyday-people");
+  await expect(page.locator(".person")).toHaveCount(100);
   const small = await page.locator(".person").first().boundingBox();
   await picker.selectOption("famous-people");
   await expect(page.locator(".person")).toHaveCount(17);

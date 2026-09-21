@@ -8,7 +8,7 @@ A Next.js/React app using TypeSafe's Jev for 100 independent choices from a 100-
 
 ## Current scope
 
-Crowd names live in `src/data/crowds.json`: **Everyday people**, **Famous people**, and **Fictional characters**. Everyday people retains its original 100 people and 100-emoji palette. Famous people v2 is an enabled 17-character test roster, with 25 illustrated reactions per character. The original four-person v1 remains available for saved results. Fictional characters is disabled. Larger portrait cards use the supplied PNGs with a subtle CSS frame; phones use two columns.
+Crowd names live in `src/data/crowds.json`: **Everyday people**, **Famous people**, and **Fictional characters**. Everyday people retains its original 100 people and 100-emoji palette. Famous people v2 is the homepage default: an enabled 17-character test roster, with 25 illustrated reactions per character. The original four-person v1 remains available for saved results. Fictional characters is disabled. Larger portrait cards use the supplied PNGs with a subtle CSS frame; phones use two columns.
 
 Results retain `crowdId`/`crowdVersion` in existing JSON/JSONB snapshots. Legacy results resolve to Everyday people v1. Validation, generation, scoring, history, pins, Gallery, Leaderboard and sharing resolve the selected/saved crowd. Current Famous people runs send 17 questions with 25 choices in one batch. Scores normalize by roster size: `round(total intensity / (people * 4) * 100)`. Existing Everyday people scores are unchanged. Pins are stored separately for each crowd; shared challenges open their originating crowd on Play.
 

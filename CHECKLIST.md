@@ -415,3 +415,4 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 
 - [x] Famous people expanded to v2 with all 17 supplied characters and 425 exact PNGs; v1 four-person snapshots remain valid. Current roster selection, history, collections, scoring and sharing verified on desktop/mobile. Fictional characters remains disabled. See docs/FAMOUS-PEOPLE.md.
 - [x] About shows eight small expressive portraits in two centered rows of four, retaining the existing responsive sizes and light frames. Desktop and phone layouts reviewed; no image regeneration.
+- [x] Famous people is the homepage default. Missing crowd identity in older snapshots still resolves to Everyday people v1; explicit crowd links and saved results retain their original selection.

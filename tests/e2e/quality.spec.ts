@@ -14,7 +14,7 @@ test("header font and geometry stay fixed across Play, Gallery, Leaderboard and 
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: true, user: null } }));
   await page.route("**/api/gallery", route => route.fulfill({ json: { entries: [] } }));
   await page.route("**/api/leaderboard**", route => route.fulfill({ json: { entries: [], offset: 0, total: 0, previous: null, next: null } }));
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await expect(page.locator(".account-nav")).toHaveText("Sign in");
   await page.evaluate(() => document.fonts.ready);
   const measure = () => page.locator(".masthead").evaluate(header =>
@@ -37,7 +37,7 @@ test("startup failure explains the disabled composer and Retry restores the unch
   await page.route("**/api/account", route => failing
     ? route.fulfill({ status: 503, contentType: "text/html", body: "<h1>Temporary upstream failure</h1>" })
     : route.fulfill({ json: { enabled: false, user: null } }));
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   const composer = page.getByRole("textbox", { name: "What happened?" });
   await composer.fill("Keep this draft while the account service recovers");
   await expect(page.getByRole("button", { name: "Show their reactions" })).toBeDisabled();
@@ -58,7 +58,7 @@ test("late allowance replies cannot overwrite generation or purchase updates", a
     if (slow) { started = true; await gate; }
     await route.fulfill({ json: { allowance: allowance() } });
   });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await expect(page.locator(".run-allowance")).toContainText("3 free runs left");
   slow = true;
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
@@ -114,7 +114,7 @@ test("account history loads older pages, preserves loaded records on failure, an
     return route.fulfill({ json: { version: 1, entries: entries.slice(older ? 50 : 0, older ? 100 : 50), nextCursor: older ? null : "next-page" } });
   });
   await page.route("**/api/react", route => { generated++; return route.abort(); });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await expect(page.locator(".account-nav")).toHaveText("Account");
   await page.getByRole("button", { name: "Your history", exact: true }).click();
   const history = page.getByRole("dialog", { name: "Your past reactions" });

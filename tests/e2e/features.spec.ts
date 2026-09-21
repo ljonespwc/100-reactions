@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("person cards navigate, wrap, swipe and return focus; Spotlight persists with ten-pin limit", async ({ page }, testInfo) => {
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await expect(page.locator(".pin-hint")).toHaveText("Keep your favourites in view. Choose a person to pin them.");
   const trigger = page.getByRole("button", { name: "Meet Mom", exact: true });
   await trigger.click();
@@ -63,7 +63,7 @@ test("grouping preserves 100 people, canonical card navigation and mode across r
   }
   let calls = 0;
   page.on("request", (request) => { if (request.url().endsWith("/api/react")) calls++; });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await expect(page.getByRole("button", { name: "Group reactions", exact: true })).toBeDisabled();
   await page.getByRole("textbox").fill("A range of reactions");
   await page.getByRole("button", { name: "Show their reactions" }).click();
@@ -104,7 +104,7 @@ test("preview includes six contrasting saved roles and full long events, excludi
   await page.addInitScript(({ event, people, palette }) => {
     localStorage.setItem("100-reactions:history:v1", JSON.stringify({ version: 1, entries: [{ requestId: "legacy-long", event, savedAt: new Date().toISOString(), reactions: people.map((p, i) => ({ personId: p.id, reactionId: palette[i].id })) }] }));
   }, { event, people, palette });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("button", { name: "Your history", exact: true }).click();
   await page.getByRole("button", { name: `Reopen: ${event}`, exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Saved reactions restored");
@@ -137,7 +137,7 @@ test("failed link creation retries and native-share cancellation preserves the p
   });
   let attempts = 0;
   await page.route("**/api/shares", route => attempts++ === 0 ? route.fulfill({status: 503, json: {error: "Please try again."}}) : route.fulfill({json:{url:"http://127.0.0.1:3100/s/11111111111111111111111111111111",localOnly:true}}));
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("textbox").fill("Export this crowd");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await page.getByRole("button", { name: "Share this reaction", exact: true }).first().click();
@@ -157,7 +157,7 @@ test("Spotlight still works when browser storage is blocked", async ({ page }) =
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => { throw new DOMException("Blocked", "SecurityError"); };
   });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("button", { name: "Meet Mom", exact: true }).click();
   await page.getByRole("button", { name: "Add to your front row", exact: true }).click();
   await expect(page.locator(".person-dialog")).toContainText("Your pins will last for this visit");
@@ -171,7 +171,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("person previews require hover support; touch opens the modal without a tooltip", async ({ page, isMobile }) => {
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   const mom = page.getByRole("button", { name: "Meet Mom", exact: true });
   const dad = page.getByRole("button", { name: "Meet Dad", exact: true });
   if (isMobile) {

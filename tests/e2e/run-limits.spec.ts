@@ -10,7 +10,7 @@ test("third result precedes paid placeholder; sharing/history remain free after 
     calls++; remaining = 0;
     return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: { remaining: 0, limit: 3, available: false, reason: "free_limit" } } });
   });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await expect(page.locator(".run-allowance")).toContainText("1 free run left");
   await expect(page.getByRole("button", { name: "Preview payment modal" })).toHaveCount(0);
   await page.getByRole("textbox").fill("😀".repeat(501));
@@ -52,7 +52,7 @@ test("uncertain response retries the same ID and event while preserving an edite
     if (attempts.length === 1) return route.abort();
     return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: { remaining: 2, limit: 3, available: true, reason: null } } });
   });
-  await page.goto("/"); await page.getByRole("textbox").fill("An original event");
+  await page.goto("/?crowd=everyday-people"); await page.getByRole("textbox").fill("An original event");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.getByRole("button", { name: "Check this request again" })).toBeVisible();
   await page.getByRole("textbox").fill("An edited draft");
@@ -71,7 +71,7 @@ test("unlimited local mode hides dev controls and still generates after exhauste
     calls++;
     return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance } });
   });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await expect(page.locator(".run-allowance")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Preview payment modal" })).toHaveCount(0);
   await page.getByRole("textbox").fill("My local testing draft");

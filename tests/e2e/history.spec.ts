@@ -18,7 +18,7 @@ test("saved runs survive reload and restore exact crowds without another API cal
     if (calls === 3) { await route.fulfill({ status: 502, json: { error: "Please try again." } }); return; }
     await route.fulfill({ json: { ...route.request().postDataJSON(), reactions: calls === 1 ? firstChoices : people.map((p) => ({ personId: p.id, reactionId: "happy" })) } });
   });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("button", { name: "Your history", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("No saved crowds yet.");
   await page.keyboard.press("Escape");
@@ -71,7 +71,7 @@ test("blocked storage leaves a successful crowd available for this visit", async
   await page.route("**/api/react", (route) => route.fulfill({ json: {
     ...route.request().postDataJSON(), reactions: people.map((p) => ({ personId: p.id, reactionId: "happy" })),
   } }));
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("textbox").fill("An unsaved event");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.getByRole("status")).toContainText("100 reactions ready");
@@ -83,7 +83,7 @@ test("blocked storage leaves a successful crowd available for this visit", async
 });
 
 test("corrupt history is reported without overwriting existing bytes", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.evaluate((key) => localStorage.setItem(key, "original corrupt bytes"), HISTORY_KEY);
   await page.getByRole("button", { name: "Your history", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("alert").filter({ hasText: "couldn't be read" })).toBeVisible();
@@ -103,7 +103,7 @@ test("history replay waits for the initial account check", async ({ page }) => {
   await page.route("**/api/account", async route => { await ready; await route.fulfill({ json: { enabled: false, user: null } }); });
   const saved = { requestId: "waiting-account", event: "A saved event", savedAt: "2026-09-18T12:00:00Z", reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })) };
   await page.addInitScript(saved => localStorage.setItem("100-reactions:history:v1", JSON.stringify({ version: 1, entries: [saved] })), saved);
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("button", { name: "Your history", exact: true }).click();
   const reopen = page.getByRole("button", { name: "Reopen: A saved event", exact: true });
   await expect(reopen).toBeDisabled();

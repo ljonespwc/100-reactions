@@ -10,7 +10,7 @@ test("server-owned account results never enter anonymous browser history", async
     const input = route.request().postDataJSON();
     return route.fulfill({ json: { ...input, reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), historyScope: "account" } });
   });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("textbox", { name: "What happened?" }).fill("A private request finished during an identity transition");
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expectResultEvent(page, "A private request finished during an identity transition");
@@ -24,7 +24,7 @@ test("generation waits for account identity to prevent saving signed-in results 
   await page.route("**/api/account", async route => { requested = true; await ready; await route.fulfill({ json: { enabled: true, user: null, checkout: false } }); });
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, paidRemaining: 0, available: true, reason: null } } }));
   await page.route("**/api/react", route => route.abort());
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await expect.poll(() => requested).toBe(true);
   await page.getByRole("textbox", { name: "What happened?" }).fill("An event while identity is still loading");
   await expect(page.locator("form.composer button[type=submit]")).toBeDisabled();
@@ -53,7 +53,7 @@ test("email-code modal preserves the draft; explicit history import, private rep
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, paidRemaining: 0, limit: 3, available: false, reason: "free_limit" } } }));
   await page.route("**/api/react", route => { jev++; return route.abort(); });
   await page.addInitScript(entry => localStorage.setItem("100-reactions:history:v1", JSON.stringify({ version: 1, entries: [entry] })), local);
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("textbox", { name: "What happened?" }).fill("Preserve this draft");
   await openNavigation(page);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();

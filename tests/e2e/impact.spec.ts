@@ -29,7 +29,8 @@ test("old history, Gallery, Leaderboard and sharing agree without spending a run
   await page.addInitScript(saved => {
     localStorage.setItem("100-reactions:history:v1", JSON.stringify({ version: 1, entries: [saved] }));
   }, saved);
-  await page.goto("/"); await expect(page.locator(".crowd-impact")).toHaveCount(0);
+  await page.goto("/?crowd=everyday-people");
+  await expect(page.getByRole("combobox", { name: "Choose your crowd" })).toHaveValue("everyday-people"); await expect(page.locator(".crowd-impact")).toHaveCount(0);
   await expect(page.locator(".result-row")).toHaveCount(0);
   await expect(page.locator(".play-controls").getByRole("button", { name: "Your history" })).toBeEnabled();
   await page.locator(".play-controls").screenshot({ path: `work/integrated-controls-empty-${info.project.name}.png` });
@@ -92,7 +93,8 @@ test("score follows the completed result through draft edits, pending runs, and 
     if (calls === 2) await pause;
     await route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: calls === 1 ? "happy" : "heartbroken" })) } });
   });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
+  await expect(page.getByRole("combobox", { name: "Choose your crowd" })).toHaveValue("everyday-people");
   await page.getByRole("textbox").fill("First event"); await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
   await page.getByRole("textbox").fill("Second event");

@@ -53,7 +53,7 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   }
   await mockCollection(page); let jevCalls = 0;
   await page.route("**/api/react", (route) => { jevCalls++; return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map((p) => ({ personId: p.id, reactionId: "happy" })) } }); });
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("textbox").fill("My original event"); await page.getByRole("button", { name: "Show their reactions" }).click();
   await expectResultEvent(page, "My original event");
   await page.getByRole("textbox").fill("My unfinished next event");

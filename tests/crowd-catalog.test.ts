@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { crowdIdentity, resolveCrowd } from "../src/lib/crowd-catalog";
+import { crowdIdentity, resolveCrowd, DEFAULT_CROWD } from "../src/lib/crowd-catalog";
 import { people, parseCrowdResult, parseSubmission } from "../src/lib/crowd";
 import { parseHistory } from "../src/lib/history";
 import { parseGallery } from "../src/lib/gallery";
@@ -23,6 +23,8 @@ test("legacy history, gallery and shares resolve to Everyday people without rewr
 });
 
 test("crowd identity is validated in submissions and shared snapshots", () => {
+  assert.equal(DEFAULT_CROWD.id, "famous-people");
+  assert.equal(DEFAULT_CROWD.version, 2);
   assert.deepEqual(crowdIdentity(), identity);
   assert.equal(resolveCrowd(identity).name, "Everyday people");
   assert.deepEqual(parseSubmission({ requestId: "new", event: "Hello", ...identity }), { requestId: "new", event: "Hello", ...identity });

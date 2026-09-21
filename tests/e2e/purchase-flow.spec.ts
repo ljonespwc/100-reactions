@@ -33,7 +33,7 @@ async function hostedFlow(page: Page, options: { signedIn?: boolean; remaining?:
     return route.fulfill({ json: { url: "https://checkout.stripe.com/c/pay/test-offer" } });
   });
   await page.route("https://checkout.stripe.com/**", route => route.fulfill({ contentType: "text/html", body: "<h1>Mock Stripe Checkout</h1>" }));
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await expect(page.locator(".run-allowance")).toBeVisible();
   await page.getByRole("textbox", { name: "What happened?" }).fill("Keep my next event draft");
   return { checkoutIds, generations: () => generations };

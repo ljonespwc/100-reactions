@@ -14,7 +14,7 @@ async function setup(page: Page, signedIn = false, owner = false) {
   await page.addInitScript(({ saved, key }) => localStorage.setItem(key, JSON.stringify({ version: 1, entries: [saved] })), { saved, key: HISTORY_KEY });
 }
 async function openEntry(page: Page) {
-  await page.goto("/");
+  await page.goto("/?crowd=everyday-people");
   await page.getByRole("button", { name: "Your history", exact: true }).click();
   await page.getByRole("button", { name: `Reopen: ${saved.event}` }).click();
   await page.locator(".result-row").getByRole("button", { name: "Join the leaderboard", exact: true }).click();
