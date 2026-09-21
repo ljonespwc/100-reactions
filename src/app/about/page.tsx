@@ -20,7 +20,7 @@ export default function AboutPage() {
     <h1>Finally, a practical use for <em>AI.</em></h1>
     <div className="about-reactions">{reactionExamples.map(example => <span className="portrait-frame" key={example.src}><Image src={example.src} alt={example.alt} width={88} height={88} sizes="(max-width: 540px) 60px, 88px" /></span>)}</div>
     <div className="about-copy">
-      <p>Dream up an event and tell 100 fictional people. Who’s celebrating? Who’s horrified? Who couldn’t care less? Watch their reactions roll in, then see who surprises you.</p>
+      <p>Dream up an event for a crowd of everyday people, famous people, or fictional characters. Who’s celebrating? Who’s horrified? Who couldn’t care less? Watch their reactions instantly roll in, then see who surprises you.</p>
       <Link className="collection-cta" href="/">Play 100 Reactions</Link>
     </div>
     <section className="about-projects" aria-labelledby="projects-title"><h2 id="projects-title">My other projects</h2><div className="project-cards">{projects.map((project) => <a key={project.href} href={project.href} target="_blank" rel="noopener noreferrer"><div><span className="project-icon" aria-hidden="true">{project.icon}</span><span className="eyebrow">{project.kind}</span></div><h3>{project.name}</h3><p>{project.description}</p></a>)}</div></section>
