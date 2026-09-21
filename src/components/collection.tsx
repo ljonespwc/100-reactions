@@ -130,7 +130,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
     </header>}
     {status === "loading" && <div className="collection-empty" role="status"><span className="collection-spinner" aria-hidden="true">✳</span><p>Loading crowds…</p></div>}
     {status !== "loading" && status !== "ready" && <div className="collection-empty" role="alert"><h2>Couldn’t load crowds.</h2><p>{status}</p><button className="collection-cta" onClick={refresh}>Try again</button></div>}
-    {status === "ready" && !entries.length && !selectedId && <div className="collection-empty"><span aria-hidden="true">🌱</span><h2>{ranked ? "Be the first on the leaderboard." : "No crowds yet."}</h2><Link href="/" className="collection-cta">Create a crowd <span aria-hidden="true">→</span></Link></div>}
+    {status === "ready" && !entries.length && !selectedId && <div className="collection-empty"><span aria-hidden="true">🌱</span><h2>{ranked ? "Be the first on the leaderboard." : "No crowds yet."}</h2><Link href="/" className="collection-cta">Create a reaction</Link></div>}
     {status === "ready" && selectedId && !entry && <div className="collection-empty"><h2>This crowd has left the collection.</h2><Link className="collection-cta" href={collectionUrl}>Back to {ranked ? "Leaderboard" : "Gallery"}</Link></div>}
     {status === "ready" && !ranked && !selectedId && entries.length > 0 && <>
       <div className="gallery-cards">{entries.map((item) => <Link className="gallery-card" href={`/gallery?entry=${encodeURIComponent(item.id)}`} scroll={false} key={item.id} onClick={() => { galleryScroll.current = window.scrollY; }} aria-label={`Open crowd: ${item.result.event}`}>

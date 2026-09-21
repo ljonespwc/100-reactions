@@ -280,3 +280,7 @@ Authorized default change selects the current Famous people roster on a fresh ho
 ### Homepage placeholder copy — September 20, 2026
 
 Authorized copy-only release adds “Go crazy. Play God.” before “How high can you score?” in the event placeholder. No behavior or provider changes. Validate the production build and read back the placeholder on the deployed homepage.
+
+### Empty-state action copy — September 20, 2026
+
+Authorized release standardizes the empty Leaderboard, empty Gallery and missing shared-reaction action to “Create a reaction” in sentence case, with no arrow or period. Four relevant desktop/mobile browser cases passed; the missing-share route retains its real 404 and working homepage link. Build evidence: work/empty-state-copy-build.log. Verify the production deployment and empty Leaderboard action after push.
