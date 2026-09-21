@@ -10,7 +10,8 @@ import CrowdImpact from "./crowd-impact";
 type Props = { crowd?: CrowdIdentity; sharePath?: string; gridInactive?: boolean; result: CrowdResult | null; previousResult: CrowdResult | null; pending: boolean; replayVersion?: number; onRevealStart?: (requestId: string) => void; mode: ViewMode; onMode: (mode: ViewMode) => void; historyButton: ReactNode; toolbarAction?: ReactNode; toolbarEnd?: ReactNode; children: ReactNode; showSpotlight?: boolean; impactPosition?: "above" | "below"; idPrefix?: string };
 
 export default function CrowdExplorer(props: Props) {
-  return <Explorer key={crowdIdentity(props.result ?? props.crowd).crowdId} {...props} />;
+  const { crowdId, crowdVersion } = crowdIdentity(props.result ?? props.crowd);
+  return <Explorer key={`${crowdId}:${crowdVersion}`} {...props} />;
 }
 
 function Explorer({ crowd, sharePath, gridInactive = false, result, previousResult, pending, replayVersion = 0, onRevealStart, mode, onMode, historyButton, toolbarAction, toolbarEnd, children, showSpotlight = true, impactPosition = "above", idPrefix = "play" }: Props) {

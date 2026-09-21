@@ -51,7 +51,7 @@ export function previewLines(text: string, units: number, maxLines: number) {
     if (used + width > units) {
       if (lines.length === maxLines - 1) { lines.push(line.trimEnd() + "…"); return lines; }
       const space = line.lastIndexOf(" ");
-      if (space > line.length / 2) { const carry = line.slice(space + 1); lines.push(line.slice(0, space)); line = carry; used = carry.length; }
+      if (space > 0) { const carry = line.slice(space + 1); lines.push(line.slice(0, space)); line = carry; used = carry.length; }
       else { lines.push(line); line = ""; used = 0; }
     }
     line += char; used += width;

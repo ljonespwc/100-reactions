@@ -41,7 +41,8 @@ export default function Crowd({ active = true }: { active?: boolean }) {
   const visibleHistory = account.user ? accountHistory : history;
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
   const [selectedCrowd, setSelectedCrowd] = useState(DEFAULT_CROWD.id);
-  const selectedIdentity = crowdIdentity({ crowdId: selectedCrowd, crowdVersion: 1 });
+  const selectedVersion = CROWDS.find(crowd => crowd.id === selectedCrowd)!.version;
+  const selectedIdentity = crowdIdentity({ crowdId: selectedCrowd, crowdVersion: selectedVersion });
   const [mode, setMode] = useState<ViewMode>("people");
   const [restored, setRestored] = useState(false);
   const historyDialog = useRef<HTMLDialogElement>(null);

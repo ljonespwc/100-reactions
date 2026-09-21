@@ -412,3 +412,5 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 
 - [x] Famous people test enabled: four characters, 25 illustrated reactions each, larger responsive cards, crowd-aware generation/scoring/history/pins/sharing/collections. Six live runs and offline checks pass. See docs/FAMOUS-PEOPLE.md. Hosted crowd-reservation migration applied and verified during the authorized release.
 - [x] Illustrated crowd release checks: 69 unit/integration tests, 134 desktop/mobile browser cases, lint/types and production build pass. Includes homepage tagline, About introduction and global social footer. Production deployment verification is recorded in docs/HOSTED-ROLLOUT.md.
+
+- [x] Famous people expanded to v2 with all 17 supplied characters and 425 exact PNGs; v1 four-person snapshots remain valid. Current roster selection, history, collections, scoring and sharing verified on desktop/mobile. Fictional characters remains disabled. See docs/FAMOUS-PEOPLE.md.

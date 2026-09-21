@@ -1,5 +1,6 @@
 import catalog from "../data/crowds.json";
-export const CROWDS = catalog;
+// The picker offers current rosters; saved results can still resolve archived versions.
+export const CROWDS = catalog.filter(entry => entry.current !== false);
 
 export const DEFAULT_CROWD = catalog.find(entry => entry.id === "everyday-people" && entry.version === 1)!;
 export type CrowdIdentity = { crowdId?: string; crowdVersion?: number };

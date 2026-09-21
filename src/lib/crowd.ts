@@ -2,6 +2,7 @@ import { crowdIdentity, type CrowdIdentity } from "./crowd-catalog";
 import peopleData from "@/data/people.json";
 import reactionData from "@/data/reactions.json";
 import famousPeople from "@/data/famous-people/people.json";
+import famousPeopleV1 from "@/data/famous-people/people-v1.json";
 import famousReactions from "@/data/famous-people/reactions.json";
 
 export type Person = { id: string; role: string; profile: string; images?: Record<string, string> };
@@ -13,8 +14,11 @@ export const reactions: Reaction[] = reactionData;
 export const reactionById = new Map(reactions.map((reaction) => [reaction.id, reaction]));
 const everyday = { people, reactions, reactionById, illustrated: false };
 const famous = { people: famousPeople as Person[], reactions: famousReactions as Reaction[], reactionById: new Map(famousReactions.map(r => [r.id, r])), illustrated: true };
+const famousV1 = { ...famous, people: famousPeopleV1 as Person[] };
 export function crowdData(identity: CrowdIdentity = {}) {
-  return crowdIdentity(identity).crowdId === "famous-people" ? famous : everyday;
+  const { crowdId, crowdVersion } = crowdIdentity(identity);
+  if (crowdId === "famous-people") return crowdVersion === 1 ? famousV1 : famous;
+  return everyday;
 }
 export function reactionImage(person: Person, reaction: Reaction) {
   return person.images?.[reaction.id] ?? `/emoji-preview/${reaction.id}.png`;

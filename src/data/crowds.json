@@ -9,6 +9,13 @@
     "id": "famous-people",
     "version": 1,
     "name": "Famous people",
+    "enabled": true,
+    "current": false
+  },
+  {
+    "id": "famous-people",
+    "version": 2,
+    "name": "Famous people",
     "enabled": true
   },
   {
