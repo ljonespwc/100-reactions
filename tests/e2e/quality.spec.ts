@@ -78,7 +78,7 @@ test("About defers Play work, then preserves the draft and suspends hidden allow
   let reads = 0;
   await page.route("**/api/allowance", route => { reads++; return route.fulfill({ json: { allowance: allowance() } }); });
   await page.goto("/about");
-  await expect(page.getByRole("heading", { name: "About 100 Reactions" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Finally, a practical use for AI." })).toBeVisible();
   await expect(page.locator(".composer")).toHaveCount(0);
   expect(reads).toBe(0);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Play", exact: true }).click();
@@ -90,7 +90,7 @@ test("About defers Play work, then preserves the draft and suspends hidden allow
   const accountRefresh = page.waitForResponse(response => response.url().endsWith("/api/account"));
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await accountRefresh;
-  await expect(page.getByRole("heading", { name: "About 100 Reactions" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Finally, a practical use for AI." })).toBeVisible();
   expect(reads).toBe(before);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Play", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "What happened?" })).toHaveValue("My unfinished event");

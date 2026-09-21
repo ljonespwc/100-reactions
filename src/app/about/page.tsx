@@ -1,4 +1,12 @@
 import Link from "next/link";
+import Image from "next/image";
+
+const reactionExamples = [
+  { src: "/characters/donald-trump/shocked.png", alt: "Donald Trump looking shocked" },
+  { src: "/characters/joe-biden/laughing.png", alt: "Joe Biden laughing" },
+  { src: "/characters/sam-altman/facepalm.png", alt: "Sam Altman facepalming" },
+  { src: "/characters/elmer-fudd/celebrating.png", alt: "Elmer Fudd celebrating" },
+];
 
 const projects = [
   { name: "Trolley Game", kind: "PLAY", icon: "🚋", href: "https://trolleygame.com/", description: "A game about impossible moral dilemmas." },
@@ -9,10 +17,9 @@ const projects = [
 
 export default function AboutPage() {
   return <article className="about-page">
-    <h1>About <em>100 Reactions</em></h1>
-    <div className="about-emojis" aria-hidden="true">🤔 🥳 👀 💔 🔥</div>
+    <h1>Finally, a practical use for <em>AI.</em></h1>
+    <div className="about-reactions">{reactionExamples.map(example => <span className="portrait-frame" key={example.src}><Image src={example.src} alt={example.alt} width={88} height={88} sizes="(max-width: 540px) 60px, 88px" /></span>)}</div>
     <div className="about-copy">
-      <p>I’m Lance. Here’s a little game about how differently we see the world.</p>
       <p>Dream up an event and tell 100 fictional people. Who’s celebrating? Who’s horrified? Who couldn’t care less? Watch their reactions roll in, then see who surprises you.</p>
       <Link className="collection-cta" href="/">Play 100 Reactions</Link>
     </div>
