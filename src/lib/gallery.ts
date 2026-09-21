@@ -23,7 +23,7 @@ export function parseGallery(value: unknown): GalleryEntry[] {
   });
 }
 
-export function rankGallery(entries: GalleryEntry[], ranking: LeaderboardRanking = "claps") {
+export function rankGallery(entries: GalleryEntry[], ranking: LeaderboardRanking = "impact") {
   // Score once per crowd, and keep the two metrics independent, including ties.
   return entries.map((entry) => ({ entry, value: ranking === "impact" ? scoreCrowd(entry.result).score : entry.claps }))
     .sort((a, b) => b.value - a.value || Date.parse(a.entry.publishedAt) - Date.parse(b.entry.publishedAt) || a.entry.id.localeCompare(b.entry.id))

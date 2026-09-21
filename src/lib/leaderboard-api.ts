@@ -21,7 +21,7 @@ export function createLeaderboardHandlers(overrides: Partial<typeof dependencies
       const identity = await leaderboardIdentity(request);
       const params = new URL(request.url).searchParams;
       if (params.has("runId")) return Response.json(await leaderboardStatus(runId(params.get("runId")), identity), { headers: privateHeaders });
-      return Response.json(await readLeaderboard(identity, params.get("sort") === "impact" ? "impact" : "claps", params.has("entry") ? runId(params.get("entry")) : null), { headers: privateHeaders });
+      return Response.json(await readLeaderboard(identity, params.get("sort") === "claps" ? "claps" : "impact", params.has("entry") ? runId(params.get("entry")) : null), { headers: privateHeaders });
     } catch (error) { return apiFailure(error); }
   }
   async function POST(request: Request) {

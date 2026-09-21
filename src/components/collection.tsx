@@ -39,7 +39,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
   const params = useSearchParams();
   const router = useRouter();
   const selectedId = params.get("entry");
-  const ranking: LeaderboardRanking = params.get("sort") === "impact" ? "impact" : "claps";
+  const ranking: LeaderboardRanking = params.get("sort") === "claps" ? "claps" : "impact";
   const [entries, setEntries] = useState<GalleryEntry[]>([]);
   const [loadStatus, setStatus] = useState("loading");
   const [loadedSelection, setLoadedSelection] = useState<string | null>(null);
@@ -58,7 +58,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
   const status = loadStatus === "ready" && ranked && selectedId && !entry && loadedSelection !== selectedId ? "loading" : loadStatus;
   const detail = !!entry && (ranked || !!selectedId);
   const base = ranked ? "/leaderboard" : "/gallery";
-  const collectionUrl = ranked && ranking === "impact" ? `${base}?sort=impact` : base;
+  const collectionUrl = ranked ? `${base}?sort=${ranking}` : base;
   const [crowdTransition, setCrowdTransition] = useState<{
     selectionId: string | null; current: CrowdResult | null; previous: CrowdResult | null;
   }>({ selectionId: null, current: null, previous: null });
@@ -115,7 +115,7 @@ export default function Collection({ mode }: { mode: "gallery" | "leaderboard" }
   function changeRanking(next: LeaderboardRanking) {
     if (next === ranking) return;
     setStatus("loading");
-    router.push(next === "impact" ? "/leaderboard?sort=impact" : "/leaderboard", { scroll: false });
+    router.push(`/leaderboard?sort=${next}`, { scroll: false });
   }
   function refresh() { setStatus("loading"); loadedPage.current = null; router.replace(collectionUrl, { scroll: false }); void load(undefined, null); }
   function onSaved(saved: GalleryEntry) {

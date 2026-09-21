@@ -392,7 +392,7 @@ body:has(.person-dialog[open]) .person-context { display: none; }
 .collection-loading { padding: 60px 0; color: var(--muted); }
 .about-page { max-width: 820px; margin: 70px auto 60px; }
 .about-page > .eyebrow, .about-page > h1 { text-align: center; }
-.about-reactions { display: grid; grid-template-columns: repeat(4, 88px); justify-content: center; gap: 12px; margin: 32px 0; }
+.about-reactions { display: grid; grid-template-columns: repeat(5, 88px); justify-content: center; gap: 12px; margin: 32px 0; }
 .about-reactions .portrait-frame { width: 88px; flex: 0 0 88px; }
 .about-copy { max-width: 620px; margin: auto; }
 .about-copy p { font-size: 20px; line-height: 1.7; color: var(--ink); }
@@ -462,8 +462,8 @@ body:has(.person-dialog[open]) .person-context { display: none; }
   .entry-kicker { font-size: 12px; letter-spacing: 1px; }
   .applause h2 { font-size: 29px; }
   .about-page { margin-top: 44px; }
-  .about-reactions { grid-template-columns: repeat(4, 60px); gap: 8px; }
-  .about-reactions .portrait-frame { width: 60px; flex-basis: 60px; }
+  .about-reactions { grid-template-columns: repeat(5, minmax(0, 60px)); gap: 8px; }
+  .about-reactions .portrait-frame { width: 100%; }
   .about-copy p { font-size: 18px; }
   .project-cards { grid-template-columns: 1fr; }
 }

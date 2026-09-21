@@ -26,7 +26,7 @@ async function mockCollection(page: Page, options: { failVoteOnce?: boolean; emp
     if (route.request().method() === "GET") {
       if (options.failLoadOnce && !loadRecovered) { await route.fulfill({ status: 503, json: {} }); return; }
       const url = new URL(route.request().url());
-      await route.fulfill({ json: url.pathname.endsWith("leaderboard") ? leaderboardPage(entries, url.searchParams.get("sort") === "impact" ? "impact" : "claps", url.searchParams.get("entry")) : { entries } }); return;
+      await route.fulfill({ json: url.pathname.endsWith("leaderboard") ? leaderboardPage(entries, url.searchParams.get("sort") === "claps" ? "claps" : "impact", url.searchParams.get("entry")) : { entries } }); return;
     }
     votes++;
     const body = route.request().postDataJSON(); const entryId = body.entryId ?? body.runId; const { actionId } = body; const entry = entries.find((e) => e.id === entryId)!;
@@ -84,6 +84,7 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(fixtures()[0].result.event);
   await openNavigation(page);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Leaderboard", exact: true }).click();
+  await page.getByRole("button", { name: "Most applauded", exact: true }).click();
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(fixtures()[1].result.event);
   await expect(page.locator(".rank-position")).toHaveText("#1");
   await expect(page.locator(".viewer-bottom")).toHaveCount(0);
@@ -110,7 +111,7 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
 });
 
 test("rapid claps stop at fifty, persist across routes and reload, and ranks stay stable until refreshed", async ({ page }, testInfo) => {
-  const state = await mockCollection(page); await page.goto("/leaderboard");
+  const state = await mockCollection(page); await page.goto("/leaderboard?sort=claps");
   await expect(page.locator(".rank-position")).toHaveText("#1");
   await page.getByRole("button", { name: "Next crowd", exact: true }).first().click();
   await expect(page.locator(".rank-position")).toHaveText("#2");
@@ -120,7 +121,7 @@ test("rapid claps stop at fifty, persist across routes and reload, and ranks sta
   await expect(page.locator(".rank-position")).toHaveText("#2");
   await page.locator(".applause").scrollIntoViewIfNeeded();
   await page.screenshot({ path: `work/claps-${testInfo.project.name}.png` });
-  await page.goto("/leaderboard");
+  await page.goto("/leaderboard?sort=claps");
   await expect(page.locator(".rank-position")).toHaveText("#1");
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(fixtures()[0].result.event);
   await openNavigation(page);
@@ -142,6 +143,11 @@ test("Leaderboard views reorder saved crowds, preserve URLs and applause, and le
   await page.goto("/leaderboard");
   const applause = page.getByRole("button", { name: "Most applauded", exact: true });
   const impact = page.getByRole("button", { name: "Top reaction scores", exact: true });
+  await expect(impact).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".entry-hero .entry-title")).toHaveText(state.entries[2].result.event);
+  await applause.click();
+  await expect(page).toHaveURL(/sort=claps$/);
+  await page.reload();
   await expect(applause).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(state.entries[1].result.event);
   await expect(page.locator(".entry-hero .entry-meta")).toHaveCount(0);
@@ -219,7 +225,7 @@ test("rank badge fits two digits and arrows retain touch targets and end boundar
     ...seed, id: `rank-${i}`, claps: 12 - i,
     result: { ...seed.result, requestId: `rank-${i}` },
   })));
-  await page.goto("/leaderboard?entry=rank-9");
+  await page.goto("/leaderboard?sort=claps&entry=rank-9");
   const navigation = page.getByRole("navigation", { name: "Leaderboard navigation", exact: true });
   const badge = navigation.locator(".rank-position");
   await expect(badge).toHaveText("#10");

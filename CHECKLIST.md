@@ -1,5 +1,7 @@
 # Implementation checklist
 
+- [x] Leaderboard defaults to reaction score, preserving explicit applause sorting and navigation URLs. About shows ten varied portraits in two rows of five, adding Dwayne Johnson and Elon Musk; checked down to 320px wide.
+
 - [x] Local homepage result panel now sits below the composer and above Your front row; view toggles and Your history remain alongside the main grid. Verified in the live local page and focused desktop/mobile browser tests.
 
 - [x] Local illustrated front-row sizing matches the main portrait grid on desktop and phones; center portraits, names and Unpin while keeping the purple border. Everyday emoji cards keep their existing layout.

@@ -119,5 +119,7 @@ test("leaderboard GET forwards the requested entry and sort without exposing pri
   });
   const response = await handlers.GET(new Request("http://localhost:3100/api/leaderboard?sort=impact&entry=run-024"));
   assert.deepEqual(await response.json(), page);
+  const defaultResponse = await handlers.GET(new Request("http://localhost:3100/api/leaderboard?entry=run-024"));
+  assert.deepEqual(await defaultResponse.json(), page);
   assert.equal((await handlers.GET(new Request("http://localhost:3100/api/leaderboard?entry=%3Cbad%3E"))).status, 400);
 });

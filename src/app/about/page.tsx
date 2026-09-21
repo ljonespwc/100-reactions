@@ -4,12 +4,14 @@ import Image from "next/image";
 const reactionExamples = [
   { src: "/characters/donald-trump/shocked.png", alt: "Donald Trump looking shocked" },
   { src: "/characters/joe-biden/laughing.png", alt: "Joe Biden laughing" },
-  { src: "/characters/sam-altman/facepalm.png", alt: "Sam Altman facepalming" },
+  { src: "/characters/sam-altman/thinking.png", alt: "Sam Altman thinking" },
   { src: "/characters/elmer-fudd/celebrating.png", alt: "Elmer Fudd celebrating" },
+  { src: "/characters/dwayne-johnson/skeptical.png", alt: "Dwayne Johnson raising an eyebrow" },
   { src: "/characters/albert-einstein/dazzled_impressed.png", alt: "Albert Einstein looking dazzled" },
-  { src: "/characters/dracula/embarrassed.png", alt: "Dracula looking embarrassed" },
-  { src: "/characters/serena-williams/celebrating.png", alt: "Serena Williams celebrating" },
-  { src: "/characters/santa-claus/shocked.png", alt: "Santa Claus looking shocked" },
+  { src: "/characters/dracula/disgusted.png", alt: "Dracula looking disgusted" },
+  { src: "/characters/serena-williams/applauding.png", alt: "Serena Williams applauding" },
+  { src: "/characters/santa-claus/worried.png", alt: "Santa Claus looking worried" },
+  { src: "/characters/elon-musk/crying.png", alt: "Elon Musk crying" },
 ];
 
 const projects = [
