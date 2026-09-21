@@ -704,3 +704,6 @@ dialog h2 { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .portrait-grid .revealed .portrait-previous { display: none; }
 }
+
+.person-context .person-bio { margin: 0; color: white; }
+.play-page .crowd-headline { text-wrap: balance; overflow-wrap: break-word; }

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { crowdData, type CrowdResult, type Person } from "@/lib/crowd";
 import { crowdSections, parsePins, PINS_KEY, MAX_PINS, type ViewMode } from "@/lib/views";
 import { crowdIdentity, type CrowdIdentity } from "@/lib/crowd-catalog";
+import { personBio } from "@/lib/crowd-copy";
 import ReactionFace from "./reaction-face";
 import CrowdImpact from "./crowd-impact";
 
@@ -118,7 +119,7 @@ function Explorer({ crowd, sharePath, gridInactive = false, result, previousResu
         <span key={`${revealKey}-${p.id}`} className={`emoji ${result && !revealPresentation.settled ? "revealed" : ""}`} style={rippleStyle} data-previous={(reactionById.get(previous.get(p.id) ?? "neutral") ?? reactionById.get("neutral")!).emoji} aria-hidden="true"><span className="emoji-current"><ReactionFace person={p} reaction={r} /></span>{illustrated && <span className="portrait-previous"><ReactionFace person={p} reaction={reactionById.get(previous.get(p.id) ?? "neutral") ?? reactionById.get("neutral")!} /></span>}</span>
         <span className="person-role">{p.role}</span>
       </button>
-      <div className="person-context" id={`${idPrefix}-profile-${p.id}`}><strong>{meaning}</strong><p>{p.profile}</p></div>
+      <div className="person-context" id={`${idPrefix}-profile-${p.id}`}>{illustrated ? <p className="person-bio">{personBio(p)}</p> : <><strong>{meaning}</strong><p>{p.profile}</p></>}</div>
     </article>;
   }
 
@@ -129,7 +130,7 @@ function Explorer({ crowd, sharePath, gridInactive = false, result, previousResu
         const p = people.find((entry) => entry.id === id)!;
         const r = reactionById.get(selected.get(id) ?? "neutral")!;
         return <div className="spotlight-person" key={id}>
-          <button className="spotlight-open" type="button" onClick={(event) => openPerson(id, event.currentTarget)} aria-label={`Meet ${p.role} in your front row`}><span className="spotlight-emoji" aria-hidden="true"><ReactionFace person={p} reaction={r} /></span><strong>{p.role}</strong><span>{result ? r.meaning : "Awaiting an event"}</span></button>
+          <button className="spotlight-open" type="button" onClick={(event) => openPerson(id, event.currentTarget)} aria-label={`Meet ${p.role} in your front row`}><span className="spotlight-emoji" aria-hidden="true"><ReactionFace person={p} reaction={r} /></span><strong>{p.role}</strong>{!illustrated && <span>{result ? r.meaning : "Awaiting an event"}</span>}</button>
           <button className="unpin" type="button" onClick={() => togglePin(id)} aria-label={`Unpin ${p.role}`}>Unpin</button>
         </div>;
       })}</div>
@@ -167,8 +168,8 @@ function Explorer({ crowd, sharePath, gridInactive = false, result, previousResu
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) navigate(dx < 0 ? 1 : -1);
     }}>
       <div className="history-heading person-heading"><h2 id={`${idPrefix}-person-title`} aria-live="polite">{person.role}</h2><button className="history-close" type="button" aria-label="Close person" onClick={() => dialog.current?.close()}>×</button></div>
-      <div className="person-detail" aria-live="polite"><span className="detail-emoji" aria-hidden="true"><ReactionFace person={person} reaction={reaction} /></span><p className="person-meaning">{result ? reaction.meaning : "Awaiting an event"}</p><p className="person-profile">{person.profile}</p>
-        {result && <p className="person-reaction-count">{othersWithReaction === 0 ? "No one else reacted this way." : `${othersWithReaction} ${othersWithReaction === 1 ? "other person" : "others"} reacted this way.`}</p>}
+      <div className="person-detail" aria-live="polite"><span className="detail-emoji" aria-hidden="true"><ReactionFace person={person} reaction={reaction} /></span>{illustrated ? <p className="person-profile">{personBio(person)}</p> : <><p className="person-meaning">{result ? reaction.meaning : "Awaiting an event"}</p><p className="person-profile">{person.profile}</p></>}
+        {result && !illustrated && <p className="person-reaction-count">{othersWithReaction === 0 ? "No one else reacted this way." : `${othersWithReaction} ${othersWithReaction === 1 ? "other person" : "others"} reacted this way.`}</p>}
       </div>
       {showSpotlight && <button className="pin-button" type="button" aria-pressed={pins.includes(person.id)} onClick={() => togglePin(person.id)}>{pins.includes(person.id) ? "Unpin" : "Add to your front row"}</button>}
       {showSpotlight && pinNotice && <p className="pin-notice" role="status">{pinNotice}</p>}

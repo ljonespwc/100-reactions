@@ -1,27 +1,13 @@
 "use client";
 
+import { CROWD_COPY, type CopyCrowdId } from "@/lib/crowd-copy";
+
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
-const ideas = [
-  "Tomorrow at noon, every pet can say exactly one sentence. They’ve had years to prepare.",
-  "Mondays are now optional. Anyone who shows up gets double pay, but has to do everyone else’s job.",
-  "Every workplace must let a five-year-old run its Monday meeting. Their decisions are legally binding until lunch.",
-  "Everyone can now teleport, but only to somewhere they’ve left an umbrella.",
-  "Every group chat now displays a live count of people who have muted it. Including the family chat.",
-  "Every front lawn must become a vegetable garden. Neighbours can help themselves, but must leave a recipe.",
-  "Everyone receives a 30-second voice message from themselves ten years in the future. Most begin with a very long sigh.",
-  "Anyone who calls a meeting must personally pay every attendee $20. Saying ‘quick question’ doubles the fee.",
-  "Pigeons are now paid city employees. Their first job is handing out parking tickets, and they are extremely enthusiastic.",
-  "Dating apps now write your bio using only your last ten internet searches. You can’t edit it.",
-  "You get $100 every time you sincerely say ‘I was wrong.’ The person you’re saying it to gets a notification.",
-  "Houseplants can now rate their owners out of five stars. The reviews appear on your front door.",
-  "Everyone gets five years of retirement to use at any age. You have to choose by Friday.",
-  "A red button appears in every neighbourhood. Pressing it grants one resident a wish and gives everyone else a minor inconvenience.",
-  "Before you buy anything, your bank app shows how many hours you worked to afford it. A tiny violin plays for impulse purchases.",
-  "Dogs get one vote each in the next city election. The leading candidate promises more parks, fewer vacuum cleaners, and dinner at 4.",
-];
 
-export default function IdeaReel({ onChoose, open, onOpenChange: setOpen }: { onChoose: (event: string) => void; open: boolean; onOpenChange: (open: boolean) => void }) {
+
+export default function IdeaReel({ crowdId, onChoose, open, onOpenChange: setOpen }: { crowdId: CopyCrowdId; onChoose: (event: string) => void; open: boolean; onOpenChange: (open: boolean) => void }) {
+  const ideas = CROWD_COPY[crowdId].ideas;
   const trayId = useId();
   const toggle = useRef<HTMLButtonElement>(null);
   const disclosure = useRef<HTMLDivElement>(null);

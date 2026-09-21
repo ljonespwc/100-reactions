@@ -11,7 +11,8 @@ test("missing shared crowds retain a real 404 without development timing errors"
     await expect(page.getByRole("heading", { name: "This crowd couldn’t be found." })).toBeVisible();
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
     await page.getByRole("link", { name: "Create a reaction", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("#page-title")).toBeVisible();
     await page.goBack();
     await expect(page.getByRole("heading", { name: "This crowd couldn’t be found." })).toBeVisible();
   }

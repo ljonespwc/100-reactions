@@ -284,3 +284,7 @@ Authorized copy-only release adds “Go crazy. Play God.” before “How high c
 ### Empty-state action copy — September 20, 2026
 
 Authorized release standardizes the empty Leaderboard, empty Gallery and missing shared-reaction action to “Create a reaction” in sentence case, with no arrow or period. Four relevant desktop/mobile browser cases passed; the missing-share route retains its real 404 and working homepage link. Build evidence: work/empty-state-copy-build.log. Verify the production deployment and empty Leaderboard action after push.
+
+### Crowd introductions, inspiration and browser preference — September 20, 2026
+
+Authorized release includes the pending concise illustrated hover/modal bios, ten inspiration scenarios per canonical crowd, randomized static crowd-specific headings, remembered explicit crowd selections and simplified illustrated front-row cards. Fictional characters remains disabled with copy prepared. Generation profiles, score weights, saved roster versions and account/payment boundaries are unchanged. Lint/types, 77 unit/integration tests, 44 desktop/mobile browser cases and production build pass. Evidence: `work/crowd-preference-check.log`, `work/crowd-preference-e2e.log`, `work/crowd-preference-build.log`. Verify the Git-triggered production deployment and live crowd-selection refresh after push.

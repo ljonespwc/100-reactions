@@ -1,0 +1,480 @@
+{
+  "everyday-people": {
+    "ideas": [
+      "Tomorrow at noon, every pet can say exactly one sentence. They’ve had years to prepare.",
+      "Mondays are now optional. Anyone who shows up gets double pay, but has to do everyone else’s job.",
+      "Anyone who calls a meeting must personally pay every attendee $20. Saying “quick question” doubles the fee.",
+      "Every parent gets free childcare for life. It is funded by a tax on unsolicited parenting advice.",
+      "Landlords must spend one month a year living in their cheapest rental. Repairs can begin immediately.",
+      "Every customer must work one shift at a shop before leaving it a one-star review.",
+      "All school homework is now assigned to the parents. Children get to mark it in red pen.",
+      "Everyone gets five years of retirement to use at any age. You have to choose by Friday.",
+      "Public transport is now free and always on time. Private cars may only travel at walking speed.",
+      "Every neighbourhood gets a free bakery. The catch: its opening hours are decided by the earliest riser."
+    ],
+    "challenges": [
+      {
+        "personId": "p003",
+        "reactionId": "applauding",
+        "verb": "applaud"
+      },
+      {
+        "personId": "p024",
+        "reactionId": "furious",
+        "verb": "fume"
+      },
+      {
+        "personId": "p014",
+        "reactionId": "laughing",
+        "verb": "laugh"
+      },
+      {
+        "personId": "p007",
+        "reactionId": "celebrating",
+        "verb": "celebrate"
+      },
+      {
+        "personId": "p001",
+        "reactionId": "facepalm",
+        "verb": "facepalm"
+      },
+      {
+        "personId": "p002",
+        "reactionId": "moved_to_tears",
+        "verb": "cry happy tears"
+      },
+      {
+        "personId": "p004",
+        "reactionId": "delighted",
+        "verb": "grin"
+      },
+      {
+        "personId": "p005",
+        "reactionId": "eye_roll",
+        "verb": "roll their eyes"
+      },
+      {
+        "personId": "p009",
+        "reactionId": "speechless",
+        "verb": "lose their words"
+      },
+      {
+        "personId": "p010",
+        "reactionId": "applauding",
+        "verb": "applaud"
+      },
+      {
+        "personId": "p011",
+        "reactionId": "confused",
+        "verb": "scratch their head"
+      },
+      {
+        "personId": "p015",
+        "reactionId": "worried",
+        "verb": "worry"
+      },
+      {
+        "personId": "p016",
+        "reactionId": "celebrating",
+        "verb": "celebrate"
+      },
+      {
+        "personId": "p018",
+        "reactionId": "eye_roll",
+        "verb": "roll their eyes"
+      },
+      {
+        "personId": "p020",
+        "reactionId": "laughing",
+        "verb": "laugh"
+      },
+      {
+        "personId": "p022",
+        "reactionId": "furious",
+        "verb": "fume"
+      },
+      {
+        "personId": "p023",
+        "reactionId": "facepalm",
+        "verb": "facepalm"
+      },
+      {
+        "personId": "p025",
+        "reactionId": "applauding",
+        "verb": "applaud"
+      },
+      {
+        "personId": "p028",
+        "reactionId": "delighted",
+        "verb": "grin"
+      },
+      {
+        "personId": "p030",
+        "reactionId": "skeptical",
+        "verb": "raise an eyebrow"
+      },
+      {
+        "personId": "p031",
+        "reactionId": "afraid",
+        "verb": "tremble"
+      },
+      {
+        "personId": "p034",
+        "reactionId": "celebrating",
+        "verb": "celebrate"
+      },
+      {
+        "personId": "p042",
+        "reactionId": "facepalm",
+        "verb": "facepalm"
+      },
+      {
+        "personId": "p043",
+        "reactionId": "worried",
+        "verb": "worry"
+      },
+      {
+        "personId": "p047",
+        "reactionId": "dazzled",
+        "verb": "marvel"
+      },
+      {
+        "personId": "p049",
+        "reactionId": "speechless",
+        "verb": "lose their words"
+      },
+      {
+        "personId": "p058",
+        "reactionId": "dazzled",
+        "verb": "marvel"
+      },
+      {
+        "personId": "p061",
+        "reactionId": "celebrating",
+        "verb": "celebrate"
+      },
+      {
+        "personId": "p066",
+        "reactionId": "moved_to_tears",
+        "verb": "cry happy tears"
+      },
+      {
+        "personId": "p069",
+        "reactionId": "applauding",
+        "verb": "applaud"
+      },
+      {
+        "personId": "p078",
+        "reactionId": "afraid",
+        "verb": "tremble"
+      },
+      {
+        "personId": "p084",
+        "reactionId": "laughing",
+        "verb": "laugh"
+      },
+      {
+        "personId": "p087",
+        "reactionId": "confused",
+        "verb": "scratch their head"
+      },
+      {
+        "personId": "p094",
+        "reactionId": "eye_roll",
+        "verb": "roll their eyes"
+      },
+      {
+        "personId": "p096",
+        "reactionId": "skeptical",
+        "verb": "raise an eyebrow"
+      },
+      {
+        "personId": "p100",
+        "reactionId": "delighted",
+        "verb": "grin"
+      }
+    ]
+  },
+  "famous-people": {
+    "ideas": [
+      "Every billionaire must live on minimum wage for a year. Their former employees control the budget.",
+      "World leaders must pass a live fact-check before their microphones turn on.",
+      "Every major sports final will now be decided by a coin toss. Training is officially optional.",
+      "AI companies must personally pay everyone whose job their software replaces.",
+      "All scientific discoveries become free for everyone to use. The inventors receive a lifetime salary and a standing ovation.",
+      "Actors must perform every stunt themselves. The safety crew gets top billing and half the profits.",
+      "Social media follower counts are replaced by a public tally of promises kept.",
+      "Every country’s military budget is redirected to a global space mission. Former rivals must share a very small cockpit.",
+      "Every song ever recorded disappears overnight. Musicians have one week to teach the world to sing again.",
+      "The next world leader will be chosen by a talent show. The judges are randomly selected kindergarten teachers."
+    ],
+    "challenges": [
+      {
+        "personId": "donald_trump",
+        "reactionId": "crying",
+        "verb": "cry"
+      },
+      {
+        "personId": "donald_trump",
+        "reactionId": "applauding",
+        "verb": "applaud"
+      },
+      {
+        "personId": "joe_biden",
+        "reactionId": "laughing",
+        "verb": "laugh"
+      },
+      {
+        "personId": "joe_biden",
+        "reactionId": "furious",
+        "verb": "fume"
+      },
+      {
+        "personId": "sam_altman",
+        "reactionId": "worried",
+        "verb": "worry"
+      },
+      {
+        "personId": "sam_altman",
+        "reactionId": "celebrating",
+        "verb": "celebrate"
+      },
+      {
+        "personId": "elmer_fudd",
+        "reactionId": "confused",
+        "verb": "scratch his head"
+      },
+      {
+        "personId": "elmer_fudd",
+        "reactionId": "delighted",
+        "verb": "grin"
+      },
+      {
+        "personId": "albert_einstein",
+        "reactionId": "facepalm",
+        "verb": "facepalm"
+      },
+      {
+        "personId": "albert_einstein",
+        "reactionId": "dazzled_impressed",
+        "verb": "marvel"
+      },
+      {
+        "personId": "cristiano_ronaldo",
+        "reactionId": "crying",
+        "verb": "cry"
+      },
+      {
+        "personId": "cristiano_ronaldo",
+        "reactionId": "applauding",
+        "verb": "applaud"
+      },
+      {
+        "personId": "dario_amodei",
+        "reactionId": "laughing",
+        "verb": "laugh"
+      },
+      {
+        "personId": "dario_amodei",
+        "reactionId": "worried",
+        "verb": "worry"
+      },
+      {
+        "personId": "dracula",
+        "reactionId": "afraid",
+        "verb": "tremble"
+      },
+      {
+        "personId": "dracula",
+        "reactionId": "delighted",
+        "verb": "grin"
+      },
+      {
+        "personId": "dwayne_johnson",
+        "reactionId": "applauding",
+        "verb": "applaud"
+      },
+      {
+        "personId": "dwayne_johnson",
+        "reactionId": "crying",
+        "verb": "cry"
+      },
+      {
+        "personId": "elon_musk",
+        "reactionId": "eye_rolling",
+        "verb": "roll his eyes"
+      },
+      {
+        "personId": "elon_musk",
+        "reactionId": "celebrating",
+        "verb": "celebrate"
+      },
+      {
+        "personId": "elvis_presley",
+        "reactionId": "laughing",
+        "verb": "laugh"
+      },
+      {
+        "personId": "elvis_presley",
+        "reactionId": "applauding",
+        "verb": "applaud"
+      },
+      {
+        "personId": "kim_jong_un",
+        "reactionId": "embarrassed",
+        "verb": "blush"
+      },
+      {
+        "personId": "kim_jong_un",
+        "reactionId": "laughing",
+        "verb": "laugh"
+      },
+      {
+        "personId": "napoleon_bonaparte",
+        "reactionId": "facepalm",
+        "verb": "facepalm"
+      },
+      {
+        "personId": "napoleon_bonaparte",
+        "reactionId": "furious",
+        "verb": "fume"
+      },
+      {
+        "personId": "pennywise",
+        "reactionId": "afraid",
+        "verb": "tremble"
+      },
+      {
+        "personId": "pennywise",
+        "reactionId": "crying",
+        "verb": "cry"
+      },
+      {
+        "personId": "santa_claus",
+        "reactionId": "furious",
+        "verb": "fume"
+      },
+      {
+        "personId": "santa_claus",
+        "reactionId": "eye_rolling",
+        "verb": "roll his eyes"
+      },
+      {
+        "personId": "serena_williams",
+        "reactionId": "applauding",
+        "verb": "applaud"
+      },
+      {
+        "personId": "serena_williams",
+        "reactionId": "dazzled_impressed",
+        "verb": "marvel"
+      },
+      {
+        "personId": "tom_cruise",
+        "reactionId": "afraid",
+        "verb": "tremble"
+      },
+      {
+        "personId": "tom_cruise",
+        "reactionId": "celebrating",
+        "verb": "celebrate"
+      }
+    ]
+  },
+  "fictional-characters": {
+    "ideas": [
+      "Every villain must attend a weekly support group. Heroes are required to listen without giving advice.",
+      "Magic now comes with a monthly subscription. The free plan only works on Tuesdays.",
+      "Dragons are officially protected wildlife. Anyone guarding a princess must apply for a permit.",
+      "Every curse expires at midnight. Renewals require the victim’s written consent.",
+      "Monsters lose their powers whenever someone sincerely compliments them.",
+      "All secret identities are printed on coffee cups. Baristas insist they are just following orders.",
+      "Vampires can finally enjoy sunlight, but garlic bread becomes completely irresistible.",
+      "Every enchanted object gets a union. Flying carpets refuse to work weekends.",
+      "Heroes and villains must swap jobs for a week. Sidekicks write the performance reviews.",
+      "Every wish must be approved by a committee of talking animals. The goose has veto power."
+    ],
+    "challenges": [
+      {
+        "personId": "elmer_fudd",
+        "reactionId": "confused",
+        "verb": "scratch his head"
+      },
+      {
+        "personId": "elmer_fudd",
+        "reactionId": "delighted",
+        "verb": "grin"
+      },
+      {
+        "personId": "dracula",
+        "reactionId": "afraid",
+        "verb": "tremble"
+      },
+      {
+        "personId": "dracula",
+        "reactionId": "delighted",
+        "verb": "grin"
+      },
+      {
+        "personId": "pennywise",
+        "reactionId": "afraid",
+        "verb": "tremble"
+      },
+      {
+        "personId": "pennywise",
+        "reactionId": "crying",
+        "verb": "cry"
+      },
+      {
+        "personId": "santa_claus",
+        "reactionId": "furious",
+        "verb": "fume"
+      },
+      {
+        "personId": "santa_claus",
+        "reactionId": "eye_rolling",
+        "verb": "roll his eyes"
+      },
+      {
+        "personId": "elmer_fudd",
+        "reactionId": "applauding",
+        "verb": "applaud"
+      },
+      {
+        "personId": "elmer_fudd",
+        "reactionId": "crying",
+        "verb": "cry"
+      },
+      {
+        "personId": "dracula",
+        "reactionId": "embarrassed",
+        "verb": "blush"
+      },
+      {
+        "personId": "dracula",
+        "reactionId": "laughing",
+        "verb": "laugh"
+      },
+      {
+        "personId": "pennywise",
+        "reactionId": "facepalm",
+        "verb": "facepalm"
+      },
+      {
+        "personId": "pennywise",
+        "reactionId": "applauding",
+        "verb": "applaud"
+      },
+      {
+        "personId": "santa_claus",
+        "reactionId": "afraid",
+        "verb": "tremble"
+      },
+      {
+        "personId": "santa_claus",
+        "reactionId": "celebrating",
+        "verb": "celebrate"
+      }
+    ]
+  }
+}

@@ -1,5 +1,9 @@
 # Implementation checklist
 
+- [x] Remember explicit crowd selections in this browser, respecting shared-link overrides and ignoring unavailable preferences. Illustrated front-row cards omit reaction explanations before and after generation. 77 unit/integration and 44 browser cases pass.
+
+- [x] Local crowd-copy pass: concise illustrated identity bios on shared hover/modal components; ten inspiration scenarios per crowd; static randomized person/reaction H1 per page load/crowd switch. Fictional content prepared without enabling the unfinished roster.
+
 - [x] September 20 release: `d2f19c3` deployed READY with apex/www aliases; expanded-avatar and paged-ranking migrations applied. Live ranking API empty states, page responses and unchanged header geometry verified. Production has zero public player entries; populated rank-link/boundary coverage is local/SQL. No production test data or paid calls.
 
 - [x] Homepage result panel now includes the full completed scenario. History restores clear the input; successful runs clear only the submitted draft, preserving a different draft typed while waiting. Failed requests retain text. Shared header explicitly uses Inter on every route, preloads its font and reserves scrollbar space to avoid navigation shifts. Local review only.

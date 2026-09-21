@@ -49,10 +49,13 @@ test("Famous people uses larger neutral portraits, scoped pins, 25-choice result
   await expect(page.locator(".person")).toHaveCount(100);
   await picker.selectOption("famous-people");
   await expect(page.locator(".spotlight-person")).toHaveCount(1);
+  await expect(page.locator(".spotlight-person")).toHaveText("Sam AltmanUnpin");
   await page.getByRole("textbox").fill(event);
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".result-row-score strong")).toHaveText(String(scoreCrowd(saved).score));
   await expect(page.getByRole("textbox")).toHaveValue("");
+  await expect(page.locator(".spotlight-person")).toHaveText("Sam AltmanUnpin");
+  await expect(page.locator(".spotlight-person img")).toHaveAttribute("src", /sam-altman.*thinking/);
   for (let i = 0; i < people.length; i++) await expect(page.locator(`.person[data-person-id="${people[i].id}"] .emoji-current img`)).toHaveAttribute("src", new RegExp(choices[i % choices.length]));
   await page.getByRole("button", { name: "Group reactions", exact: true }).click();
   await expect(page.locator(".person")).toHaveCount(17);

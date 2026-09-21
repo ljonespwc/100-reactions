@@ -2,9 +2,11 @@
 import { requestJson } from "@/lib/client-request";
 import LocalCheckout from "./local-checkout";
 import CrowdLabel from "./crowd-label";
-import { crowdIdentity, DEFAULT_CROWD, CROWDS, resolveCrowd } from "@/lib/crowd-catalog";
+import { crowdIdentity, DEFAULT_CROWD, CROWDS, CROWD_PREFERENCE_KEY, resolveCrowd } from "@/lib/crowd-catalog";
 import ChallengeTarget from "./challenge-target";
 import IdeaReel from "./idea-reel";
+import CrowdHeadline from "./crowd-headline";
+import { type CopyCrowdId } from "@/lib/crowd-copy";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import ReactionFace from "./reaction-face";
@@ -53,6 +55,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
   const changeCrowd = useCallback((id: string) => {
     if (inFlight.current) return;
     setSelectedCrowd(id);
+    setInspirationOpen(false);
     setResult(null);
     setPreviousResult(null);
     setFailure(null);
@@ -279,11 +282,21 @@ export default function Crowd({ active = true }: { active?: boolean }) {
         {account.user && historyLoadFailed && !historyCursor && <button type="button" className="account-text-button" disabled={historyBusy} onClick={() => void openHistory()}>Reload history</button>}
       </dialog>
       <section className="intro" aria-labelledby="page-title">
-        <h1 id="page-title">What just <span>happened?</span></h1>
+        <CrowdHeadline key={selectedCrowd} crowd={selectedIdentity} />
         <p className="hero-tagline">Cerebral. Fun. <em>Ridiculous.</em></p>
         <div className="composer-crowd">
           <div className="crowd-picker">
-            <select className="crowd-label" aria-label="Choose your crowd" value={selectedCrowd} disabled={!!pending} onChange={event => changeCrowd(event.target.value)}>
+            <select className="crowd-label" aria-label="Choose your crowd" value={selectedCrowd} disabled={!!pending} onChange={event => {
+              const id = event.target.value;
+              changeCrowd(id);
+              try { localStorage.setItem(CROWD_PREFERENCE_KEY, id); } catch { /* Keep the selection for this visit. */ }
+              // Explicit selection also survives refresh of a crowd-specific URL.
+              const url = new URL(window.location.href);
+              if (url.searchParams.has("crowd")) {
+                url.searchParams.set("crowd", id);
+                window.history.replaceState(null, "", url);
+              }
+            }}>
               {CROWDS.map(crowd => <option key={crowd.id} value={crowd.id} disabled={!crowd.enabled}>Crowd: {crowd.name}</option>)}
             </select>
             <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -303,7 +316,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
                 <button className="submit" type="submit" disabled={!account.ready || !!pending || count === 0 || count > MAX_EVENT_LENGTH}>{pending ? "Reacting…" : "Show their reactions"}</button>
               </div>
             </form>
-            <IdeaReel open={inspirationOpen} onOpenChange={setInspirationOpen} onChoose={event => { setDraft(event); textArea.current?.focus(); }} />
+            <IdeaReel key={selectedCrowd} crowdId={selectedCrowd as CopyCrowdId} open={inspirationOpen} onOpenChange={setInspirationOpen} onChoose={event => { setDraft(event); textArea.current?.focus(); }} />
             {!allowance?.localUnlimited && <div className="run-allowance">{allowanceError ? "Couldn’t check your remaining runs." : allowance ? <>
               <span>{allowance.remaining > 0
                 ? `${allowance.remaining} free ${allowance.remaining === 1 ? "run" : "runs"} left`

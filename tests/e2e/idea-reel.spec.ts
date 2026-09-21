@@ -6,6 +6,8 @@ test("idea reel browses without spending runs or changing a draft; choosing supp
   let runs = 0;
   await page.route("**/api/react", route => { runs++; return route.abort(); });
   await page.goto("/?crowd=everyday-people");
+  await expect(page.getByRole("combobox", { name: "Choose your crowd" })).toHaveValue("everyday-people");
+  await page.evaluate(() => document.fonts.ready);
   const draft = page.getByRole("textbox", { name: "What happened?" });
   const reel = page.getByRole("region", { name: "Scenario ideas" });
   const prompt = reel.locator(".idea-reel-prompt");
@@ -53,7 +55,7 @@ test("idea reel browses without spending runs or changing a draft; choosing supp
   await page.emulateMedia({ reducedMotion: "reduce" });
   await reel.getByRole("button", { name: "Previous idea", exact: true }).click();
   const seen = new Set<string>();
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 10; i++) {
     seen.add((await prompt.textContent())!);
     await expect(prompt).toHaveCSS("animation-name", "none");
     expect(await prompt.evaluate(el => el.getBoundingClientRect().bottom <= el.closest(".idea-reel-window")!.getBoundingClientRect().bottom)).toBe(true);
@@ -68,7 +70,7 @@ test("idea reel browses without spending runs or changing a draft; choosing supp
     await reel.getByRole("button", { name: "Next idea", exact: true }).click();
     await expect(draft).toHaveValue(event);
   }
-  expect(seen.size).toBe(16);
+  expect(seen.size).toBe(10);
   await expect(prompt).toHaveText("Tomorrow at noon, every pet can say exactly one sentence. They’ve had years to prepare.");
   const targets = await reel.locator("button").evaluateAll(buttons => buttons.map(b => b.getBoundingClientRect().height));
   expect(targets.every(height => height >= 44)).toBe(true);
@@ -116,7 +118,7 @@ test("outside clicks dismiss inspiration without activating the covered crowd", 
   await expect(reel).toBeHidden();
   await expect(page.getByRole("textbox", { name: "What happened?" })).toBeFocused();
   await tab.click();
-  await page.getByRole("heading", { name: "What just happened?" }).click();
+  await page.getByRole("heading", { level: 1 }).click();
   await expect(reel).toBeHidden();
   await tab.click();
   // Clicking the inert grid dismisses the tray; it must not open a person too.
