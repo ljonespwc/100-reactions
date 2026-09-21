@@ -1,3 +1,4 @@
+import { openNavigation } from "./helpers/navigation";
 import { expectResultEvent } from "./helpers/result";
 import { checkPersonPreview } from "./helpers/person-preview";
 import { expect, test, type Page } from "@playwright/test";
@@ -56,9 +57,10 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   await page.getByRole("textbox").fill("My original event"); await page.getByRole("button", { name: "Show their reactions" }).click();
   await expectResultEvent(page, "My original event");
   await page.getByRole("textbox").fill("My unfinished next event");
+  await openNavigation(page);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Gallery", exact: true }).click();
   await expect(page.locator(".gallery-card")).toHaveCount(3);
-  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Gallery", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".site-nav a[aria-current=page]")).toHaveText("Gallery");
   await page.screenshot({ path: `work/gallery-${testInfo.project.name}.png`, fullPage: true });
   await page.locator(".gallery-card").first().click();
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(fixtures()[0].result.event);
@@ -80,6 +82,7 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   await expect(lowerPager).toContainText("02 of 3");
   await lowerPager.getByRole("button", { name: "Previous crowd", exact: true }).click();
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(fixtures()[0].result.event);
+  await openNavigation(page);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Leaderboard", exact: true }).click();
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(fixtures()[1].result.event);
   await expect(page.locator(".rank-position")).toHaveText("#1");
@@ -99,6 +102,7 @@ test("Gallery and Leaderboard share saved crowds; navigation preserves Play and 
   await expectPreviousCrowd(0);
   await expect(page.getByRole("navigation", { name: "Leaderboard navigation", exact: true }).getByRole("button", { name: "Previous crowd" })).toBeDisabled();
   await page.screenshot({ path: `work/leaderboard-${testInfo.project.name}.png`, fullPage: true });
+  await openNavigation(page);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Play", exact: true }).click();
   await expect(page.getByRole("textbox")).toHaveValue("My unfinished next event");
   await expectResultEvent(page, "My original event"); expect(jevCalls).toBe(1);
@@ -119,6 +123,7 @@ test("rapid claps stop at fifty, persist across routes and reload, and ranks sta
   await page.goto("/leaderboard");
   await expect(page.locator(".rank-position")).toHaveText("#1");
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(fixtures()[0].result.event);
+  await openNavigation(page);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Gallery", exact: true }).click();
   await page.locator(".gallery-card").first().click();
   await expect(page.getByRole("button", { name: "Give a clap" })).toBeDisabled();
@@ -172,6 +177,7 @@ test("Leaderboard views reorder saved crowds, preserve URLs and applause, and le
   await expect(page).toHaveURL(/\/leaderboard\?sort=impact$/);
   await expect(page.locator(".entry-hero .entry-title")).toHaveText(state.entries[2].result.event);
   await expect(page.locator(".clap-allowance")).toHaveText("1 / 50 claps given");
+  await openNavigation(page);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Gallery", exact: true }).click();
   await expect(page.locator(".gallery-card h2")).toHaveText(state.entries.map(entry => entry.result.event));
   await page.locator(".gallery-card").last().click();
@@ -194,6 +200,7 @@ test("empty and missing entries are clear; About contains the four selected proj
   await mockCollection(page, { empty: true }); await page.goto("/gallery");
   await expect(page.getByRole("heading", { name: "No crowds yet." })).toBeVisible();
   await page.goto("/gallery?entry=missing"); await expect(page.getByRole("heading", { name: "This crowd has left the collection." })).toBeVisible();
+  await openNavigation(page);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "About", exact: true }).click();
   await expect(page.locator(".project-cards a")).toHaveCount(4);
   expect(await page.locator(".project-cards a").evaluateAll((links) => links.map((a) => a.getAttribute("href")))).toEqual(["https://trolleygame.com/", "https://trolleygame.com/study", "https://mondoclock.com/", "https://the-abundance-trap.com/"]);

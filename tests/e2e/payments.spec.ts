@@ -65,7 +65,7 @@ test("hosted accounts ignore sandbox return parameters", async ({ page }) => {
   let calls = 0;
   await page.route("**/api/dev/checkout**", route => { calls++; return route.abort(); });
   await page.goto("/?checkout=test-success&session_id=cs_test_localfixture12345");
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(page.locator(".account-nav")).toHaveText("Sign in");
   await expect(page.locator(".payment-notice")).toHaveCount(0);
   expect(calls).toBe(0);
 });

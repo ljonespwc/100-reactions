@@ -3,13 +3,47 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Crowd from "./crowd";
 import PaymentReturn from "./payment-return";
 import { useAccount } from "./account";
 
 const navigation = [["/", "Play"], ["/gallery", "Gallery"], ["/leaderboard", "Leaderboard"], ["/about", "About"]]
   .filter(([href]) => href !== "/gallery" || process.env.NODE_ENV === "development");
+
+function SiteNavigation({ pathname }: { pathname: string }) {
+  const account = useAccount();
+  const [open, setOpen] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: Event) => {
+      if (event.target instanceof Node && !container.current?.contains(event.target)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setOpen(false); toggle.current?.focus(); }
+    };
+    const desktop = window.matchMedia("(min-width: 761px)");
+    const resize = (event: MediaQueryListEvent) => { if (event.matches) setOpen(false); };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    desktop.addEventListener("change", resize);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+      desktop.removeEventListener("change", resize);
+    };
+  }, [open]);
+  return <div ref={container} className="navigation-wrap">
+    <button ref={toggle} className="navigation-toggle" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(value => !value)}>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d={open ? "M6 6l12 12M18 6L6 18" : "M4 6h16M4 12h16M4 18h16"} /></svg>
+    </button>
+    <nav id="main-navigation" className="site-nav" data-open={open} aria-label="Main navigation">{navigation.map(([href, label]) => <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={pathname === href ? "page" : undefined}>{label}</Link>)}{account.enabled && <button className="account-nav" onClick={() => { if (open) toggle.current?.focus(); setOpen(false); account.open(); }}>{account.user ? "Account" : "Sign in"}</button>}</nav>
+  </div>;
+}
 
 export default function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -22,7 +56,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   return <main className={active ? "play-page" : undefined}>
     <header className="masthead">
       <Link href="/" className="wordmark"><Image src="/icon.svg" alt="" width={44} height={44} /><span className="wordmark-copy"><span>100 Reactions</span><span className="wordmark-tagline">Say something. Rile everyone up.</span></span></Link>
-      <nav className="site-nav" aria-label="Main navigation">{navigation.map(([href, label]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>)}{account.enabled && <button className="account-nav" onClick={account.open}>{account.user ? "Account" : "Sign in"}</button>}</nav>
+      <SiteNavigation key={pathname} pathname={pathname} />
     </header>
     {account.loadError && <div className="payment-notice" role="alert">
       <p>{account.loadError}</p>

@@ -1,3 +1,4 @@
+import { openNavigation } from "./helpers/navigation";
 import { expectResultEvent } from "./helpers/result";
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
@@ -14,18 +15,19 @@ test("header font and geometry stay fixed across Play, Gallery, Leaderboard and 
   await page.route("**/api/gallery", route => route.fulfill({ json: { entries: [] } }));
   await page.route("**/api/leaderboard**", route => route.fulfill({ json: { entries: [], offset: 0, total: 0, previous: null, next: null } }));
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(page.locator(".account-nav")).toHaveText("Sign in");
   await page.evaluate(() => document.fonts.ready);
   const measure = () => page.locator(".masthead").evaluate(header =>
     [header, ...header.querySelectorAll(".wordmark, .wordmark img, .wordmark-copy > span, .site-nav > *")].map(el => {
       const rect = el.getBoundingClientRect(), style = getComputedStyle(el);
-      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, font: style.fontFamily, size: style.fontSize, weight: style.fontWeight };
+      return { x: rect.x, y: rect.height ? rect.y + scrollY : 0, width: rect.width, height: rect.height, font: style.fontFamily, size: style.fontSize, weight: style.fontWeight };
     }));
   const baseline = await measure();
   expect(baseline[0].font).toContain("Inter");
   for (const label of ["Gallery", "Leaderboard", "About", "Play"]) {
+    await openNavigation(page);
     await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: label, exact: true }).click();
-    await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".site-nav a[aria-current=page]")).toHaveText(label);
     expect(await measure()).toEqual(baseline);
   }
 });
@@ -81,9 +83,11 @@ test("About defers Play work, then preserves the draft and suspends hidden allow
   await expect(page.getByRole("heading", { name: "Finally, a practical use for AI." })).toBeVisible();
   await expect(page.locator(".composer")).toHaveCount(0);
   expect(reads).toBe(0);
+  await openNavigation(page);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Play", exact: true }).click();
   await page.getByRole("textbox", { name: "What happened?" }).fill("My unfinished event");
   await expect(page.locator(".run-allowance")).toContainText("3 free runs left");
+  await openNavigation(page);
   await page.getByRole("link", { name: "About", exact: true }).click();
   await expect(page.locator(".composer")).toBeHidden();
   const before = reads;
@@ -92,6 +96,7 @@ test("About defers Play work, then preserves the draft and suspends hidden allow
   await accountRefresh;
   await expect(page.getByRole("heading", { name: "Finally, a practical use for AI." })).toBeVisible();
   expect(reads).toBe(before);
+  await openNavigation(page);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Play", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "What happened?" })).toHaveValue("My unfinished event");
   await expect.poll(() => reads).toBeGreaterThan(before);
@@ -110,7 +115,7 @@ test("account history loads older pages, preserves loaded records on failure, an
   });
   await page.route("**/api/react", route => { generated++; return route.abort(); });
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Account", exact: true })).toBeVisible();
+  await expect(page.locator(".account-nav")).toHaveText("Account");
   await page.getByRole("button", { name: "Your history", exact: true }).click();
   const history = page.getByRole("dialog", { name: "Your past reactions" });
   await expect(history.getByRole("alert")).toContainText("Your account history couldn’t load");

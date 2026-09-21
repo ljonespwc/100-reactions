@@ -1,3 +1,4 @@
+import { openNavigation } from "./helpers/navigation";
 import { expectResultEvent } from "./helpers/result";
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
@@ -54,6 +55,7 @@ test("email-code modal preserves the draft; explicit history import, private rep
   await page.addInitScript(entry => localStorage.setItem("100-reactions:history:v1", JSON.stringify({ version: 1, entries: [entry] })), local);
   await page.goto("/");
   await page.getByRole("textbox", { name: "What happened?" }).fill("Preserve this draft");
+  await openNavigation(page);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Continue with email" })).toBeVisible();
   await expect(page.getByLabel("Email address")).toBeFocused();
@@ -68,7 +70,7 @@ test("email-code modal preserves the draft; explicit history import, private rep
   await expect(page.getByLabel("Digit 6 of 6")).toHaveValue("6");
   await page.screenshot({ path: `work/account-code-${info.project.name}.png` });
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("button", { name: "Account", exact: true })).toBeVisible();
+  await expect(page.locator(".account-nav")).toHaveText("Account");
   await expect(page.getByRole("textbox", { name: "What happened?" })).toHaveValue("Preserve this draft");
   expect(sent).toBe(1); expect(imported).toBe(0);
   await page.getByRole("button", { name: "Your history", exact: true }).click();
@@ -82,6 +84,7 @@ test("email-code modal preserves the draft; explicit history import, private rep
   await page.getByRole("button", { name: "Reopen: My private account crowd" }).click();
   await expectResultEvent(page, privateCrowd.event);
   await expect(page.getByRole("button", { name: "Share this reaction" }).first()).toBeEnabled();
+  await openNavigation(page);
   await page.getByRole("button", { name: "Account", exact: true }).click();
   await page.screenshot({ path: `work/account-signed-in-${info.project.name}.png` });
   await page.getByRole("button", { name: "Sign out", exact: true }).click();

@@ -1,3 +1,4 @@
+import { openNavigation } from "./helpers/navigation";
 import { expectResultEvent } from "./helpers/result";
 import { expect, test, type Page } from "@playwright/test";
 import people from "../../src/data/people.json";
@@ -105,9 +106,10 @@ test("dismissing purchase sign-in clears the checkout intent for ordinary sign-i
   await enterCode(page);
   await page.getByRole("button", { name: "Close account" }).click();
   await expect(page.getByRole("textbox", { name: "What happened?" })).toHaveValue("Keep my next event draft");
+  await openNavigation(page);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Account", exact: true })).toBeVisible();
+  await expect(page.locator(".account-nav")).toHaveText("Account");
   await expect(page.locator(".account-dialog")).not.toBeVisible();
   expect(flow.checkoutIds).toHaveLength(0);
 });
@@ -147,7 +149,7 @@ test("closing while verification is pending prevents automatic checkout", async 
   await expect.poll(() => verifying).toBe(true);
   await page.getByRole("button", { name: "Close account" }).click();
   release();
-  await expect(page.getByRole("button", { name: "Account", exact: true })).toBeVisible();
+  await expect(page.locator(".account-nav")).toHaveText("Account");
   await expect(page.locator(".account-dialog")).not.toBeVisible();
   expect(flow.checkoutIds).toHaveLength(0);
 });

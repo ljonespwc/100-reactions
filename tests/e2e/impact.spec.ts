@@ -1,3 +1,4 @@
+import { openNavigation } from "./helpers/navigation";
 import { expectResultEvent } from "./helpers/result";
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
@@ -65,11 +66,13 @@ test("old history, Gallery, Leaderboard and sharing agree without spending a run
   await page.getByRole("button", { name: "Close sharing" }).click();
   expect(await page.evaluate(() => localStorage.getItem("100-reactions:history:v1"))).toBe(before);
   const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await openNavigation(page);
   await nav.getByRole("link", { name: "Gallery", exact: true }).click();
   await expect(page.locator(".gallery-impact")).toHaveText("Reaction score 50/100");
   await page.locator(".gallery-card").click();
   await checkReplay();
   await expect(page.locator(".impact-number:visible")).toHaveAttribute("aria-label", "50 out of 100");
+  await openNavigation(page);
   await nav.getByRole("link", { name: "Leaderboard", exact: true }).click();
   await expect(page.locator(".leaderboard-controls")).toBeVisible();
   await checkReplay();

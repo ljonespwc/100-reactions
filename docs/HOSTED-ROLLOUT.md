@@ -254,3 +254,9 @@ Implementation 9deb7c7517258283435df50d3af8b4db1cc92d9f is Ready on production d
 ### About crowd copy checkpoint
 
 Authorized copy-only release replaces “tell 100 fictional people” with “for a crowd of everyday people, famous people, or fictional characters” and adds “instantly” to the reaction description. Fictional characters remains disabled in the selector; this copy edit does not enable a new roster. Lint/types, 69 unit/integration tests, two desktop/mobile About navigation cases, production build and diff check pass. Evidence: work/about-copy-{check,e2e,build}.log. Deployment uses the existing main-branch Git integration; no schema, environment or provider changes.
+
+Commit 31215205cb79343be0404caa5e989ecce3114f6c is Ready on dpl_DfFNMVUpkyHierExgD8Bc2H2KayL with production aliases confirmed. The live About page was opened and its new three-crowd sentence and “instantly roll in” wording verified. Subsequent hamburger-navigation changes are local only.
+
+### Mobile navigation release
+
+Lance authorized commit, push and deployment of the responsive hamburger menu. Below 761px it opens a compact navigation overlay with the existing page links and account action. It supports current-page indication, outside interaction and Escape dismissal, route/desktop resize reset, reduced motion and account-dialog focus return. Desktop navigation and the production Gallery rule are preserved. Final lint/types, 69 unit/integration tests, production build and all affected browser checks pass; detailed evidence is in VALIDATION.md. No migration, environment change or provider call is required.
