@@ -6,6 +6,10 @@ const reactionExamples = [
   { src: "/characters/joe-biden/laughing.png", alt: "Joe Biden laughing" },
   { src: "/characters/sam-altman/facepalm.png", alt: "Sam Altman facepalming" },
   { src: "/characters/elmer-fudd/celebrating.png", alt: "Elmer Fudd celebrating" },
+  { src: "/characters/albert-einstein/dazzled_impressed.png", alt: "Albert Einstein looking dazzled" },
+  { src: "/characters/dracula/embarrassed.png", alt: "Dracula looking embarrassed" },
+  { src: "/characters/serena-williams/celebrating.png", alt: "Serena Williams celebrating" },
+  { src: "/characters/santa-claus/shocked.png", alt: "Santa Claus looking shocked" },
 ];
 
 const projects = [

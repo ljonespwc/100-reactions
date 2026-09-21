@@ -414,3 +414,4 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Illustrated crowd release checks: 69 unit/integration tests, 134 desktop/mobile browser cases, lint/types and production build pass. Includes homepage tagline, About introduction and global social footer. Production deployment verification is recorded in docs/HOSTED-ROLLOUT.md.
 
 - [x] Famous people expanded to v2 with all 17 supplied characters and 425 exact PNGs; v1 four-person snapshots remain valid. Current roster selection, history, collections, scoring and sharing verified on desktop/mobile. Fictional characters remains disabled. See docs/FAMOUS-PEOPLE.md.
+- [x] About shows eight small expressive portraits in two centered rows of four, retaining the existing responsive sizes and light frames. Desktop and phone layouts reviewed; no image regeneration.
