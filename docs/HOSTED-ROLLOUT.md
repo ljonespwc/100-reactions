@@ -276,3 +276,7 @@ Authorized release adds Einstein (dazzled), Dracula (embarrassed), Serena Willia
 ### Famous people homepage default — September 20, 2026
 
 Authorized default change selects the current Famous people roster on a fresh homepage. The legacy fallback remains Everyday people v1, preserving older snapshots and API compatibility; explicit crowd links still select their named crowd. Browser fixtures that depend on Everyday people now select it explicitly, and the Famous people test asserts the new default. Evidence: `work/default-famous-check.log`, `work/default-famous-e2e.log`, `work/default-famous-impact-e2e.log`, `work/default-famous-build.log`. The full suite initially passed 143/144 cases; one screenshot raced the explicit crowd-selection effect, so its test now waits for the selected crowd before capture. Lance additionally authorized exactly 20 live semantic smoke scenarios after deployment; their pre-registered hypotheses, results and report are kept under `work/famous-smoke-20/`. These use the local generation route with real moderation/Jev and do not publish leaderboard entries or consume production account quota.
+
+### Homepage placeholder copy — September 20, 2026
+
+Authorized copy-only release adds “Go crazy. Play God.” before “How high can you score?” in the event placeholder. No behavior or provider changes. Validate the production build and read back the placeholder on the deployed homepage.

@@ -295,7 +295,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
             <form onSubmit={(e) => { e.preventDefault(); void submit(draft); }} className="composer">
               <label className="sr-only" htmlFor="event">What happened?</label>
               <textarea id="event" ref={textArea} value={draft} rows={2}
-                placeholder="Give this crowd something to react to. How high can you score?"
+                placeholder="Give this crowd something to react to. Go crazy. Play God. How high can you score?"
                 aria-describedby="event-hint" aria-invalid={count > MAX_EVENT_LENGTH}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void submit(draft); } }} />
