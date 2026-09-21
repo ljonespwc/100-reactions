@@ -124,9 +124,10 @@ function Explorer({ crowd, sharePath, gridInactive = false, result, previousResu
   }
 
   return <>
+    {result && idPrefix === "play" && showSpotlight && <CrowdImpact key={`compact-${result.requestId}`} compact result={result} pending={pending} sharePath={sharePath} canEnter />}
     {showSpotlight && pins.length > 0 && <section className="spotlight" aria-labelledby="spotlight-title">
       <div className="spotlight-heading"><div><h2 id="spotlight-title">Your front row</h2></div><span>{pins.length}/{MAX_PINS} pinned</span></div>
-      <div className="spotlight-grid">{pins.map((id) => {
+      <div className={`spotlight-grid${illustrated ? " spotlight-portraits" : ""}`}>{pins.map((id) => {
         const p = people.find((entry) => entry.id === id)!;
         const r = reactionById.get(selected.get(id) ?? "neutral")!;
         return <div className="spotlight-person" key={id}>
@@ -140,7 +141,6 @@ function Explorer({ crowd, sharePath, gridInactive = false, result, previousResu
       {children}
       {result && impactPosition === "above" && <CrowdImpact key={result.requestId} result={result} pending={pending} sharePath={sharePath} canEnter={idPrefix === "play" && showSpotlight} />}
       <div className={idPrefix === "play" && showSpotlight ? "play-controls" : undefined}>
-      {result && idPrefix === "play" && showSpotlight && <CrowdImpact key={`compact-${result.requestId}`} compact result={result} pending={pending} sharePath={sharePath} canEnter />}
       <div className={`crowd-toolbar${toolbarAction ? " has-action" : ""}${toolbarEnd ? " has-end" : ""}`}><div className="view-switch" role="group" aria-label="Crowd ordering">
         <button type="button" aria-pressed={mode === "people"} onClick={() => changeMode("people")}>People order</button>
         <button type="button" aria-pressed={mode === "groups"} disabled={!result} onClick={() => changeMode("groups")}>Group reactions</button>

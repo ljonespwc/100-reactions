@@ -1,5 +1,9 @@
 # Implementation checklist
 
+- [x] Local homepage result panel now sits below the composer and above Your front row; view toggles and Your history remain alongside the main grid. Verified in the live local page and focused desktop/mobile browser tests.
+
+- [x] Local illustrated front-row sizing matches the main portrait grid on desktop and phones; center portraits, names and Unpin while keeping the purple border. Everyday emoji cards keep their existing layout.
+
 - [x] Remember explicit crowd selections in this browser, respecting shared-link overrides and ignoring unavailable preferences. Illustrated front-row cards omit reaction explanations before and after generation. 77 unit/integration and 44 browser cases pass.
 
 - [x] Local crowd-copy pass: concise illustrated identity bios on shared hover/modal components; ten inspiration scenarios per crowd; static randomized person/reaction H1 per page load/crowd switch. Fictional content prepared without enabling the unfinished roster.

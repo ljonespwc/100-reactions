@@ -873,6 +873,10 @@ Mobile navigation: below 761px the header uses a 44px hamburger button and a com
 
 ### September 20 — Remembered crowd and illustrated front row
 
+Local ordering follow-up: move the compact yellow completed-result panel above Your front row, below the composer. Keep the main-grid toolbar and detailed lower score panel in place. Native browser verification used the existing completed 62-point result and four pins, without generating another run. Focused mocked desktop/mobile Famous people cases pass (`work/result-order-e2e.log`).
+
+Follow-up local layout review: illustrated front-row cards use the main grid's 200px minimum tracks, portrait padding and mobile two-column layout. Empty tracks retain normal card width when only a few people are pinned. Native browser measurements show matching 198.8px desktop and 158px mobile portraits, centered names/Unpin, and no mobile overflow. Focused mocked desktop/mobile Famous people tests pass (`work/front-row-sizing-e2e.log`). Check/build evidence: `work/front-row-sizing-check.log` and `work/front-row-sizing-build.log`. No deployment for this layout pass.
+
 - Browser tests cover the first-visit default, explicit selections surviving refresh, matching headings/rosters, shared-link precedence without preference overwrite, crowd-specific URL refresh, unavailable/disabled stored IDs and blocked storage.
 - A pinned Sam Altman starts without awaiting-event text and changes to the mocked thinking portrait after generation without reaction text. Existing Everyday modal, spotlight/pin-limit and storage-failure tests pass.
 - Lint, types and 77 unit/integration tests pass; all 44 relevant desktop/mobile cases and production build pass. Evidence: `work/crowd-preference-check.log`, `work/crowd-preference-e2e.log`, `work/crowd-preference-build.log`. No paid generation calls.
