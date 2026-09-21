@@ -55,7 +55,7 @@ test("Famous people uses larger neutral portraits, scoped pins, 25-choice result
   await expect(page.locator(".result-row-score strong")).toHaveText(String(scoreCrowd(saved).score));
   await expect(page.getByRole("textbox")).toHaveValue("");
   await expect(page.locator(".spotlight-person")).toHaveText("Sam AltmanUnpin");
-  await expect(page.locator(".spotlight-person img")).toHaveAttribute("src", /sam-altman.*thinking/);
+  await expect(page.locator(".spotlight-person .emoji-current img")).toHaveAttribute("src", /sam-altman.*thinking/);
   for (let i = 0; i < people.length; i++) await expect(page.locator(`.person[data-person-id="${people[i].id}"] .emoji-current img`)).toHaveAttribute("src", new RegExp(choices[i % choices.length]));
   await page.getByRole("button", { name: "Group reactions", exact: true }).click();
   await expect(page.locator(".person")).toHaveCount(17);

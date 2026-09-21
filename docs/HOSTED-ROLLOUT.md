@@ -1,5 +1,9 @@
 # Hosted rollout — September 18–19, 2026
 
+## September 20 — Front-row reveal and green history button
+
+Authorized for commit, push and production deployment: pinned faces reuse the reaction reveal with a 90ms stagger and independent viewport trigger; Your history returns to established green styling. No database, environment or dependency changes. Local lint/types, 77 unit/integration tests, 50 mocked browser cases, production build and visual layout review passed. Production acceptance follows the Git-triggered deployment and checks the exact commit, production aliases and rendered history styling.
+
 ## September 20 — Expanded picker, full leaderboard browsing and composer release
 
 Application commit `d2f19c380d4b86d256c4bdddc046037bc71c6fc8` is READY on `dpl_5JkU6sxExr7KPMzvxK3J2dwnJPS6`, with apex/www production aliases attached. Both ranking APIs returned the new bounded-page contract successfully; production currently has zero public player entries, so populated rank links/batch boundaries remain verified by local desktop/mobile and isolated PostgreSQL tests, not claimed as exercised against live entries. Homepage, About and Leaderboard return 200 and preload Inter. Actual production browser inspection confirms the empty leaderboard loads normally and header font/logo/nav rectangles remain identical between Leaderboard and Play. No production fixtures, generation calls, emails or payments were created. Evidence: `work/polish-release-hosted.log`. Both migrations are applied and synchronized.

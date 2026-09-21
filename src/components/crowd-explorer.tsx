@@ -25,11 +25,13 @@ function Explorer({ crowd, sharePath, gridInactive = false, result, previousResu
   const [pinNotice, setPinNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const grid = useRef<HTMLDivElement>(null);
+  const frontRow = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const positions = useRef(new Map<string, { x: number; y: number }>());
   const previousMode = useRef(mode);
   const [startedReveal, setStartedReveal] = useState("");
+  const [startedFrontReveal, setStartedFrontReveal] = useState("");
   const [revealPresentation, setRevealPresentation] = useState({ key: "", settled: false });
   const resultId = result?.requestId;
   const revealKey = resultId ? `${resultId}:${replayVersion}` : "";
@@ -55,6 +57,19 @@ function Explorer({ crowd, sharePath, gridInactive = false, result, previousResu
     observer.observe(grid.current);
     return () => observer.disconnect();
   }, [resultId, revealKey, onRevealStart]);
+
+  useEffect(() => {
+    if (!resultId || !frontRow.current) return;
+    // Pinned faces can be visible while the main grid is still below the fold.
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      setStartedFrontReveal(revealKey);
+      onRevealStart?.(resultId);
+      observer.disconnect();
+    });
+    observer.observe(frontRow.current);
+    return () => observer.disconnect();
+  }, [resultId, revealKey, onRevealStart, pins.length]);
 
   useEffect(() => {
     // Hydrate browser-only preferences after the server's neutral first render.
@@ -127,11 +142,12 @@ function Explorer({ crowd, sharePath, gridInactive = false, result, previousResu
     {result && idPrefix === "play" && showSpotlight && <CrowdImpact key={`compact-${result.requestId}`} compact result={result} pending={pending} sharePath={sharePath} canEnter />}
     {showSpotlight && pins.length > 0 && <section className="spotlight" aria-labelledby="spotlight-title">
       <div className="spotlight-heading"><div><h2 id="spotlight-title">Your front row</h2></div><span>{pins.length}/{MAX_PINS} pinned</span></div>
-      <div className={`spotlight-grid${illustrated ? " spotlight-portraits" : ""}`}>{pins.map((id) => {
+      <div ref={frontRow} className={`spotlight-grid${illustrated ? " spotlight-portraits" : ""}${startedFrontReveal !== revealKey ? " reveal-waiting" : ""}`} aria-busy={pending}>{pins.map((id, index) => {
         const p = people.find((entry) => entry.id === id)!;
         const r = reactionById.get(selected.get(id) ?? "neutral")!;
+        const oldReaction = reactionById.get(previous.get(id) ?? "neutral") ?? reactionById.get("neutral")!;
         return <div className="spotlight-person" key={id}>
-          <button className="spotlight-open" type="button" onClick={(event) => openPerson(id, event.currentTarget)} aria-label={`Meet ${p.role} in your front row`}><span className="spotlight-emoji" aria-hidden="true"><ReactionFace person={p} reaction={r} /></span><strong>{p.role}</strong>{!illustrated && <span>{result ? r.meaning : "Awaiting an event"}</span>}</button>
+          <button className="spotlight-open" type="button" onClick={(event) => openPerson(id, event.currentTarget)} aria-label={`Meet ${p.role} in your front row`}><span key={`${revealKey}-${id}`} className={`spotlight-emoji emoji${result && !revealPresentation.settled ? " revealed" : ""}`} style={{ "--reveal-delay": `${index * 90}ms` } as CSSProperties} data-previous={oldReaction.emoji} aria-hidden="true"><span className="emoji-current"><ReactionFace person={p} reaction={r} /></span>{illustrated && <span className="portrait-previous"><ReactionFace person={p} reaction={oldReaction} /></span>}</span><strong>{p.role}</strong>{!illustrated && <span>{result ? r.meaning : "Awaiting an event"}</span>}</button>
           <button className="unpin" type="button" onClick={() => togglePin(id)} aria-label={`Unpin ${p.role}`}>Unpin</button>
         </div>;
       })}</div>

@@ -1,5 +1,11 @@
 # Milestone 1 validation — September 18, 2026
 
+## September 20 — Front-row reveal and history visibility
+
+Pinned emoji and illustrated cards animate from their previous reaction using the existing 800ms reveal, staggered by 90ms per pin. An independent visibility observer lets the front row reveal while the main grid stays paused below the fold. Grouping settles both views; history selections can replay. Reduced motion shows the final face immediately without a previous portrait overlay. Your history uses the existing green button and hover styles; leaderboard entry remains outlined.
+
+Evidence: `work/front-row-reveal-{check,e2e,build}.log`. Lint, types, 77 unit/integration tests, 50 mocked desktop/mobile cases and production build passed. Cases cover both crowds, independent visibility, reduced motion, grouping, exact history replay and purchase-flow regressions. The actual local homepage was inspected with five pinned portraits and green history aligned beside the toggle. No paid generation calls.
+
 ## September 20 — Scenario/result separation and stable header (local only)
 
 The yellow homepage result panel shows the full saved scenario above its score/actions. History replay clears the composer and disables submission until new text is entered. Successful generation clears the submitted draft; a different draft typed during the request survives, and failures retain editable text. The displayed scenario remains tied to the completed result through edits, pending requests and failures. Other result pages already display scenarios separately from input. The shared header now explicitly uses Inter on all routes with a font preload and stable scrollbar gutter; its previous route-dependent Inter/Arial inheritance changed both typography and geometry.

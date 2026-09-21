@@ -1,5 +1,7 @@
 # Implementation checklist
 
+- [x] Your front row uses the main grid's reveal with a 90ms stagger and independent visibility trigger; reduced motion stays immediate. Your history is green again. 77 unit/integration tests, 50 browser cases, production build and live local layout review passed.
+
 - [x] Leaderboard defaults to reaction score, preserving explicit applause sorting and navigation URLs. About shows ten varied portraits in two rows of five, adding Dwayne Johnson and Elon Musk; checked down to 320px wide.
 
 - [x] Local homepage result panel now sits below the composer and above Your front row; view toggles and Your history remain alongside the main grid. Verified in the live local page and focused desktop/mobile browser tests.
