@@ -56,14 +56,14 @@ async function main() {
   const starts = await Promise.all(Array.from({ length: 8 }, () => rpc("app_start", { p_id: `${prefix}-${accepted}`, p_visitor: prefix, p_user: null, p_daily: 100 })));
   assert.equal(starts.filter(Boolean).length, 1);
   await rpc("app_finish", { p_id: `${prefix}-${accepted}`, p_visitor: prefix, p_user: null, p_result: null });
-  for (let i = 8; i < 10; i++) {
+  for (let i = 8; i < 17; i++) {
     assert.equal((await rpc("app_reserve", { ...args, p_id: `${prefix}-${i}` })).error, undefined);
     assert.equal(await rpc("app_start", { p_id: `${prefix}-${i}`, p_visitor: prefix, p_user: null, p_daily: 100 }), true);
     await rpc("app_finish", { p_id: `${prefix}-${i}`, p_visitor: prefix, p_user: null, p_result: null });
   }
   const blocked = await Promise.all(Array.from({ length: 5 }, (_, i) => rpc("app_reserve", { ...args, p_id: `${prefix}-blocked-${i}` })));
   assert.ok(blocked.every(r => r.error === "free_limit"));
-  console.log("PASS: concurrent reservations, exactly-once provider-start accounting, and persistent three-run ceiling");
+  console.log("PASS: concurrent reservations, exactly-once provider-start accounting, and persistent ten-run ceiling");
 }
 main().catch((error) => { console.error("Hosted integration check failed:", error instanceof Error ? error.message : "unknown"); process.exitCode = 1; }).finally(async () => {
   const removed = await db.from("app_runs").delete().like("request_id", `${prefix}%`);

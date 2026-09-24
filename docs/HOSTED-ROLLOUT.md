@@ -1,5 +1,11 @@
 # Hosted rollout — September 18–19, 2026
 
+## September 23 — Isolated ten-run allowance
+
+Lance authorized release from production commit c9adb2d with only the lifetime free allowance increased from three to ten, matching copy and tests. Everyday people v1 retains its 100 emoji people; Famous people v2 retains its 17 illustrated people. Unreleased illustrated Everyday people work remains in the original checkout and is excluded.
+
+Checks: 78 unit tests, 30 desktop/mobile quota and purchase cases, production build and hosted SQL assertions pass. The linked database dry run lists only migration 202609230001_ten_free_runs. Existing usage and paid credits are preserved. The app accepts both the previous and new database allowance during rollout. Publish the app first, apply the migration, then verify the live allowance and crowd assets without paid generation calls. Deployment evidence is recorded in work/ten-free-production-verification.json.
+
 ## September 20 — Front-row reveal and green history button
 
 Authorized for commit, push and production deployment: pinned faces reuse the reaction reveal with a 90ms stagger and independent viewport trigger; Your history returns to established green styling. No database, environment or dependency changes. Local lint/types, 77 unit/integration tests, 50 mocked browser cases, production build and visual layout review passed. Production acceptance follows the Git-triggered deployment and checks the exact commit, production aliases and rendered history styling.

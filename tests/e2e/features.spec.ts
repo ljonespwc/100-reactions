@@ -167,7 +167,7 @@ test("Spotlight still works when browser storage is blocked", async ({ page }) =
 
 // UI fixtures never consume or depend on the owner’s local allowance.
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 10, available: true, reason: null } } }));
 });
 
 test("person previews require hover support; touch opens the modal without a tooltip", async ({ page, isMobile }) => {

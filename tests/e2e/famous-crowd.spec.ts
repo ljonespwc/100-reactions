@@ -11,7 +11,7 @@ const saved = { ...identity, requestId: "famous-browser", event, reactions: peop
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null } }));
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 10, available: true, reason: null } } }));
   await page.route("**/api/leaderboard?runId=*", route => route.fulfill({ json: { eligible: true, state: "available", player: null } }));
   await page.route("**/api/react", route => route.fulfill({ status: 503, json: { error: "Unexpected generation" } }));
 });

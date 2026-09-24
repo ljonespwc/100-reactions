@@ -3,7 +3,7 @@ test("checkout return waits for verified credits and supports cancellation", asy
   let reads = 0;
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: true, user: { id: "account", email: "test@example.com" }, checkout: true } }));
   await page.route("**/api/checkout?*", route => { reads++; return route.fulfill({ json: { state: reads > 1 ? "credited" : "pending" } }); });
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 3, paidRemaining: reads > 1 ? 100 : 0, available: true, reason: null } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 10, paidRemaining: reads > 1 ? 100 : 0, available: true, reason: null } } }));
   await page.route("**/api/react", route => route.abort());
   await page.goto("/?checkout=success&session_id=cs_test_example123456789");
   await expect(page.locator(".payment-notice")).toContainText("Confirming your purchase");
@@ -35,7 +35,7 @@ test("dismissing a pending purchase stops polling", async ({ page }) => {
 test("local offer opens sandbox checkout and verifies its return without sign-in", async ({ page }) => {
   let calls = 0, reads = 0;
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null, localCheckout: true } }));
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 3, available: false, reason: "free_limit", localUnlimited: false } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 10, available: false, reason: "free_limit", localUnlimited: false } } }));
   await page.route("**/api/react", route => route.abort());
   await page.route("**/api/dev/checkout", route => { calls++; return route.fulfill({ json: { url: "https://checkout.stripe.com/c/pay/cs_test_localfixture12345" } }); });
   await page.route("https://checkout.stripe.com/**", route => route.fulfill({ contentType: "text/html", body: "<h1>Sandbox checkout fixture</h1>" }));

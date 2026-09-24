@@ -9,7 +9,7 @@ const entry = { id: saved.requestId, result: saved, publishedAt: saved.savedAt, 
 async function setup(page: Page, signedIn = false, owner = false) {
   await page.route("**/api/react", route => route.abort());
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: true, user: signedIn ? { id: "account-id", email: "private@example.com", owner } : null } }));
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 3, available: false, reason: "free_limit" } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 10, available: false, reason: "free_limit" } } }));
   await page.route("**/api/history*", route => route.fulfill({ json: { version: 1, entries: [saved], nextCursor: null } }));
   await page.addInitScript(({ saved, key }) => localStorage.setItem(key, JSON.stringify({ version: 1, entries: [saved] })), { saved, key: HISTORY_KEY });
 }

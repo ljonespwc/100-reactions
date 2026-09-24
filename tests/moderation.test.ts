@@ -31,7 +31,7 @@ test("moderation rejection/outage consumes no allowance and makes no Jev calls",
     let calls=0;
     const handlers=createGenerationHandlers({path:join(dir,`${i}.json`),environment:()=>"development",moderate:async()=>{throw new RunError(code,"Fixture moderation failure",code==="content_blocked"?422:503);},evaluate:async()=>{calls++;throw new Error("must not run");}});
     const r=await handlers.POST(new Request("http://localhost:3100/api/react",{method:"POST",headers:{origin:"http://localhost:3100","content-type":"application/json"},body:JSON.stringify({requestId:`fixture-${i}`,event:"Test event"})}));
-    assert.equal(r.status,i===0?422:503);const data=await r.json();assert.equal(data.code,code);assert.equal(data.allowance.remaining,3);assert.match(data.error,/No run was used/);assert.equal(calls,0);
+    assert.equal(r.status,i===0?422:503);const data=await r.json();assert.equal(data.code,code);assert.equal(data.allowance.remaining,10);assert.match(data.error,/No run was used/);assert.equal(calls,0);
   }
 });
 test("public preview is server-rendered from escaped text and whitelisted emoji assets",async()=>{

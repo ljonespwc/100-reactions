@@ -3,11 +3,11 @@ import { expectResultEvent } from "./helpers/result";
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
 
-const allowance = (remaining = 3, paidRemaining = 0) => ({ remaining, limit: 3, paidRemaining, available: remaining + paidRemaining > 0, reason: remaining + paidRemaining ? null : "free_limit" });
+const allowance = (remaining = 10, paidRemaining = 0) => ({ remaining, limit: 10, paidRemaining, available: remaining + paidRemaining > 0, reason: remaining + paidRemaining ? null : "free_limit" });
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null } }));
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: allowance() } }));
-  await page.route("**/api/react", route => route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: allowance(2) } }));
+  await page.route("**/api/react", route => route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: allowance(9) } }));
 });
 
 test("header font and geometry stay fixed across Play, Gallery, Leaderboard and About", async ({ page }) => {
@@ -59,17 +59,17 @@ test("late allowance replies cannot overwrite generation or purchase updates", a
     await route.fulfill({ json: { allowance: allowance() } });
   });
   await page.goto("/?crowd=everyday-people");
-  await expect(page.locator(".run-allowance")).toContainText("3 free runs left");
+  await expect(page.locator(".run-allowance")).toContainText("10 free runs left");
   slow = true;
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await expect.poll(() => started).toBe(true);
   await page.getByRole("textbox", { name: "What happened?" }).fill("Everybody gets a day off");
   await page.getByRole("button", { name: "Show their reactions" }).click();
-  await expect(page.locator(".run-allowance")).toContainText("2 free runs left");
+  await expect(page.locator(".run-allowance")).toContainText("9 free runs left");
   const delayedReply = page.waitForResponse(response => response.url().endsWith("/api/allowance"));
   release();
   await delayedReply;
-  await expect(page.locator(".run-allowance")).toContainText("2 free runs left");
+  await expect(page.locator(".run-allowance")).toContainText("9 free runs left");
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: allowance(0, 100) } }));
   await page.evaluate(() => window.dispatchEvent(new Event("reactions-account-change")));
   await expect(page.locator(".run-allowance")).toHaveText("100 runs left");
@@ -86,7 +86,7 @@ test("About defers Play work, then preserves the draft and suspends hidden allow
   await openNavigation(page);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Play", exact: true }).click();
   await page.getByRole("textbox", { name: "What happened?" }).fill("My unfinished event");
-  await expect(page.locator(".run-allowance")).toContainText("3 free runs left");
+  await expect(page.locator(".run-allowance")).toContainText("10 free runs left");
   await openNavigation(page);
   await page.getByRole("link", { name: "About", exact: true }).click();
   await expect(page.locator(".composer")).toBeHidden();

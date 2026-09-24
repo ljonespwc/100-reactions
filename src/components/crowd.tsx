@@ -15,7 +15,7 @@ import { HISTORY_KEY, mergeHistory, parseHistory, persistHistory, type SavedCrow
 
 import CrowdExplorer from "./crowd-explorer";
 import { type ViewMode } from "@/lib/views";
-import { readAllowance, type Allowance } from "@/lib/run-policy";
+import { FREE_RUNS, readAllowance, type Allowance } from "@/lib/run-policy";
 import { scoreCrowd } from "@/lib/impact";
 import { useAccount } from "./account";
 
@@ -251,7 +251,7 @@ export default function Crowd({ active = true }: { active?: boolean }) {
     <>
       <dialog ref={limitDialog} className="history-dialog limit-dialog" aria-labelledby="limit-title" aria-describedby="limit-description" onClose={() => setPurchaseError(null)}>
         <div className="history-heading"><button type="button" className="history-close" aria-label="Close run limit" onClick={() => limitDialog.current?.close()}>×</button></div>
-        <h2 id="limit-title">That’s your three free runs.</h2>
+        <h2 id="limit-title">That’s your {allowance?.limit ?? FREE_RUNS} free runs.</h2>
         <p id="limit-description">Viewing and sharing saved reactions stays free.</p>
         <div className="run-pack"><strong>$10 <small className="run-currency">USD</small></strong><span className="run-pack-description">for 100 more runs (a full crowd each)</span></div>
         <div className="limit-actions">

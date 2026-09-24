@@ -2,13 +2,13 @@ import { expectResultEvent } from "./helpers/result";
 import { expect, test } from "@playwright/test";
 import people from "../../src/data/people.json";
 
-test("third result precedes paid placeholder; sharing/history remain free after limit and reload", async ({ page }, testInfo) => {
+test("tenth result precedes paid placeholder; sharing/history remain free after limit and reload", async ({ page }, testInfo) => {
   let remaining = 1, calls = 0;
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null, localCheckout: false } }));
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining, limit: 3, available: remaining > 0, reason: remaining ? null : "free_limit" } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining, limit: 10, available: remaining > 0, reason: remaining ? null : "free_limit" } } }));
   await page.route("**/api/react", route => {
     calls++; remaining = 0;
-    return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: { remaining: 0, limit: 3, available: false, reason: "free_limit" } } });
+    return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: { remaining: 0, limit: 10, available: false, reason: "free_limit" } } });
   });
   await page.goto("/?crowd=everyday-people");
   await expect(page.locator(".run-allowance")).toContainText("1 free run left");
@@ -25,6 +25,7 @@ test("third result precedes paid placeholder; sharing/history remain free after 
   await page.waitForTimeout(1500);
   await expect(page.locator(".limit-dialog")).not.toBeVisible();
   await expect(page.locator(".limit-dialog")).toBeVisible();
+  await expect(page.locator("#limit-title")).toHaveText("That’s your 10 free runs.");
   await expect(page.locator(".run-pack")).toContainText("$10");
   await expect(page.locator(".run-pack")).toContainText("100 more runs");
   await expect(page.locator(".checkout-note")).toContainText("Checkout is unavailable.");
@@ -45,12 +46,12 @@ test("third result precedes paid placeholder; sharing/history remain free after 
 });
 
 test("uncertain response retries the same ID and event while preserving an edited draft", async ({ page }) => {
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 10, available: true, reason: null } } }));
   const attempts: { requestId: string; event: string }[] = [];
   await page.route("**/api/react", route => {
     attempts.push(route.request().postDataJSON());
     if (attempts.length === 1) return route.abort();
-    return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: { remaining: 2, limit: 3, available: true, reason: null } } });
+    return route.fulfill({ json: { ...route.request().postDataJSON(), reactions: people.map(p => ({ personId: p.id, reactionId: "happy" })), allowance: { remaining: 2, limit: 10, available: true, reason: null } } });
   });
   await page.goto("/?crowd=everyday-people"); await page.getByRole("textbox").fill("An original event");
   await page.getByRole("button", { name: "Show their reactions" }).click();
@@ -65,7 +66,7 @@ test("uncertain response retries the same ID and event while preserving an edite
 
 test("unlimited local mode hides dev controls and still generates after exhausted quota", async ({ page }) => {
   let calls = 0;
-  const allowance = { remaining: 0, limit: 3, available: true, reason: null, localUnlimited: true };
+  const allowance = { remaining: 0, limit: 10, available: true, reason: null, localUnlimited: true };
   await page.route("**/api/allowance", route => route.fulfill({ json: { allowance } }));
   await page.route("**/api/react", route => {
     calls++;

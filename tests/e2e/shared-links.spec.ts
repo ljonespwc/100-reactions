@@ -9,7 +9,7 @@ test.use({ reducedMotion: "reduce" });
 test("anonymous sharing publishes only on request and opens exact public results and bot metadata", async ({ page, request, isMobile }, info) => {
   const saved = { requestId: `share-${crypto.randomUUID()}`, event: `Shared crowd ${crypto.randomUUID()} <script>literal text</script>`, savedAt: new Date().toISOString(), reactions: people.map((p,i)=>({personId:p.id,reactionId:["happy","fired_up","heartbroken"][i%3]})) };
   await page.route("**/api/react", route=>route.abort());
-  await page.route("**/api/allowance",route=>route.fulfill({json:{allowance:{limit:3,remaining:0,available:false,reason:"free_limit"}}}));
+  await page.route("**/api/allowance",route=>route.fulfill({json:{allowance:{limit:10,remaining:0,available:false,reason:"free_limit"}}}));
   await page.addInitScript(saved=>localStorage.setItem("100-reactions:history:v1",JSON.stringify({version:1,entries:[saved]})),saved);
   let publications=0, generations=0;
   page.on("request",r=>{if(r.url().endsWith("/api/shares")) { publications++; expect(r.postDataJSON().result).toMatchObject({crowdId:"everyday-people",crowdVersion:1}); } if(r.url().endsWith("/api/react")) generations++;});

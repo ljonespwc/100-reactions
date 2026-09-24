@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test("blocked events retain the draft and allowance without showing a purchase prompt",async({page})=>{
- const allowance={limit:3,remaining:3,available:true,reason:null};
+ const allowance={limit:10,remaining:3,available:true,reason:null};
  await page.route("**/api/account",r=>r.fulfill({json:{enabled:false,user:null}}));
  await page.route("**/api/allowance",r=>r.fulfill({json:{allowance}}));
  await page.route("**/api/react",r=>r.fulfill({status:422,json:{code:"content_blocked",error:"Please reword this event. No run was used.",allowance}}));

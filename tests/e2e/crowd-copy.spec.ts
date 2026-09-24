@@ -49,7 +49,7 @@ test("blocked browser storage still permits selecting a crowd", async ({ page })
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/react", route => route.abort());
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null } }));
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 10, available: true, reason: null } } }));
 });
 
 test("crowd-specific headings stay still, inspiration resets on switching and never starts a run", async ({ page }) => {

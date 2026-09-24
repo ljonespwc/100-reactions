@@ -438,3 +438,10 @@ Current provider identifiers, test evidence, and outstanding gates: [Hosted roll
 - [x] Famous people expanded to v2 with all 17 supplied characters and 425 exact PNGs; v1 four-person snapshots remain valid. Current roster selection, history, collections, scoring and sharing verified on desktop/mobile. Fictional characters remains disabled. See docs/FAMOUS-PEOPLE.md.
 - [x] About shows eight small expressive portraits in two centered rows of four, retaining the existing responsive sizes and light frames. Desktop and phone layouts reviewed; no image regeneration.
 - [x] Famous people is the homepage default. Missing crowd identity in older snapshots still resolves to Everyday people v1; explicit crowd links and saved results retain their original selection.
+
+## September 23 — Isolated ten-run allowance release
+
+- [x] Prepare only the allowance, copy, migration and associated tests from production commit c9adb2d.
+- [x] Preserve production Everyday people v1 (100 emojis) and Famous people v2 (17 illustrated characters).
+- [x] Validate the isolated release: 78 unit tests, 30 desktop/mobile quota/payment cases, production build and hosted SQL assertions pass. Hosted migration dry run lists only 202609230001_ten_free_runs.
+- [ ] Authorized rollout: publish the app, apply migration 202609230001_ten_free_runs, then verify the live allowance and unchanged crowds. Deployment evidence goes in work/ten-free-production-verification.json.

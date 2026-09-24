@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("idea reel browses without spending runs or changing a draft; choosing supplies an editable event", async ({ page }, info) => {
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null } }));
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 10, available: true, reason: null } } }));
   let runs = 0;
   await page.route("**/api/react", route => { runs++; return route.abort(); });
   await page.goto("/?crowd=everyday-people");
@@ -107,7 +107,7 @@ test("idea reel browses without spending runs or changing a draft; choosing supp
 
 test("outside clicks dismiss inspiration without activating the covered crowd", async ({ page }) => {
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null } }));
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 10, available: true, reason: null } } }));
   await page.goto("/?crowd=everyday-people");
   const tab = page.getByRole("button", { name: "Need some inspiration?" });
   const reel = page.getByRole("region", { name: "Scenario ideas" });

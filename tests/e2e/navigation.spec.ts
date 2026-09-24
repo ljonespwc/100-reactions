@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/account", route => route.fulfill({ json: { enabled: true, user: null } }));
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, paidRemaining: 0, available: true } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 10, paidRemaining: 0, available: true } } }));
   await page.route("**/api/react", route => route.abort());
 });
 

@@ -2,7 +2,7 @@ import { parseSubmission, parseCrowdResult, type CrowdResult } from "./crowd";
 import { evaluateCrowd, JevError } from "./jev";
 import { assertOrigin, context, rpc, readJson, privateHeaders, apiFailure, throttle } from "./hosted";
 import { RunError } from "./run-store";
-import { configuredDailyLimit, type Allowance } from "./run-policy";
+import { FREE_RUNS, configuredDailyLimit, type Allowance } from "./run-policy";
 
 import { moderateEvent } from "./moderation";
 
@@ -10,7 +10,7 @@ function dailyLimit() {
   return configuredDailyLimit(process.env.GENERATION_DAILY_LIMIT);
 }
 const errors: Record<string, [string, number]> = {
-  free_limit: ["You’ve used your three free runs. Sign in to add more.", 429],
+  free_limit: [`You’ve used your ${FREE_RUNS} free runs. Sign in to add more.`, 429],
   daily_limit: ["Today’s generation limit has been reached. Try again after midnight UTC.", 429],
   in_progress: ["A crowd is still reacting. Check again shortly.", 409],
   finished_failed: ["This request has finished without a result. A new attempt needs a new run.", 409],

@@ -89,7 +89,7 @@ export async function reserve(identity: string, submission: CrowdIdentity & { re
     }
     if (paused) throw new RunError("paused", "New reactions are paused for now. Your saved crowds and sharing are still available.", 503);
     const available = counts(store, identity, dailyLimit, now, localUnlimited);
-    if (available.reason === "free_limit") throw new RunError("free_limit", "You’ve used your three free runs.");
+    if (available.reason === "free_limit") throw new RunError("free_limit", `You’ve used your ${FREE_RUNS} free runs.`);
     if (available.reason === "daily_limit") throw new RunError("daily_limit", "Today’s generation limit has been reached. Try again after midnight UTC.");
     if (available.reason === "in_progress") throw new RunError("busy", "Another crowd is reacting on this connection. Wait for it to finish.", 409);
     store.runs.push({ ...submission, owner: key, createdAt: now, status: "reserved", charged: false, ...(localUnlimited ? { unmetered: true } : {}) });

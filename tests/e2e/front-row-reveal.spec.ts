@@ -14,7 +14,7 @@ for (const crowdId of ["famous-people", "everyday-people"]) {
         key: crowdId === "everyday-people" ? PINS_KEY : `${PINS_KEY}:${crowdId}:2`, ids: people.slice(0, 10).map(p => p.id),
       });
       await page.route("**/api/account", route => route.fulfill({ json: { enabled: false, user: null } }));
-      await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+      await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 10, available: true, reason: null } } }));
       await page.route("**/api/leaderboard?runId=*", route => route.fulfill({ json: { eligible: true, state: "available", player: null } }));
       await page.route("**/api/react", route => route.fulfill({ json: {
         ...identity, requestId: route.request().postDataJSON().requestId, event: "Everyone gets a surprise party.",

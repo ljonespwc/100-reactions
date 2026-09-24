@@ -9,7 +9,7 @@ async function hostedFlow(page: Page, options: { signedIn?: boolean; remaining?:
   const paidRemaining = options.paid ?? 0;
   const checkoutIds: string[] = [];
   let generations = 0;
-  const allowance = () => ({ remaining, paidRemaining, limit: 3, available: remaining + paidRemaining > 0, reason: remaining + paidRemaining ? null : "free_limit" });
+  const allowance = () => ({ remaining, paidRemaining, limit: 10, available: remaining + paidRemaining > 0, reason: remaining + paidRemaining ? null : "free_limit" });
   await page.route("**/api/account", route => {
     if (route.request().method() === "GET") return route.fulfill({ json: { enabled: true, user, checkout: true, localCheckout: false } });
     const input = route.request().postDataJSON();
@@ -46,7 +46,7 @@ async function enterCode(page: Page) {
 }
 
 for (const signedIn of [false, true]) {
-  test(`hosted third run reveals before the offer, then ${signedIn ? "direct checkout" : "email verification and checkout"}`, async ({ page }) => {
+  test(`hosted tenth run reveals before the offer, then ${signedIn ? "direct checkout" : "email verification and checkout"}`, async ({ page }) => {
     const flow = await hostedFlow(page, { signedIn, remaining: 1 });
     await page.getByRole("button", { name: "Show their reactions" }).click();
     await expectResultEvent(page, "Keep my next event draft");
@@ -157,8 +157,8 @@ test("closing while verification is pending prevents automatic checkout", async 
 test("server quota rejection shows the same offer when the client allowance is stale", async ({ page }) => {
   const flow = await hostedFlow(page, { remaining: 1 });
   await page.route("**/api/react", route => route.fulfill({ status: 429, json: {
-    error: "That’s your three free runs.", code: "free_limit",
-    allowance: { remaining: 0, paidRemaining: 0, limit: 3, available: false, reason: "free_limit" },
+    error: "That’s your 10 free runs.", code: "free_limit",
+    allowance: { remaining: 0, paidRemaining: 0, limit: 10, available: false, reason: "free_limit" },
   } }));
   await page.getByRole("button", { name: "Show their reactions" }).click();
   await expect(page.locator(".limit-dialog")).toBeVisible();

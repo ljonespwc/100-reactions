@@ -5,7 +5,7 @@ import people from "../../src/data/people.json";
 
 const saved = { requestId: "old-crowd", event: "An event saved before scoring existed.", savedAt: "2026-09-18T12:00:00Z", reactions: people.map((p, i) => ({ personId: p.id, reactionId: ["neutral", "watching", "happy", "fired_up", "heartbroken"][i % 5] })) };
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 3, available: false, reason: "free_limit" } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 0, limit: 10, available: false, reason: "free_limit" } } }));
   await page.route(/\/api\/(gallery|leaderboard)(\?.*)?$/, route => route.fulfill({ json: { offset: 0, total: 1, previous: null, next: null, entries: [{ id: saved.requestId, publishedAt: saved.savedAt, result: saved, claps: 8, yourClaps: 0 }] } }));
 });
 
@@ -84,7 +84,7 @@ test("old history, Gallery, Leaderboard and sharing agree without spending a run
 });
 
 test("score follows the completed result through draft edits, pending runs, and failures", async ({ page }) => {
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 10, available: true, reason: null } } }));
   let calls = 0; let release: () => void = () => {};
   const pause = new Promise<void>(resolve => { release = resolve; });
   await page.route("**/api/react", async route => {

@@ -132,5 +132,5 @@ test("partial results stay hidden and overlong input cannot submit", async ({ pa
 
 // UI fixtures never consume or depend on the owner’s local allowance.
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 3, available: true, reason: null } } }));
+  await page.route("**/api/allowance", route => route.fulfill({ json: { allowance: { remaining: 3, limit: 10, available: true, reason: null } } }));
 });
